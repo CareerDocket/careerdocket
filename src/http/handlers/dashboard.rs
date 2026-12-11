@@ -106,7 +106,7 @@ pub async fn show(
         .await?;
     let reminders = Reminder::query()
         .filter(Reminder::user_id.eq(user.id) & Reminder::completed_at.is_null())
-        .filter(Reminder::due_at.le(now.checked_add(7.days())?))
+        .filter(Reminder::due_at.le(now.checked_add(168.hours())?))
         .with(Reminder::application.with((JobApplication::opportunity, JobApplication::employer)))
         .order_by(Reminder::due_at)
         .limit(8)

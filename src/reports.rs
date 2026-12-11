@@ -278,8 +278,14 @@ fn application_lines(
     let mut lines: Vec<ApplicationLine> = data
         .applications
         .iter()
-        .filter(|a| a.created_at <= period.cutoff && a.submitted_on.is_some_and(|d| period.contains(d)))
-        .filter(|a| !ApplicationStatus::NOT_YET_SUBMITTED.contains(&status_at(data, a, period.cutoff)))
+        .filter(|a| a.submitted_on.is_some_and(|d| period.contains(d)))
+        .filter(|a| {
+            !ApplicationStatus::NOT_YET_SUBMITTED.contains(&analytics::status_at(
+                a,
+                &data.status_changes,
+                period.cutoff,
+            ))
+        })
         .map(|application| {
             let activities: Vec<_> = data
                 .activities
@@ -288,7 +294,7 @@ fn application_lines(
                 .cloned()
                 .collect();
             let mut as_of = application.clone();
-            as_of.status = status_at(data, application, period.cutoff);
+            as_of.status = analytics::status_at(application, &data.status_changes, period.cutoff);
             let assessment = analytics::assess(&as_of, &activities, period.cutoff, &period.timezone, threshold_days);
             let opportunity = opportunities.get(&application.opportunity_id);
 
@@ -392,7 +398,7 @@ fn barrier_lines(data: &Dataset, period: &Period, employers: &HashMap<u64, Strin
 
     data.barriers
         .iter()
-        .filter(|b| b.created_at <= period.cutoff && period.contains(b.identified_on))
+        .filter(|b| period.contains(b.identified_on))
         .map(|barrier| {
             let opportunity = barrier
                 .opportunity_id
@@ -441,13 +447,13 @@ fn referral_lines(data: &Dataset, period: &Period, options: &Options) -> Vec<Ref
     let applied: HashSet<u64> = data
         .applications
         .iter()
-        .filter(|a| a.created_at <= period.cutoff && a.submitted_on.is_some())
+        .filter(|a| a.submitted_on.is_some_and(|d| d <= period.to))
         .map(|a| a.opportunity_id)
         .collect();
 
     data.referrals
         .iter()
-        .filter(|r| r.created_at <= period.cutoff && period.contains(r.referred_on))
+        .filter(|r| period.contains(r.referred_on))
         .map(|referral| ReferralLine {
             referred_on: referral.referred_on,
             provider: referral
@@ -472,7 +478,7 @@ fn referral_lines(data: &Dataset, period: &Period, options: &Options) -> Vec<Ref
 fn not_pursued_lines(data: &Dataset, period: &Period, employers: &HashMap<u64, String>) -> Vec<NotPursuedLine> {
     data.opportunities
         .iter()
-        .filter(|o| o.created_at <= period.cutoff && period.contains(o.discovered_on))
+        .filter(|o| period.contains(o.discovered_on))
         .filter(|o| o.pursuit_status == PursuitStatus::NotPursuing)
         .map(|o| NotPursuedLine {
             discovered_on: o.discovered_on,
@@ -481,12 +487,4 @@ fn not_pursued_lines(data: &Dataset, period: &Period, employers: &HashMap<u64, S
             reason: o.not_pursuing_reason.clone(),
         })
         .collect()
-}
-
-fn status_at(data: &Dataset, application: &JobApplication, cutoff: Timestamp) -> ApplicationStatus {
-    data.status_changes
-        .iter()
-        .filter(|c| c.job_application_id == application.id && c.effective_at <= cutoff)
-        .max_by_key(|c| (c.effective_at, c.id))
-        .map_or(application.status, |c| c.to_status)
 }

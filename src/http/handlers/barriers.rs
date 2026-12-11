@@ -37,7 +37,7 @@ pub struct BarrierForm {
 
 impl ValidatesRequest for BarrierForm {
     async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
+        request.authenticated().await
     }
 
     async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {

@@ -279,15 +279,18 @@ pub fn compute(data: &Dataset, period: &Period, threshold_days: i64) -> Summary 
         |c| c.job_application_id,
         |c| c.effective_at <= cutoff,
     );
-    let interviews = group(&data.interviews, |i| i.job_application_id, |i| i.created_at <= cutoff);
+    let interviews = group(
+        &data.interviews,
+        |i| i.job_application_id,
+        |i| interview_known_at(i) <= cutoff,
+    );
     let opportunities: HashMap<u64, &Opportunity> = data.opportunities.iter().map(|o| (o.id, o)).collect();
 
     let eligible: Vec<&JobApplication> = data
         .applications
         .iter()
-        .filter(|a| a.created_at <= cutoff)
         .filter(|a| a.submitted_on.is_some_and(|date| period.contains(date)))
-        .filter(|a| !ApplicationStatus::NOT_YET_SUBMITTED.contains(&status_at(a, changes.get(&a.id))))
+        .filter(|a| !ApplicationStatus::NOT_YET_SUBMITTED.contains(&status_at(a, &data.status_changes, cutoff)))
         .collect();
 
     let mut summary = Summary {
@@ -312,7 +315,7 @@ pub fn compute(data: &Dataset, period: &Period, threshold_days: i64) -> Summary 
         let submitted_at = dates::start_of_day(submitted, &period.timezone).unwrap_or(application.created_at);
         let empty = Vec::new();
         let events = activities.get(&application.id).unwrap_or(&empty);
-        let status = status_at(application, changes.get(&application.id));
+        let status = status_at(application, &data.status_changes, cutoff);
         let history = changes.get(&application.id).map(Vec::as_slice).unwrap_or(&[]);
 
         let first_ack = first(events, |a| {
@@ -437,7 +440,7 @@ pub fn compute(data: &Dataset, period: &Period, threshold_days: i64) -> Summary 
     let identified: Vec<&Opportunity> = data
         .opportunities
         .iter()
-        .filter(|o| o.created_at <= cutoff && period.contains(o.discovered_on))
+        .filter(|o| period.contains(o.discovered_on))
         .collect();
     summary.opportunities_identified = identified.len() as u64;
     summary.opportunities_not_pursued = identified
@@ -460,7 +463,7 @@ fn referral_metrics(
     let referrals: Vec<&Referral> = data
         .referrals
         .iter()
-        .filter(|r| r.created_at <= period.cutoff && period.contains(r.referred_on))
+        .filter(|r| period.contains(r.referred_on))
         .collect();
 
     // An opportunity counts as applied to when the user submitted an application for it by the cutoff,
@@ -468,8 +471,11 @@ fn referral_metrics(
     let applied: HashSet<u64> = data
         .applications
         .iter()
-        .filter(|a| a.created_at <= period.cutoff && a.submitted_on.is_some())
-        .filter(|a| !ApplicationStatus::NOT_YET_SUBMITTED.contains(&a.status))
+        .filter(|a| {
+            a.submitted_on
+                .is_some_and(|date| dates::start_of_day(date, &period.timezone).is_ok_and(|at| at <= period.cutoff))
+        })
+        .filter(|a| !ApplicationStatus::NOT_YET_SUBMITTED.contains(&status_at(a, &data.status_changes, period.cutoff)))
         .map(|a| a.opportunity_id)
         .collect();
     let interviewed: HashSet<u64> = data
@@ -536,7 +542,9 @@ fn barrier_metrics(data: &Dataset, period: &Period, summary: &mut Summary) {
         .iter()
         .map(|c| (c.id, c.name.as_str()))
         .collect();
-    let mut affected: BTreeMap<u64, HashSet<(Option<u64>, Option<u64>)>> = BTreeMap::new();
+    // Each barrier's subject is its opportunity, or its application when it has no opportunity...
+    type Subject = (Option<u64>, Option<u64>);
+    let mut affected: BTreeMap<u64, HashSet<Subject>> = BTreeMap::new();
 
     for barrier in data
         .barriers
@@ -566,11 +574,35 @@ fn barrier_metrics(data: &Dataset, period: &Period, summary: &mut Summary) {
     summary.barriers = rows;
 }
 
-/// The application's status as of the cutoff, read from its history when it has one.
-fn status_at(application: &JobApplication, history: Option<&Vec<&ApplicationStatusChange>>) -> ApplicationStatus {
+/// The application's status as of the cutoff, read from its history.
+///
+/// When every recorded change happened after the cutoff, the status before the earliest of them
+/// applies, so a later rejection never shows up in an earlier report...
+pub fn status_at(
+    application: &JobApplication,
+    changes: &[ApplicationStatusChange],
+    cutoff: Timestamp,
+) -> ApplicationStatus {
+    let history = changes.iter().filter(|c| c.job_application_id == application.id);
+
+    if let Some(change) = history
+        .clone()
+        .filter(|c| c.effective_at <= cutoff)
+        .max_by_key(|c| (c.effective_at, c.id))
+    {
+        return change.to_status;
+    }
+
     history
-        .and_then(|changes| changes.iter().max_by_key(|c| (c.effective_at, c.id)))
-        .map_or(application.status, |change| change.to_status)
+        .min_by_key(|c| (c.effective_at, c.id))
+        .map_or(application.status, |change| {
+            change.from_status.unwrap_or(change.to_status)
+        })
+}
+
+/// When the user knew about an interview: when it was recorded, or when it happened if that's earlier...
+fn interview_known_at(interview: &Interview) -> Timestamp {
+    interview.created_at.min(interview.scheduled_at)
 }
 
 fn reached(history: &[&ApplicationStatusChange], statuses: &[ApplicationStatus]) -> bool {
@@ -581,7 +613,7 @@ fn first(events: &[&ApplicationActivity], predicate: impl Fn(&ApplicationActivit
     events.iter().filter(|a| predicate(a)).map(|a| a.occurred_at).min()
 }
 
-fn group<'a, T>(items: &'a [T], key: impl Fn(&T) -> u64, keep: impl Fn(&T) -> bool) -> HashMap<u64, Vec<&'a T>> {
+fn group<T>(items: &[T], key: impl Fn(&T) -> u64, keep: impl Fn(&T) -> bool) -> HashMap<u64, Vec<&T>> {
     let mut groups: HashMap<u64, Vec<&T>> = HashMap::new();
 
     for item in items.iter().filter(|item| keep(item)) {

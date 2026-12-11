@@ -24,9 +24,9 @@ pub struct UpdatePreferences {
     #[serde(default)]
     #[validate(max_items(4))]
     preferred_workplace_arrangements: Vec<WorkplaceArrangement>,
-    #[serde(default)]
-    #[validate(max_items(20), each(max_length(120)))]
-    target_job_titles: Vec<String>,
+    /// One title per line...
+    #[validate(max_length(2000))]
+    target_job_titles: Option<String>,
     #[validate(required, min_value(1), max_value(90))]
     follow_up_after_days: i32,
     #[validate(required, min_value(1), max_value(180))]
@@ -61,9 +61,12 @@ pub async fn update(
         .collect::<Vec<_>>();
     let titles = form
         .target_job_titles
-        .iter()
+        .as_deref()
+        .unwrap_or_default()
+        .lines()
         .map(|title| title.trim().to_owned())
         .filter(|title| !title.is_empty())
+        .take(20)
         .collect::<Vec<_>>();
 
     update!(preferences {

@@ -23,7 +23,7 @@ pub struct ReminderForm {
 
 impl ValidatesRequest for ReminderForm {
     async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
+        request.authenticated().await
     }
 
     async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {

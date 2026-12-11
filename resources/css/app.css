@@ -6,9 +6,52 @@
 @source not '../../storage';
 @source not '../../target';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+        ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji';
+    --color-brand-50: #effcf9;
+    --color-brand-100: #c8f5ec;
+    --color-brand-600: #0d7d6f;
+    --color-brand-700: #0b665c;
+    --color-brand-800: #0c524b;
+}
+
+@layer base {
+    :focus-visible {
+        outline: 3px solid var(--color-brand-600);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@media print {
+    @page {
+        margin: 18mm 14mm;
+    }
+
+    body {
+        background: white !important;
+        color: black !important;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr,
+    section {
+        break-inside: avoid;
+    }
 }

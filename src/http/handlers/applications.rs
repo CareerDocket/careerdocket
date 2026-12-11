@@ -36,13 +36,13 @@ pub struct NewApplication {
     notes: Option<String>,
     expected_response_on: Option<Date>,
     follow_up_on: Option<Date>,
-    #[serde(default = "enabled")]
+    #[serde(default)]
     reminders_enabled: bool,
 }
 
 impl ValidatesRequest for NewApplication {
     async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
+        request.authenticated().await
     }
 
     async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
@@ -88,7 +88,7 @@ pub struct ApplicationDetails {
 
 impl ValidatesRequest for ApplicationDetails {
     async fn authorize(request: &Request) -> laravel::Result<bool> {
-        Ok(request.authenticated().await?)
+        request.authenticated().await
     }
 
     async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
@@ -99,10 +99,6 @@ impl ValidatesRequest for ApplicationDetails {
             [Rule::exists(Campaign::id).filter(Campaign::user_id.eq(user_id))],
         ))
     }
-}
-
-fn enabled() -> bool {
-    true
 }
 
 #[derive(Clone, Copy, Debug, Serialize, serde::Deserialize, Enum)]

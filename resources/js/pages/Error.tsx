@@ -1,3 +1,5 @@
+import { Head, Link } from '@inertiajs/react';
+
 interface Props {
     error: {
         status: number;
@@ -8,14 +10,16 @@ interface Props {
 export default function Error({ error }: Props) {
     return (
         <>
-            <div className="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-                <main className="flex items-center gap-4 text-[#706f6c]">
-                    <span className="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-                        {error.status}
-                    </span>
-                    <p className="text-sm">{error.message}</p>
-                </main>
-            </div>
+            <Head title={`Error ${error.status}`} />
+            <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+                <h1 className="text-lg font-semibold">
+                    {error.status === 404 ? 'We couldn’t find that page' : `Error ${error.status}`}
+                </h1>
+                <p className="text-sm text-slate-600 dark:text-slate-400">{error.message}</p>
+                <Link href="/dashboard" className="text-sm underline">
+                    Go to your dashboard
+                </Link>
+            </main>
         </>
     );
 }

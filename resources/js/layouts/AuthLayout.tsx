@@ -1,0 +1,45 @@
+import { Head, Link, usePage } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+
+import type { SharedProps } from '@/types';
+
+import { Toast, useAppearance } from './AppLayout';
+
+export default function AuthLayout({
+    title,
+    description,
+    children,
+}: {
+    title: string;
+    description?: string;
+    children: ReactNode;
+}) {
+    const { props } = usePage<SharedProps>();
+    useAppearance(props.auth.preferences?.appearance);
+
+    return (
+        <>
+            <Head title={title} />
+            <main className="flex min-h-screen items-center justify-center px-4 py-12">
+                <div className="w-full max-w-md">
+                    <Link href="/" className="mb-8 block text-center text-xl font-semibold tracking-tight">
+                        Career<span className="text-brand-700 dark:text-brand-100">Docket</span>
+                    </Link>
+                    <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <h1 className="text-xl font-semibold">{title}</h1>
+                        {description && (
+                            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{description}</p>
+                        )}
+                        {props.status && (
+                            <p role="status" className="mt-4 rounded-md bg-brand-50 px-3 py-2 text-sm text-brand-800">
+                                {props.status}
+                            </p>
+                        )}
+                        <div className="mt-6">{children}</div>
+                    </div>
+                </div>
+            </main>
+            <Toast />
+        </>
+    );
+}

@@ -3,9 +3,9 @@ use laravel::db::Transaction;
 pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("interviews", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
-            table.foreign_id("job_application_id").constrained().cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").constrained().cascade_on_delete();
+            table.foreign_uuid("job_application_id").constrained().cascade_on_delete();
             table.timestamp("scheduled_at");
             table.string("timezone").length(64).default("UTC");
             table.integer("duration_minutes").nullable();

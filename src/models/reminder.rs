@@ -1,5 +1,6 @@
 use laravel::model::{BelongsTo, model};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
@@ -20,10 +21,10 @@ pub enum ReminderKind {
 
 #[model]
 pub struct Reminder {
-    pub id: u64,
-    pub user_id: u64,
-    pub job_application_id: Option<u64>,
-    pub interview_id: Option<u64>,
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub job_application_id: Option<Uuid>,
+    pub interview_id: Option<Uuid>,
     #[default]
     pub kind: ReminderKind,
     pub title: String,

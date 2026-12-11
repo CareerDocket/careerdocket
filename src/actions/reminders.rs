@@ -4,6 +4,7 @@
 //! creates a duplicate...
 
 use laravel::model::{create, update};
+use laravel::str::Uuid;
 use laravel::time::{Timestamp, ToSpan};
 
 use crate::models::{
@@ -89,13 +90,13 @@ async fn follow_up_due_at(application: &JobApplication) -> laravel::Result<Optio
 }
 
 async fn upsert(
-    user_id: u64,
+    user_id: Uuid,
     key: &str,
     kind: ReminderKind,
     title: String,
     due_at: Timestamp,
-    application_id: Option<u64>,
-    interview_id: Option<u64>,
+    application_id: Option<Uuid>,
+    interview_id: Option<Uuid>,
 ) -> laravel::Result<()> {
     let existing = Reminder::first_where(Reminder::user_id.eq(user_id) & Reminder::automation_key.eq(key)).await?;
 
@@ -127,7 +128,7 @@ async fn upsert(
     Ok(())
 }
 
-async fn complete(user_id: u64, key: &str) -> laravel::Result<()> {
+async fn complete(user_id: Uuid, key: &str) -> laravel::Result<()> {
     update!(Reminder::query().filter(
         Reminder::user_id.eq(user_id) & Reminder::automation_key.eq(key) & Reminder::completed_at.is_null()
     ) {

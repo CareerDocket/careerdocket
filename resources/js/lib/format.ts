@@ -2,6 +2,10 @@ import { usePage } from '@inertiajs/react';
 
 import type { SharedProps } from '@/types';
 
+export function useClock(): { now: string; today: string } {
+    return usePage<SharedProps>().props.clock;
+}
+
 export function useTimezone(): string {
     return usePage<SharedProps>().props.auth.preferences?.timezone ?? 'UTC';
 }
@@ -29,8 +33,8 @@ export function formatDateTime(value: string | null | undefined, timezone: strin
 }
 
 /** The `YYYY-MM-DDTHH:mm` value a datetime-local input expects, in the given timezone. */
-export function toLocalInput(value: string | null | undefined, timezone: string): string {
-    const date = value ? new Date(value) : new Date();
+export function toLocalInput(value: string, timezone: string): string {
+    const date = new Date(value);
     const parts = Object.fromEntries(
         new Intl.DateTimeFormat('en-CA', {
             timeZone: timezone,

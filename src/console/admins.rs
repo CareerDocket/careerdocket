@@ -1,5 +1,4 @@
 use laravel::console::{Console, command};
-use spatie_permission::{HasRoles, PermissionRegistrar};
 
 use crate::audit;
 use crate::models::User;
@@ -16,9 +15,7 @@ pub async fn grant(
         return Ok(1);
     };
 
-    let registrar = laravel::resolve::<PermissionRegistrar>().await?;
-    registrar.find_or_create_role(User::ADMINISTRATOR, "web", None).await?;
-    user.assign_role(User::ADMINISTRATOR).await?;
+    user.grant_administrator().await?;
 
     audit::record(
         "admin_granted",
@@ -45,7 +42,7 @@ pub async fn revoke(
     };
 
     if user.is_administrator().await? {
-        user.remove_role(User::ADMINISTRATOR).await?;
+        user.revoke_administrator().await?;
         audit::record(
             "admin_revoked",
             "Administrator role revoked from the console",

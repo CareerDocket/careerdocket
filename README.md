@@ -57,11 +57,37 @@ CareerDocket is a modular monolith built with the official [Laravel for Rust](ht
 [docs/architecture.md](docs/architecture.md), [docs/analytics.md](docs/analytics.md) and the
 [decision records](docs/decisions/).
 
+## Products
+
+CareerDocket is one application that serves several products, each on its own host
+([ADR 0008](docs/decisions/0008-products-and-subdomain-routing.md)):
+
+| Product | Production | Local development | Status |
+|---|---|---|---|
+| Website | `careerdocket.org` | `careerdocket.test:8000` | Home page |
+| Accounts | `accounts.careerdocket.org` | `accounts.careerdocket.test:8000` | Sign-in, registration, recovery, verification, account settings, export, deletion |
+| App | `app.careerdocket.org` | `app.careerdocket.test:8000` | All employment management |
+| Admin | `admin.careerdocket.org` | `admin.careerdocket.test:8000` | Platform administration |
+| Agency, Jobs, Employers, API | `agency.`, `jobs.`, `employers.`, `api.` | | Reserved; not implemented |
+
+Hosts derive from `CAREERDOCKET_BASE_DOMAIN`; each can be overridden with `CAREERDOCKET_<PRODUCT>_HOST`. You sign in once
+at Accounts and continue to the App or Admin through a short-lived, single-use hand-off; session cookies are never
+shared between hosts.
+
 ## Development setup
 
 Requirements: Rust 1.99+, Node 22.18+/24+, Docker (for the development database).
 
 ```sh
+# Product hosts point at your machine (add once):
+sudo tee -a /etc/hosts <<'HOSTS'
+127.0.0.1 careerdocket.test
+127.0.0.1 www.careerdocket.test
+127.0.0.1 accounts.careerdocket.test
+127.0.0.1 app.careerdocket.test
+127.0.0.1 admin.careerdocket.test
+HOSTS
+
 cp .env.example .env
 cargo run -- key:generate        # writes APP_KEY to .env
 docker compose -f compose.dev.yaml up -d
@@ -71,7 +97,10 @@ cargo run -- db:seed             # optional: fictional demo account demo@careerd
 npm run dev                      # server, queue worker and Vite
 ```
 
-Open http://localhost:8000. The demo account's password is `demo-password-123`; it holds invented data only.
+Open http://careerdocket.test:8000 and sign in at http://accounts.careerdocket.test:8000. The demo account's password is
+`demo-password-123`; it holds invented data only. Vite's dev server already accepts the `.test` product origins.
+Reserved products need hosts entries only once they're built (`agency.`, `jobs.`, `employers.`, `api.careerdocket.test`).
+`localhost` serves nothing, since every route belongs to a product host.
 
 ## Testing
 
@@ -80,8 +109,10 @@ cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test                        # needs the development database running
 npm run types:check
-npm run check
+npm run check                     # formatting and lint, including accessibility rules
+npm test                          # frontend unit tests
 npm run build
+cargo deny check                  # advisories and licences (install with `cargo install cargo-deny`)
 ```
 
 Tests run against isolated copies of the database, so they never touch your development data.
@@ -102,10 +133,14 @@ scoped to it before any filter is applied; other users' records return `404`. Th
 advertising, tracking or AI service. Report vulnerabilities as described in [SECURITY.md](SECURITY.md). Privacy and
 retention decisions are documented in [docs/privacy.md](docs/privacy.md).
 
-## Contributing
+## Contributing and governance
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
-Contributors using AI agents should read [AGENTS.md](AGENTS.md).
+Contributions are welcome, including AI-assisted ones. Read [CONTRIBUTING.md](CONTRIBUTING.md),
+[AGENTS.md](AGENTS.md) (rules for everyone, human or agent), the
+[AI contribution policy](docs/governance/ai-contributions.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+CareerDocket is currently founder-led, with a documented path toward community governance; see
+[GOVERNANCE.md](GOVERNANCE.md). Significant changes go through [RFCs](docs/rfcs/README.md).
 
 ## License
 

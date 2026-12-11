@@ -206,7 +206,7 @@ async fn lists_and_exports_contain_only_the_users_records(app: Application) -> l
         .acting_as(&owner)
         .await
         .assert_inertia()
-        .component("applications/Index")
+        .component("app/applications/Index")
         .has_count("applications.data", 1);
 
     let csv = app.get("/applications/export?format=csv").acting_as(&owner).await;
@@ -215,7 +215,7 @@ async fn lists_and_exports_contain_only_the_users_records(app: Application) -> l
     assert!(body.contains(&employer.name));
     assert!(!body.contains(&other_employer.name));
 
-    let json = app.get("/settings/export").acting_as(&owner).await;
+    let json = app.get(support::accounts("/settings/export")).acting_as(&owner).await;
     json.assert_ok();
     let body = json.text();
     assert!(body.contains(&employer.name));
@@ -230,11 +230,11 @@ async fn deleting_an_account_deletes_its_records(app: Application) -> laravel::R
     let user = User::factory().create().await?;
     let (employer, opportunity, application) = support::application(&user, laravel::time::today()).await?;
 
-    app.delete("/settings/account")
+    app.delete(support::accounts("/settings/account"))
         .acting_as(&user)
         .form([("password", "password"), ("confirmation", "DELETE")])
         .await
-        .assert_redirect_to("/");
+        .assert_redirect_to(support::website("/"));
 
     app.assert_model_missing(&user).await;
     app.assert_model_missing(&employer).await;
@@ -248,9 +248,9 @@ async fn deleting_an_account_deletes_its_records(app: Application) -> laravel::R
 async fn deleting_an_account_requires_the_password(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
-    app.delete("/settings/account")
+    app.delete(support::accounts("/settings/account"))
         .acting_as(&user)
-        .from("/settings/account")
+        .from(&support::accounts("/settings/account"))
         .form([("password", "wrong"), ("confirmation", "DELETE")])
         .await
         .assert_redirect_back_with_errors(&["password"]);

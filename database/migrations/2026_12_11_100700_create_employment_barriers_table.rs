@@ -21,8 +21,8 @@ const DEFAULT_CATEGORIES: [(&str, &str); 15] = [
 pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("barrier_categories", |table| {
-            table.id();
-            table.foreign_id("user_id").nullable().constrained().cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").nullable().constrained().cascade_on_delete();
             table.string("key").length(64).nullable().unique();
             table.string("name");
             table.timestamps();
@@ -31,13 +31,16 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
         })
         .await?;
 
-    let now = laravel::now().timestamp();
+    let start = laravel::now().timestamp();
 
-    for (key, name) in DEFAULT_CATEGORIES {
+    // Staggered creation times keep the defaults in this order in pick lists...
+    for (position, (key, name)) in DEFAULT_CATEGORIES.into_iter().enumerate() {
+        let id = laravel::str::uuid7();
+        let now = start.checked_add(laravel::time::SignedDuration::from_millis(position as i64))?;
         laravel::db::query!(
             tx,
-            "INSERT INTO barrier_categories (key, name, created_at, updated_at)
-             VALUES ({key}, {name}, {now}, {now})"
+            "INSERT INTO barrier_categories (id, key, name, created_at, updated_at)
+             VALUES ({id}, {key}, {name}, {now}, {now})"
         )
         .insert()
         .await?;
@@ -45,11 +48,11 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("employment_barriers", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
-            table.foreign_id("barrier_category_id").constrained().restrict_on_delete();
-            table.foreign_id("opportunity_id").nullable().constrained().cascade_on_delete();
-            table.foreign_id("job_application_id").nullable().constrained().cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").constrained().cascade_on_delete();
+            table.foreign_uuid("barrier_category_id").constrained().restrict_on_delete();
+            table.foreign_uuid("opportunity_id").nullable().constrained().cascade_on_delete();
+            table.foreign_uuid("job_application_id").nullable().constrained().cascade_on_delete();
             table.text("description");
             table.date("identified_on");
             table.string("information_source").nullable();

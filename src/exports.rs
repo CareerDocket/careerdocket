@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use spatie_simple_excel::{Row, SimpleExcelWriter};
 
 use crate::analytics::enum_key;
@@ -62,7 +63,7 @@ pub async fn application_rows(user: &User) -> laravel::Result<Vec<Vec<String>>> 
         .get()
         .await?;
 
-    let first = |id: u64, human: bool| {
+    let first = |id: Uuid, human: bool| {
         activities
             .iter()
             .filter(|a| a.job_application_id == id)

@@ -1,5 +1,6 @@
 use laravel::model::{BelongsTo, model};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
@@ -41,9 +42,9 @@ pub enum ThankYouStatus {
 
 #[model]
 pub struct Interview {
-    pub id: u64,
-    pub user_id: u64,
-    pub job_application_id: u64,
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub job_application_id: Uuid,
     pub scheduled_at: Timestamp,
     #[default]
     pub timezone: String,

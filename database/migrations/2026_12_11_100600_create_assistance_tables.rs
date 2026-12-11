@@ -3,8 +3,8 @@ use laravel::db::Transaction;
 pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("assistance_providers", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").constrained().cascade_on_delete();
             table.string("organization_name");
             table.string("program_name").nullable();
             table.string("kind").length(32).default("other");
@@ -22,9 +22,9 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("assistance_activities", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
-            table.foreign_id("assistance_provider_id").constrained().cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").constrained().cascade_on_delete();
+            table.foreign_uuid("assistance_provider_id").constrained().cascade_on_delete();
             table.string("kind").length(32).default("other");
             table.date("occurred_on");
             table.text("description").nullable();
@@ -36,10 +36,10 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("referrals", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
-            table.foreign_id("opportunity_id").constrained().cascade_on_delete();
-            table.foreign_id("assistance_provider_id").nullable().constrained().null_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").constrained().cascade_on_delete();
+            table.foreign_uuid("opportunity_id").constrained().cascade_on_delete();
+            table.foreign_uuid("assistance_provider_id").nullable().constrained().null_on_delete();
             table.string("source").length(32).default("agency");
             table.string("referring_representative").nullable();
             table.date("referred_on");

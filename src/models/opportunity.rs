@@ -1,6 +1,7 @@
 use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
@@ -66,10 +67,10 @@ pub enum PursuitStatus {
 
 #[model]
 pub struct Opportunity {
-    pub id: u64,
-    pub user_id: u64,
-    pub employer_id: u64,
-    pub campaign_id: Option<u64>,
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub employer_id: Uuid,
+    pub campaign_id: Option<Uuid>,
     pub title: String,
     pub description: Option<String>,
     pub posting_url: Option<String>,

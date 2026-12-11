@@ -1,5 +1,5 @@
 export interface Choice {
-    id: number;
+    id: string;
     label: string;
 }
 
@@ -8,7 +8,7 @@ export interface SharedProps {
     status: string | null;
     auth: {
         user: {
-            id: number;
+            id: string;
             name: string;
             email: string;
             emailVerified: boolean;
@@ -21,6 +21,12 @@ export interface SharedProps {
             currency: string;
         } | null;
     };
+    /** The product serving this page, from the configured host. */
+    product: 'website' | 'accounts' | 'app' | 'admin' | null;
+    /** Server-generated URLs; links to another product need a full page load (`<a>`), not `<Link>`. */
+    links: ProductLinks;
+    /** The server's clock, so renders stay pure and match the user's timezone. */
+    clock: { now: string; today: string };
     errors: Record<string, string>;
     [key: string]: unknown;
 }
@@ -42,7 +48,7 @@ export interface Paginator<T> {
 }
 
 export interface Campaign {
-    id: number;
+    id: string;
     name: string;
     description: string | null;
     starts_on: string;
@@ -55,7 +61,7 @@ export interface Campaign {
 }
 
 export interface Employer {
-    id: number;
+    id: string;
     name: string;
     website: string | null;
     careers_url: string | null;
@@ -67,8 +73,8 @@ export interface Employer {
 }
 
 export interface Contact {
-    id: number;
-    employer_id: number;
+    id: string;
+    employer_id: string;
     name: string;
     job_title: string | null;
     email: string | null;
@@ -78,9 +84,9 @@ export interface Contact {
 }
 
 export interface Opportunity {
-    id: number;
-    employer_id: number;
-    campaign_id: number | null;
+    id: string;
+    employer_id: string;
+    campaign_id: string | null;
     title: string;
     description: string | null;
     posting_url: string | null;
@@ -111,10 +117,10 @@ export interface Opportunity {
 }
 
 export interface Application {
-    id: number;
-    opportunity_id: number;
-    employer_id: number;
-    campaign_id: number | null;
+    id: string;
+    opportunity_id: string;
+    employer_id: string;
+    campaign_id: string | null;
     status: string;
     submitted_on: string | null;
     method: string;
@@ -135,7 +141,7 @@ export interface Application {
 }
 
 export interface StatusChange {
-    id: number;
+    id: string;
     from_status: string | null;
     to_status: string;
     effective_at: string;
@@ -144,12 +150,12 @@ export interface StatusChange {
 }
 
 export interface Activity {
-    id: number;
+    id: string;
     kind: string;
     response_type: string;
     occurred_at: string;
     description: string | null;
-    employer_contact_id: number | null;
+    employer_contact_id: string | null;
     follow_up_action: string | null;
     follow_up_on: string | null;
     created_at: string;
@@ -158,8 +164,8 @@ export interface Activity {
 }
 
 export interface Interview {
-    id: number;
-    job_application_id: number;
+    id: string;
+    job_application_id: string;
     scheduled_at: string;
     timezone: string;
     duration_minutes: number | null;
@@ -179,7 +185,7 @@ export interface Interview {
 }
 
 export interface Provider {
-    id: number;
+    id: string;
     organization_name: string;
     program_name: string | null;
     kind: string;
@@ -193,9 +199,9 @@ export interface Provider {
 }
 
 export interface Referral {
-    id: number;
-    opportunity_id: number;
-    assistance_provider_id: number | null;
+    id: string;
+    opportunity_id: string;
+    assistance_provider_id: string | null;
     source: string;
     referring_representative: string | null;
     referred_on: string;
@@ -207,16 +213,16 @@ export interface Referral {
 }
 
 export interface BarrierCategory {
-    id: number;
+    id: string;
     name: string;
-    user_id: number | null;
+    user_id: string | null;
 }
 
 export interface Barrier {
-    id: number;
-    barrier_category_id: number;
-    opportunity_id: number | null;
-    job_application_id: number | null;
+    id: string;
+    barrier_category_id: string;
+    opportunity_id: string | null;
+    job_application_id: string | null;
     description: string;
     identified_on: string;
     information_source: string | null;
@@ -232,8 +238,8 @@ export interface Barrier {
 }
 
 export interface Reminder {
-    id: number;
-    job_application_id: number | null;
+    id: string;
+    job_application_id: string | null;
     kind: string;
     title: string;
     notes: string | null;
@@ -291,7 +297,7 @@ export interface Summary {
     referred_opportunities: number;
     referral_application_rate: Rate;
     providers: {
-        provider_id: number | null;
+        provider_id: string | null;
         provider: string;
         referrals: number;
         referred_opportunities: number;
@@ -304,4 +310,22 @@ export interface Summary {
     barriers: CountRow[];
     barriers_preventing_application: number;
     applications_by_week: CountRow[];
+}
+
+export interface ProductLinks {
+    website: string;
+    login: string;
+    register: string;
+    /** Signs in through Accounts if needed, then opens the App. */
+    openApp: string;
+    /** This product's sign-out endpoint, when signed in. */
+    logout: string | null;
+    dashboard?: string;
+    jobSearchPreferences?: string;
+    applicationsCsv?: string;
+    applicationsXlsx?: string;
+    verifyEmail?: string;
+    account?: { profile: string; password: string; preferences: string; data: string; export: string };
+    /** Present only for administrators; the server still authorizes every admin request. */
+    admin?: string;
 }

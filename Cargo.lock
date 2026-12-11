@@ -864,10 +864,12 @@ dependencies = [
 name = "careerdocket"
 version = "0.1.0"
 dependencies = [
+ "hex",
  "laravel-rust",
  "mimalloc",
  "serde",
  "serde_json",
+ "sha2",
  "spatie-laravel-activitylog",
  "spatie-laravel-permission",
  "spatie-simple-excel",

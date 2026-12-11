@@ -3,8 +3,8 @@ use laravel::db::Transaction;
 pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("employers", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").constrained().cascade_on_delete();
             table.string("name");
             table.string("normalized_name");
             table.string("website").length(2048).nullable();
@@ -21,9 +21,9 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("employer_contacts", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
-            table.foreign_id("employer_id").constrained().cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").constrained().cascade_on_delete();
+            table.foreign_uuid("employer_id").constrained().cascade_on_delete();
             table.string("name");
             table.string("job_title").nullable();
             table.string("email").nullable();

@@ -1,6 +1,7 @@
 use laravel::db::Condition;
 use laravel::model::{BelongsTo, model};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
@@ -10,8 +11,8 @@ use crate::models::{JobApplication, Opportunity, User};
 /// A kind of barrier. Rows without a user are the defaults everyone shares...
 #[model]
 pub struct BarrierCategory {
-    pub id: u64,
-    pub user_id: Option<u64>,
+    pub id: Uuid,
+    pub user_id: Option<Uuid>,
     #[serde(skip)]
     pub key: Option<String>,
     pub name: String,
@@ -53,11 +54,11 @@ pub enum RequirementBasis {
 
 #[model]
 pub struct EmploymentBarrier {
-    pub id: u64,
-    pub user_id: u64,
-    pub barrier_category_id: u64,
-    pub opportunity_id: Option<u64>,
-    pub job_application_id: Option<u64>,
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub barrier_category_id: Uuid,
+    pub opportunity_id: Option<Uuid>,
+    pub job_application_id: Option<Uuid>,
     pub description: String,
     pub identified_on: Date,
     pub information_source: Option<String>,

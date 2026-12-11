@@ -3,11 +3,11 @@ use laravel::db::Transaction;
 pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("job_applications", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
-            table.foreign_id("opportunity_id").constrained().cascade_on_delete();
-            table.foreign_id("employer_id").constrained().cascade_on_delete();
-            table.foreign_id("campaign_id").nullable().constrained().null_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").constrained().cascade_on_delete();
+            table.foreign_uuid("opportunity_id").constrained().cascade_on_delete();
+            table.foreign_uuid("employer_id").constrained().cascade_on_delete();
+            table.foreign_uuid("campaign_id").nullable().constrained().null_on_delete();
             table.string("status").length(32).default("applied");
             table.date("submitted_on").nullable();
             table.string("method").length(32).default("company_website");
@@ -32,14 +32,14 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("application_status_changes", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
-            table.foreign_id("job_application_id").constrained().cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").constrained().cascade_on_delete();
+            table.foreign_uuid("job_application_id").constrained().cascade_on_delete();
             table.string("from_status").length(32).nullable();
             table.string("to_status").length(32);
             table.timestamp("effective_at");
             table.text("explanation").nullable();
-            table.foreign_id("recorded_by_id").nullable().references("users").null_on_delete();
+            table.foreign_uuid("recorded_by_id").nullable().references("users").null_on_delete();
             table.timestamps();
 
             table.index(["job_application_id", "effective_at"]).name("status_changes_application_effective_index");
@@ -48,10 +48,10 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("application_activities", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
-            table.foreign_id("job_application_id").constrained().cascade_on_delete();
-            table.foreign_id("employer_contact_id").nullable().constrained().null_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").constrained().cascade_on_delete();
+            table.foreign_uuid("job_application_id").constrained().cascade_on_delete();
+            table.foreign_uuid("employer_contact_id").nullable().constrained().null_on_delete();
             table.string("kind").length(32);
             table.string("response_type").length(16).default("not_a_response");
             table.timestamp("occurred_at");

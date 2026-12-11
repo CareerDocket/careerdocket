@@ -3,10 +3,11 @@
 use serde::Serialize;
 
 use crate::models::{AssistanceProvider, BarrierCategory, Campaign, Employer, JobApplication, Opportunity, User};
+use laravel::str::Uuid;
 
 #[derive(Clone, Debug, Serialize)]
 pub struct Choice {
-    pub id: u64,
+    pub id: Uuid,
     pub label: String,
 }
 
@@ -68,6 +69,7 @@ pub async fn applications(user: &User) -> laravel::Result<Vec<Choice>> {
     let applications = JobApplication::query()
         .filter(JobApplication::user_id.eq(user.id))
         .with((JobApplication::opportunity, JobApplication::employer))
+        .order_by(JobApplication::created_at.desc())
         .order_by(JobApplication::id.desc())
         .limit(1000)
         .get()
@@ -105,7 +107,8 @@ pub async fn providers(user: &User) -> laravel::Result<Vec<Choice>> {
 pub async fn barrier_categories(user: &User) -> laravel::Result<Vec<Choice>> {
     let categories = BarrierCategory::query()
         .filter(BarrierCategory::available_to(user))
-        .order_by(BarrierCategory::id)
+        .order_by(BarrierCategory::created_at)
+        .order_by(BarrierCategory::name)
         .get()
         .await?;
 

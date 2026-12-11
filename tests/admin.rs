@@ -1,12 +1,11 @@
+mod support;
+
 use app::models::User;
 use laravel::testing::prelude::*;
-use spatie_permission::{HasRoles, PermissionRegistrar};
 
 async fn administrator() -> laravel::Result<User> {
     let user = User::factory().create().await?;
-    let registrar = laravel::resolve::<PermissionRegistrar>().await?;
-    registrar.find_or_create_role(User::ADMINISTRATOR, "web", None).await?;
-    user.assign_role(User::ADMINISTRATOR).await?;
+    user.grant_administrator().await?;
 
     Ok(user)
 }
@@ -15,8 +14,9 @@ async fn administrator() -> laravel::Result<User> {
 async fn administrators_see_aggregate_statistics(app: Application) -> laravel::Result<()> {
     let admin = administrator().await?;
 
-    app.get("/admin")
+    app.get(support::admin("/"))
         .acting_as(&admin)
+        .with_session(support::admin_session())
         .await
         .assert_ok()
         .assert_inertia()
@@ -49,14 +49,16 @@ async fn administrators_can_suspend_and_reinstate_accounts(app: Application) -> 
     let admin = administrator().await?;
     let user = User::factory().create().await?;
 
-    app.post(format!("/admin/users/{}/suspension", user.id))
+    app.post(support::admin(&format!("/users/{}/suspension", user.id)))
         .acting_as(&admin)
+        .with_session(support::admin_session())
         .await
         .assert_redirect();
     assert!(User::find_or_fail(user.id).await?.is_suspended());
 
-    app.delete(format!("/admin/users/{}/suspension", user.id))
+    app.delete(support::admin(&format!("/users/{}/suspension", user.id)))
         .acting_as(&admin)
+        .with_session(support::admin_session())
         .await
         .assert_redirect();
     assert!(!User::find_or_fail(user.id).await?.is_suspended());
@@ -69,10 +71,11 @@ async fn regular_users_cannot_suspend_accounts(app: Application) -> laravel::Res
     let user = User::factory().create().await?;
     let target = User::factory().create().await?;
 
-    app.post(format!("/admin/users/{}/suspension", target.id))
+    app.post(support::admin(&format!("/users/{}/suspension", target.id)))
         .acting_as(&user)
+        .with_session(support::admin_session())
         .await
-        .assert_not_found();
+        .assert_forbidden();
     assert!(!User::find_or_fail(target.id).await?.is_suspended());
 
     Ok(())

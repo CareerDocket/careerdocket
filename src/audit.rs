@@ -3,11 +3,17 @@
 //! These complement, and never replace, the domain history on applications. Properties must
 //! never include passwords, tokens, or employment details...
 
+use laravel::str::Uuid;
 use spatie_activitylog::{ActivityLog, ModelRef};
 
 pub const LOG: &str = "security";
 
-pub async fn record(event: &str, description: &str, causer: Option<u64>, subject: Option<u64>) -> laravel::Result<()> {
+pub async fn record(
+    event: &str,
+    description: &str,
+    causer: Option<Uuid>,
+    subject: Option<Uuid>,
+) -> laravel::Result<()> {
     let log = laravel::resolve::<ActivityLog>().await?;
     let mut pending = log.activity().in_log(LOG).event(event);
 

@@ -1,5 +1,6 @@
 use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
@@ -19,8 +20,8 @@ pub enum CampaignStatus {
 
 #[model]
 pub struct Campaign {
-    pub id: u64,
-    pub user_id: u64,
+    pub id: Uuid,
+    pub user_id: Uuid,
     pub name: String,
     pub description: Option<String>,
     pub starts_on: Date,

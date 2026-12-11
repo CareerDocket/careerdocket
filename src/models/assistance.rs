@@ -1,5 +1,6 @@
 use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
@@ -23,8 +24,8 @@ pub enum ProviderKind {
 /// An organization that helps the user look for work. Recording one grants it no access...
 #[model]
 pub struct AssistanceProvider {
-    pub id: u64,
-    pub user_id: u64,
+    pub id: Uuid,
+    pub user_id: Uuid,
     pub organization_name: String,
     pub program_name: Option<String>,
     #[default]
@@ -79,9 +80,9 @@ pub enum AssistanceActivityKind {
 
 #[model]
 pub struct AssistanceActivity {
-    pub id: u64,
-    pub user_id: u64,
-    pub assistance_provider_id: u64,
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub assistance_provider_id: Uuid,
     #[default]
     pub kind: AssistanceActivityKind,
     pub occurred_on: Date,

@@ -1,0 +1,184 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit review configuration for CareerDocket. This file only takes effect if the CodeRabbit GitHub app is
+# installed for the repository; nothing here requires a paid plan. Automated review supplements CI and human review
+# and never replaces them (docs/governance/code-review.md).
+language: en-US
+tone_instructions: >-
+    Be direct and specific. Explain why an issue matters for users' privacy, security, accessibility or correctness.
+    Treat AI-assisted code like any other code.
+
+reviews:
+    profile: assertive
+    # Reviews comment only; CI and a human maintainer decide whether a pull request merges...
+    request_changes_workflow: false
+    high_level_summary: true
+    review_status: true
+    poem: false
+    in_progress_fortune: false
+
+    auto_review:
+        enabled: true
+        drafts: false
+        ignore_usernames:
+            - 'dependabot[bot]'
+
+    path_filters:
+        - '!public/build/**'
+        - '!target/**'
+        - '!node_modules/**'
+        - '!storage/**'
+
+    path_instructions:
+        - path: '**/*.rs'
+          instructions: |
+              Rust in a Laravel for Rust 0.3 application. Check that framework APIs match laravel-rust 0.3.0's bundled
+              docs, not Laravel PHP or other Rust frameworks. Flag panics (`unwrap`, `expect`, indexing) on user input
+              in non-test code, `allow` attributes that silence lints, blocking work in async handlers, and reading the
+              clock with anything other than `laravel::now()`. Handlers should stay resource-oriented (index, show,
+              create, store, edit, update, destroy) with multi-step logic in src/actions/.
+
+        - path: 'src/**/*.rs'
+          instructions: |
+              Authorization and ownership: every query on user-owned data must be scoped by the signed-in user's
+              `user_id` before any user-supplied filter; bound models must be authorized with the model's
+              `*Policy::manage`, which denies with 404; IDs submitted in forms must be validated with
+              `Rule::exists(..).filter(Model::user_id.eq(..))` in a `ValidatesRequest::rules` hook. Flag code that
+              treats a UUID as proof of access, uses UUIDs as tokens or secrets, or converts identifiers unsafely
+              (parsing with `unwrap`, converting to integers, comparing IDs as text where typed columns exist).
+              Flag changes that could break authentication, sessions, email verification links or Spatie package
+              integration. Administrators must only ever see aggregates, never users' employment records.
+              Privacy: never log, audit, email or send to Inertia props passwords, tokens, notes, correspondence or
+              resume contents. Emails may contain only reminder titles. No third-party analytics or trackers.
+
+        - path: 'src/{products,routes,config}/**'
+          instructions: |
+              Product boundaries (docs/decisions/0008-products-and-subdomain-routing.md). Flag:
+              - Routes registered outside their product's `routes.rs`, or outside its domain group in
+                src/products/mod.rs, and handlers placed in the wrong product (sign-in and account-wide settings
+                belong in Accounts; employment features in App; platform administration in Admin).
+              - Routes, pages or placeholders for reserved products (Agency, Jobs, Employers, Api).
+              - Hard-coded host names (such as careerdocket.org) or host resolution outside `DomainSettings`,
+                `products::url`, `products::current` and `route!`.
+              - Reading `Host` or forwarded headers to build security-sensitive URLs.
+              - Redirect destinations that aren't validated with `products::Destination`, open redirects, or
+                redirects between products that don't use `inertia::location`.
+              - Changes to `products::handoff` that weaken single use, the 60-second expiry, product binding, hashing
+                of codes, HTTPS in production, or that put session IDs, user IDs or reusable tokens in URLs.
+              - Session cookies shared across subdomains (`SESSION_DOMAIN`), widened CORS, or anything that lets a
+                demonstration deployment accept production sessions or data.
+              - Missing `RequireSignIn`/`RequireAdministrator` or ownership checks on product routes; product
+                separation never replaces authorization.
+              - New user tables, per-product copies of shared models or services, separate databases, internal HTTP
+                calls between products, or new microservices.
+
+        - path: 'src/analytics.rs'
+          instructions: |
+              Analytics must use effective dates and the reporting cutoff, never `created_at`, to decide what a period
+              includes; count distinct applications; state denominators; return no rate for a zero denominator; and
+              never treat employer silence as rejection or intent. Any change must keep docs/analytics.md accurate and
+              add tests in tests/analytics.rs.
+
+        - path: '{src/models/**,src/audit.rs,src/app.rs}'
+          instructions: |
+              Spatie Rust packages: verify APIs against the installed crate versions (spatie-laravel-permission 0.1.5,
+              spatie-laravel-activitylog 0.2.5, spatie-simple-excel 1.0.2). Role assignment must go through
+              `Registrar<models::Role>` or the `User` helpers, not the package's integer-keyed `HasRoles` helpers.
+              Activitylog records security events only, never domain history or sensitive values.
+
+        - path: 'src/models/**'
+          instructions: |
+              New application-owned models must declare `pub id: Uuid` (laravel::str::Uuid) and use `Uuid`/`Option<Uuid>`
+              for foreign key fields. Keep each model's enums, policy and factory in its file. Sensitive fields need
+              `#[serde(skip)]`.
+
+        - path: 'database/migrations/**'
+          instructions: |
+              Application-owned tables must use UUIDv7 keys: `table.uuid("id").primary()` and `table.foreign_uuid(..)`
+              for references to them (see docs/decisions/0007-uuidv7-identifiers.md). Flag:
+              - `table.id()`, `increments` or integer primary keys on new application-owned tables without an ADR.
+              - Foreign keys whose type doesn't match the referenced key.
+              - UUIDs stored as `string`/`text`/`char(36)` columns instead of native `uuid`.
+              - Missing `user_id` ownership columns, foreign keys or useful indexes on user-owned tables.
+              - Edits to migrations that have shipped in a release; those need a forward migration.
+              Framework tables (cache, jobs, migrations) and Activitylog keep their own key types. Spatie Permission
+              tables are UUID-keyed through models::Role and models::Permission.
+
+        - path: 'resources/js/**/*.{ts,tsx}'
+          instructions: |
+              TypeScript, React 19 and Inertia v3. Page props must be typed to match the Rust props. Identifiers are
+              strings: flag `id: number` or numeric `*_id` fields for application records, and arithmetic or numeric
+              parsing of IDs (activity log entry IDs are the only numeric IDs). Use Inertia `<Link>` and `<Form>`, not
+              raw anchors or forms, for internal navigation and submissions. Renders must stay pure: read the time
+              from the shared `clock` prop, not `new Date()` during render.
+              Pages live in resources/js/pages/<product>/. Links to another product must be full page loads
+              (`<a href={links.…}>` using server-provided `links`), never Inertia `<Link>` or root-relative paths;
+              never build host names in TypeScript. Administrative links are cosmetic; the server authorizes.
+              Accessibility (target WCAG 2.2 AA): use the components in resources/js/components/ui.tsx so labels,
+              hints and errors are announced; every control needs a visible label; never convey status by color
+              alone; charts need a table alternative; everything must work by keyboard; no drag-and-drop without a
+              keyboard alternative.
+
+        - path: 'tests/**'
+          instructions: |
+              Tests should check behavior and fail without the change they cover. New endpoints need unauthenticated,
+              cross-account (tests/isolation.rs), invalid-input and happy-path coverage. Identifier changes need
+              coverage in tests/identifiers.rs. Flag deleted, weakened, skipped or `#[ignore]`d tests, real personal
+              data in fixtures, and sleeps instead of `app.travel`.
+
+        - path: 'resources/js/**/*.test.ts'
+          instructions: |
+              Frontend unit tests use `vite-plus/test`. They should test behavior users depend on, such as dates not
+              shifting across timezones, rather than constants.
+
+        - path: '.github/workflows/**'
+          instructions: |
+              Workflows need least-privilege `permissions` (default `contents: read`). Flag `pull_request_target` or
+              `workflow_run` jobs that check out or run pull request code, secrets exposed to pull request code,
+              actions not pinned to a full commit SHA, `persist-credentials` left enabled without need, script
+              injection through `${{ github.event.* }}` in `run:` steps, and any new mandatory paid service.
+
+        - path: '{Cargo.toml,Cargo.lock,package.json,package-lock.json,deny.toml}'
+          instructions: |
+              Dependency changes: each new dependency needs a stated reason, a licence on the allowlist in
+              docs/dependencies.md, and compatibility with laravel-rust 0.3. Prefer framework functionality or an
+              existing dependency. Framework upgrades belong in their own pull request following the
+              upgrading-laravel-rust skill. Flag git dependencies, wildcard versions and unexplained lockfile churn.
+
+        - path: '**/*.md'
+          instructions: |
+              Check documentation for accuracy against the code. Flag claims about features that aren't implemented,
+              verification that didn't happen, or services described as configured when they aren't. Governance
+              documents must not describe CareerDocket Foundation Inc. as an existing legal entity, claim nonprofit
+              status, or name maintainers who haven't accepted the role.
+
+    tools:
+        clippy:
+            enabled: true
+        actionlint:
+            enabled: true
+        zizmor:
+            enabled: true
+        gitleaks:
+            enabled: true
+        hadolint:
+            enabled: true
+        markdownlint:
+            enabled: true
+        yamllint:
+            enabled: true
+        osvScanner:
+            enabled: true
+
+knowledge_base:
+    code_guidelines:
+        enabled: true
+        filePatterns:
+            - AGENTS.md
+            - CONTRIBUTING.md
+            - docs/governance/*.md
+            - docs/analytics.md
+            - docs/decisions/*.md
+
+chat:
+    auto_reply: true

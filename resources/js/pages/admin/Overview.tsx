@@ -1,5 +1,5 @@
 import { Card, Cell, LinkButton, PageHeader, Stat, Table } from '@/components/ui';
-import AppLayout from '@/layouts/AppLayout';
+import AdminLayout from '@/layouts/AdminLayout';
 
 interface Props {
     stats: {
@@ -22,7 +22,7 @@ interface Props {
 
 export default function Overview({ stats, health, events }: Props) {
     return (
-        <AppLayout title="Administration">
+        <AdminLayout title="Administration">
             <PageHeader
                 title="Administration"
                 description="Aggregate platform information only. Administrators can't open users' employment records."
@@ -60,6 +60,6 @@ export default function Overview({ stats, health, events }: Props) {
                     </Table>
                 </Card>
             </div>
-        </AppLayout>
+        </AdminLayout>
     );
 }

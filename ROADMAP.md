@@ -35,7 +35,7 @@ Status as of December 2026. "Done" means implemented and covered by tests; "part
 - Tags (`spatie-laravel-tags`) and saved filters.
 - Honeypot on registration (`spatie-laravel-honeypot`), suspicious login notices, health endpoints
   (`spatie-laravel-health`), backups (`spatie-laravel-backup`), schedule monitoring.
-- Automated accessibility checks and a documented manual keyboard review.
+- Rendered-page accessibility checks (axe) and a documented manual keyboard review; static `jsx-a11y` lint runs in CI.
 - Browser end-to-end tests for critical workflows.
 - Configurable domain routing for separate `app.` and `admin.` hosts.
 

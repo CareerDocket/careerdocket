@@ -3,6 +3,7 @@
 use std::collections::{HashMap, HashSet};
 
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::Serialize;
@@ -86,19 +87,19 @@ pub struct Options {
     pub kind: ReportKind,
     pub from: Date,
     pub to: Date,
-    pub campaign_id: Option<u64>,
+    pub campaign_id: Option<Uuid>,
     pub sections: Vec<Section>,
     pub include_notes: bool,
     pub redact_contacts: bool,
-    pub exclude_employers: Vec<u64>,
-    pub exclude_providers: Vec<u64>,
+    pub exclude_employers: Vec<Uuid>,
+    pub exclude_providers: Vec<Uuid>,
     pub prepared_for: Option<String>,
     pub prepared_by: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
 pub struct ApplicationLine {
-    pub id: u64,
+    pub id: Uuid,
     pub employer: String,
     pub title: String,
     pub submitted_on: Option<Date>,
@@ -200,7 +201,7 @@ pub async fn build(user: &User, options: Options) -> laravel::Result<Report> {
     let mut data = analytics::load(user, campaign.as_ref().map(|c| c.id)).await?;
     exclude(&mut data, &options);
 
-    let employers: HashMap<u64, String> = Employer::query()
+    let employers: HashMap<Uuid, String> = Employer::query()
         .filter(Employer::user_id.eq(user.id))
         .get()
         .await?
@@ -245,14 +246,14 @@ pub async fn build(user: &User, options: Options) -> laravel::Result<Report> {
 
 /// Drops excluded employers and referral sources before anything is counted...
 fn exclude(data: &mut Dataset, options: &Options) {
-    let employers: HashSet<u64> = options.exclude_employers.iter().copied().collect();
-    let providers: HashSet<u64> = options.exclude_providers.iter().copied().collect();
+    let employers: HashSet<Uuid> = options.exclude_employers.iter().copied().collect();
+    let providers: HashSet<Uuid> = options.exclude_providers.iter().copied().collect();
 
     data.opportunities.retain(|o| !employers.contains(&o.employer_id));
     data.applications.retain(|a| !employers.contains(&a.employer_id));
 
-    let opportunities: HashSet<u64> = data.opportunities.iter().map(|o| o.id).collect();
-    let applications: HashSet<u64> = data.applications.iter().map(|a| a.id).collect();
+    let opportunities: HashSet<Uuid> = data.opportunities.iter().map(|o| o.id).collect();
+    let applications: HashSet<Uuid> = data.applications.iter().map(|a| a.id).collect();
 
     data.activities.retain(|a| applications.contains(&a.job_application_id));
     data.status_changes
@@ -270,11 +271,11 @@ fn exclude(data: &mut Dataset, options: &Options) {
 fn application_lines(
     data: &Dataset,
     period: &Period,
-    employers: &HashMap<u64, String>,
+    employers: &HashMap<Uuid, String>,
     options: &Options,
     threshold_days: i64,
 ) -> Vec<ApplicationLine> {
-    let opportunities: HashMap<u64, &Opportunity> = data.opportunities.iter().map(|o| (o.id, o)).collect();
+    let opportunities: HashMap<Uuid, &Opportunity> = data.opportunities.iter().map(|o| (o.id, o)).collect();
     let mut lines: Vec<ApplicationLine> = data
         .applications
         .iter()
@@ -321,11 +322,11 @@ fn application_lines(
 fn activity_lines(
     data: &Dataset,
     period: &Period,
-    employers: &HashMap<u64, String>,
+    employers: &HashMap<Uuid, String>,
     options: &Options,
 ) -> Vec<ActivityLine> {
-    let applications: HashMap<u64, &JobApplication> = data.applications.iter().map(|a| (a.id, a)).collect();
-    let titles: HashMap<u64, &str> = data.opportunities.iter().map(|o| (o.id, o.title.as_str())).collect();
+    let applications: HashMap<Uuid, &JobApplication> = data.applications.iter().map(|a| (a.id, a)).collect();
+    let titles: HashMap<Uuid, &str> = data.opportunities.iter().map(|o| (o.id, o.title.as_str())).collect();
     let mut lines: Vec<ActivityLine> = data
         .activities
         .iter()
@@ -354,9 +355,9 @@ fn activity_lines(
     lines
 }
 
-fn interview_lines(data: &Dataset, period: &Period, employers: &HashMap<u64, String>) -> Vec<InterviewLine> {
-    let applications: HashMap<u64, &JobApplication> = data.applications.iter().map(|a| (a.id, a)).collect();
-    let titles: HashMap<u64, &str> = data.opportunities.iter().map(|o| (o.id, o.title.as_str())).collect();
+fn interview_lines(data: &Dataset, period: &Period, employers: &HashMap<Uuid, String>) -> Vec<InterviewLine> {
+    let applications: HashMap<Uuid, &JobApplication> = data.applications.iter().map(|a| (a.id, a)).collect();
+    let titles: HashMap<Uuid, &str> = data.opportunities.iter().map(|o| (o.id, o.title.as_str())).collect();
     let mut lines: Vec<InterviewLine> = data
         .interviews
         .iter()
@@ -387,14 +388,14 @@ fn interview_lines(data: &Dataset, period: &Period, employers: &HashMap<u64, Str
     lines
 }
 
-fn barrier_lines(data: &Dataset, period: &Period, employers: &HashMap<u64, String>) -> Vec<BarrierLine> {
-    let categories: HashMap<u64, &str> = data
+fn barrier_lines(data: &Dataset, period: &Period, employers: &HashMap<Uuid, String>) -> Vec<BarrierLine> {
+    let categories: HashMap<Uuid, &str> = data
         .barrier_categories
         .iter()
         .map(|c| (c.id, c.name.as_str()))
         .collect();
-    let opportunities: HashMap<u64, &Opportunity> = data.opportunities.iter().map(|o| (o.id, o)).collect();
-    let applications: HashMap<u64, &JobApplication> = data.applications.iter().map(|a| (a.id, a)).collect();
+    let opportunities: HashMap<Uuid, &Opportunity> = data.opportunities.iter().map(|o| (o.id, o)).collect();
+    let applications: HashMap<Uuid, &JobApplication> = data.applications.iter().map(|a| (a.id, a)).collect();
 
     data.barriers
         .iter()
@@ -438,13 +439,13 @@ fn barrier_lines(data: &Dataset, period: &Period, employers: &HashMap<u64, Strin
 }
 
 fn referral_lines(data: &Dataset, period: &Period, options: &Options) -> Vec<ReferralLine> {
-    let providers: HashMap<u64, &str> = data
+    let providers: HashMap<Uuid, &str> = data
         .providers
         .iter()
         .map(|p| (p.id, p.organization_name.as_str()))
         .collect();
-    let opportunities: HashMap<u64, &Opportunity> = data.opportunities.iter().map(|o| (o.id, o)).collect();
-    let applied: HashSet<u64> = data
+    let opportunities: HashMap<Uuid, &Opportunity> = data.opportunities.iter().map(|o| (o.id, o)).collect();
+    let applied: HashSet<Uuid> = data
         .applications
         .iter()
         .filter(|a| a.submitted_on.is_some_and(|d| d <= period.to))
@@ -475,7 +476,7 @@ fn referral_lines(data: &Dataset, period: &Period, options: &Options) -> Vec<Ref
         .collect()
 }
 
-fn not_pursued_lines(data: &Dataset, period: &Period, employers: &HashMap<u64, String>) -> Vec<NotPursuedLine> {
+fn not_pursued_lines(data: &Dataset, period: &Period, employers: &HashMap<Uuid, String>) -> Vec<NotPursuedLine> {
     data.opportunities
         .iter()
         .filter(|o| period.contains(o.discovered_on))

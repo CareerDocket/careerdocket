@@ -1,0 +1,22 @@
+version: 2
+updates:
+    - package-ecosystem: cargo
+      directory: /
+      schedule:
+          interval: weekly
+      open-pull-requests-limit: 5
+      # Framework upgrades follow the upgrading-laravel-rust skill in a dedicated PR...
+      ignore:
+          - dependency-name: laravel-rust
+            update-types: ['version-update:semver-minor', 'version-update:semver-major']
+
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: weekly
+      open-pull-requests-limit: 5
+
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: weekly

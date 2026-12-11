@@ -257,7 +257,7 @@ async fn the_application_page_shows_its_timeline(app: Application) -> laravel::R
         .await
         .assert_ok()
         .assert_inertia()
-        .component("applications/Show")
+        .component("app/applications/Show")
         .has("history")
         .has("activities")
         .equals("responsiveness.classification", "awaiting");

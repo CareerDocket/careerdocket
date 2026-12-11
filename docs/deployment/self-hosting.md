@@ -2,11 +2,32 @@
 
 CareerDocket runs as one binary plus PostgreSQL. You need a web server process, a queue worker, and the scheduler.
 
+## Host names
+
+CareerDocket serves four products from one process, each on its own host. Set `CAREERDOCKET_BASE_DOMAIN` (for example
+`careers.example.org`) and point these DNS names at your server or reverse proxy:
+
+| Product | Host |
+|---|---|
+| Website | `careers.example.org` (and `www.careers.example.org`, which redirects) |
+| Accounts | `accounts.careers.example.org` |
+| App | `app.careers.example.org` |
+| Admin | `admin.careers.example.org` |
+
+A wildcard record (`*.careers.example.org`) plus the bare name covers them all. Override any one host with
+`CAREERDOCKET_<PRODUCT>_HOST`; values are host names only, without scheme, port or path. The application refuses to
+start if two products share a host or `SESSION_DOMAIN` is set. Your TLS certificate must cover every host. Set
+`APP_URL` to the website URL (`https://careers.example.org`).
+
+**Limitation:** a single-host deployment (everything under one name with path prefixes) is not supported yet. Don't
+try to emulate it by giving every product the same host; validation rejects that because the host decides which
+product answers.
+
 ## With Docker Compose
 
 ```sh
 cp .env.example .env
-# Set APP_ENV=production, APP_DEBUG=false, APP_URL=https://your.host,
+# Set APP_ENV=production, APP_DEBUG=false, APP_URL=https://your.host, CAREERDOCKET_BASE_DOMAIN=your.host,
 # SESSION_SECURE_COOKIE=true and a strong POSTGRES_PASSWORD.
 docker compose build
 docker compose run --rm web careerdocket key:generate --show   # put the value in APP_KEY

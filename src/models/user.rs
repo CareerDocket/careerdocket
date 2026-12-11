@@ -3,11 +3,15 @@ use laravel::hash::PasswordHash;
 use laravel::mail::Address;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
+use spatie_permission::Registrar;
+
+use crate::models::Role;
+use laravel::str::Uuid;
 
 #[model]
 #[derive(Authenticatable, MustVerifyEmail)]
 pub struct User {
-    pub id: u64,
+    pub id: Uuid,
     pub name: String,
     pub email: String,
     pub email_verified_at: Option<Timestamp>,
@@ -59,9 +63,22 @@ impl User {
     pub const ADMINISTRATOR: &'static str = "administrator";
 
     pub async fn is_administrator(&self) -> laravel::Result<bool> {
-        use spatie_permission::HasRoles;
+        let registrar = laravel::resolve::<Registrar<Role>>().await?;
 
-        self.has_role(Self::ADMINISTRATOR).await
+        registrar.for_model(self)?.has_role(Self::ADMINISTRATOR).await
+    }
+
+    pub async fn grant_administrator(&self) -> laravel::Result<()> {
+        let registrar = laravel::resolve::<Registrar<Role>>().await?;
+        registrar.find_or_create_role(Self::ADMINISTRATOR, "web", None).await?;
+
+        registrar.for_model(self)?.assign_role(Self::ADMINISTRATOR).await
+    }
+
+    pub async fn revoke_administrator(&self) -> laravel::Result<()> {
+        let registrar = laravel::resolve::<Registrar<Role>>().await?;
+
+        registrar.for_model(self)?.remove_role(Self::ADMINISTRATOR).await
     }
 }
 

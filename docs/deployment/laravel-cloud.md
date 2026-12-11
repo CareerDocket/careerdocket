@@ -22,9 +22,21 @@
    `Cargo.toml`) and set `QUEUE_CONNECTION=cloud` for managed queues.
 7. Enable the **Scheduler** toggle. The reminder job uses `on_one_runner`, so multiple instances are safe with a shared
    cache store.
-8. Custom domain and HTTPS are configured in Cloud; Cloud's proxy is trusted automatically.
+8. Custom domains: one environment serves every implemented product. Set `CAREERDOCKET_BASE_DOMAIN=careerdocket.org`
+   and `APP_URL=https://careerdocket.org`, then add custom domains for `careerdocket.org`, `www.careerdocket.org`,
+   `accounts.careerdocket.org`, `app.careerdocket.org` and `admin.careerdocket.org` to the same environment, and create
+   the DNS records Cloud shows. No extra compute is needed for additional hosts. Leave `SESSION_DOMAIN` unset. Cloud's
+   proxy is trusted automatically and provides HTTPS, which the sign-in hand-off requires in production.
 9. Point health checks at `/up`.
 10. Verify: register an account, verify the email, record an application, run a report.
 
 Object storage is not needed until document uploads ship. Rollback: redeploy the previous commit; migrations are
 forward-only, so schema changes must remain backward compatible for one release.
+
+## Demonstration environment
+
+Run a demo as a **separate** Cloud environment, never as hosts on the production one. Give it its own database,
+cache, storage, `APP_KEY`, `SESSION_COOKIE` name and mail settings (use the `log` mailer so nothing reaches real
+employers), and point its hosts somewhere distinct, for example `CAREERDOCKET_APP_HOST=demo.careerdocket.org` with
+its own Website and Accounts hosts. Seed only fictional data. Production session cookies are host-only and encrypted
+with the production `APP_KEY`, so they are neither sent to nor accepted by the demo.

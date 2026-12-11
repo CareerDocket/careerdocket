@@ -2,11 +2,11 @@ import { Form, router } from '@inertiajs/react';
 
 import { Badge, Button, Cell, PageHeader, Pagination, Table, TextField } from '@/components/ui';
 import { formatDateTime } from '@/lib/format';
-import AppLayout from '@/layouts/AppLayout';
+import AdminLayout from '@/layouts/AdminLayout';
 import type { Paginator } from '@/types';
 
 interface Account {
-    id: number;
+    id: string;
     name: string;
     email: string;
     verified: boolean;
@@ -16,7 +16,7 @@ interface Account {
 
 export default function Users({ users, filters }: { users: Paginator<Account>; filters: { search: string | null } }) {
     return (
-        <AppLayout title="Accounts">
+        <AdminLayout title="Accounts">
             <PageHeader
                 title="Accounts"
                 description="Suspend or reinstate accounts. Every change is recorded in the security log."
@@ -76,6 +76,6 @@ export default function Users({ users, filters }: { users: Paginator<Account>; f
                 ))}
             </Table>
             <Pagination links={users.links} />
-        </AppLayout>
+        </AdminLayout>
     );
 }

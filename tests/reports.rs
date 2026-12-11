@@ -15,7 +15,7 @@ async fn users_can_generate_a_monthly_report(app: Application) -> laravel::Resul
         .await
         .assert_ok()
         .assert_inertia()
-        .component("reports/Show")
+        .component("app/reports/Show")
         .equals("report.title", "Monthly Job Search Summary")
         .equals("report.summary.applications_submitted", 1)
         .has_count("report.applications", 1)
@@ -66,9 +66,16 @@ async fn reports_leave_out_notes_unless_asked(app: Application) -> laravel::Resu
 
 #[laravel::test]
 async fn guests_cannot_view_reports_or_exports(app: Application) {
-    app.get("/reports/view").await.assert_redirect_to("/login");
-    app.get("/applications/export").await.assert_redirect_to("/login");
-    app.get("/settings/export").await.assert_redirect_to("/login");
+    for url in ["/reports/view", "/applications/export"] {
+        let location = app.get(url).await.header("location").unwrap_or_default().to_owned();
+        assert!(
+            location.starts_with(&support::accounts("/authorize?return=")),
+            "{url} -> {location}"
+        );
+    }
+    app.get(support::accounts("/settings/export"))
+        .await
+        .assert_redirect_to(support::accounts("/login"));
 }
 
 #[laravel::test]
@@ -134,7 +141,7 @@ async fn the_dashboard_shows_real_records_only(app: Application) -> laravel::Res
         .acting_as(&user)
         .await
         .assert_inertia()
-        .component("Dashboard")
+        .component("app/Dashboard")
         .equals("hasRecords", false);
 
     support::application(&user, laravel::time::today()).await?;

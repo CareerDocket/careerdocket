@@ -5,6 +5,25 @@ All notable changes to CareerDocket are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Products on subdomains (ADR 0008): Website, Accounts, App and Admin each register routes on their own host from
+  `DomainSettings`, which is now validated at startup. Sign-in, registration, recovery, verification and account-wide
+  settings moved to Accounts; job-search preferences stay in the App at `/preferences`. Products receive users from
+  Accounts through a single-use, product-bound hand-off; sessions are host-only, signing out ends every session from
+  the same sign-in, administration needs a recent password confirmation, and `www` redirects to the website.
+
+- Repository governance: founder-led `GOVERNANCE.md` with a path to community governance, decision-making and RFC
+  process, maintainer, code review and AI contribution policies, contributor and agent rules in `AGENTS.md`, and
+  Copilot instructions pointing to them.
+- CI: frontend unit tests, accessibility lint (`jsx-a11y`), dependency advisories and licence checks (cargo-deny,
+  npm audit, dependency review), secret scanning (gitleaks), Dependabot, and actions pinned to commit SHAs.
+- Pages read the time from a server-provided clock prop instead of the browser clock during render.
+
+- Application-owned entities use native PostgreSQL `uuid` primary and foreign keys holding framework-generated
+  UUIDv7 values (ADR 0007). Spatie Permission roles, permissions and
+  assignments use UUID keys through app-owned `Role` and `Permission` models.
+
 ### Added
 
 - Initial application built on the official Laravel for Rust starter kit (`laravel-rust` 0.3.0).

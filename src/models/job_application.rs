@@ -1,5 +1,6 @@
 use laravel::model::{BelongsTo, HasMany, model};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
@@ -65,11 +66,11 @@ pub enum ApplicationMethod {
 
 #[model]
 pub struct JobApplication {
-    pub id: u64,
-    pub user_id: u64,
-    pub opportunity_id: u64,
-    pub employer_id: u64,
-    pub campaign_id: Option<u64>,
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub opportunity_id: Uuid,
+    pub employer_id: Uuid,
+    pub campaign_id: Option<Uuid>,
     #[default]
     pub status: ApplicationStatus,
     pub submitted_on: Option<Date>,

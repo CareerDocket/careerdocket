@@ -1,0 +1,81 @@
+name: Security
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    schedule:
+        # Weekly, so new advisories against unchanged dependencies are noticed...
+        - cron: '17 6 * * 1'
+
+# Least privilege: these jobs only read the repository and never receive secrets. Pull requests from forks run with
+# a read-only token, and no job uses pull_request_target...
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    rust-dependencies:
+        name: Rust advisories, licences and sources
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+              with:
+                  command: check advisories licenses bans sources
+
+    npm-dependencies:
+        name: npm advisories and licences
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: 24
+
+            - name: Audit production and development dependencies
+              run: npm audit --audit-level=high
+
+            - name: Check licences
+              run: node .github/scripts/check-npm-licenses.mjs
+
+    dependency-review:
+        name: Dependency review
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4
+              with:
+                  fail-on-severity: high
+                  # Matches docs/dependencies.md#licence-allowlist...
+                  allow-licenses: >-
+                      MIT, MIT-0, Apache-2.0, Apache-2.0 WITH LLVM-exception, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD,
+                      Zlib, BSL-1.0, CC0-1.0, Unicode-3.0, CDLA-Permissive-2.0, MPL-2.0
+
+    secrets:
+        name: Secret scan
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            # The gitleaks CLI is MIT licensed and needs no account or licence key...
+            - name: Scan history with gitleaks
+              run: |
+                  docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.3 \
+                      git /repo --redact --no-banner --verbose

@@ -1,6 +1,7 @@
 use laravel::db::Json;
 use laravel::model::{BelongsTo, model};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
@@ -17,8 +18,8 @@ pub enum Appearance {
 
 #[model]
 pub struct UserPreference {
-    pub id: u64,
-    pub user_id: u64,
+    pub id: Uuid,
+    pub user_id: Uuid,
     #[default]
     pub timezone: String,
     #[default]

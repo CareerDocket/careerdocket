@@ -1,5 +1,6 @@
 use laravel::model::{BelongsTo, model};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
@@ -36,10 +37,10 @@ pub enum Suitability {
 /// applications...
 #[model]
 pub struct Referral {
-    pub id: u64,
-    pub user_id: u64,
-    pub opportunity_id: u64,
-    pub assistance_provider_id: Option<u64>,
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub opportunity_id: Uuid,
+    pub assistance_provider_id: Option<Uuid>,
     #[default]
     pub source: ReferralSource,
     pub referring_representative: Option<String>,

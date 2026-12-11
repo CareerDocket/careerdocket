@@ -1,12 +1,13 @@
 use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 
 use crate::models::User;
 
 #[model]
 pub struct Employer {
-    pub id: u64,
-    pub user_id: u64,
+    pub id: Uuid,
+    pub user_id: Uuid,
     pub name: String,
     #[serde(skip)]
     pub normalized_name: String,
@@ -58,9 +59,9 @@ impl EmployerFactory {
 
 #[model]
 pub struct EmployerContact {
-    pub id: u64,
-    pub user_id: u64,
-    pub employer_id: u64,
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub employer_id: Uuid,
     pub name: String,
     pub job_title: Option<String>,
     pub email: Option<String>,

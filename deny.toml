@@ -1,0 +1,45 @@
+# cargo-deny configuration: security advisories, licence allowlist and dependency sources.
+# Run locally with `cargo deny check`. The allowlist matches docs/dependencies.md#licence-allowlist.
+
+[graph]
+all-features = false
+
+[advisories]
+# RustSec advisories are errors; unmaintained crates are reported for review.
+unmaintained = "workspace"
+yanked = "deny"
+ignore = []
+
+[licenses]
+confidence-threshold = 0.9
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "0BSD",
+    "Zlib",
+    "BSL-1.0",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "CDLA-Permissive-2.0",
+]
+
+# Expected warning: color-rs2 (via spatie-simple-excel) has no licence field in its manifest. cargo-deny reads its
+# LICENSE file as Apache-2.0, which is allowed...
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

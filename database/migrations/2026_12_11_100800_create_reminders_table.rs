@@ -3,10 +3,10 @@ use laravel::db::Transaction;
 pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("reminders", |table| {
-            table.id();
-            table.foreign_id("user_id").constrained().cascade_on_delete();
-            table.foreign_id("job_application_id").nullable().constrained().cascade_on_delete();
-            table.foreign_id("interview_id").nullable().constrained().cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").constrained().cascade_on_delete();
+            table.foreign_uuid("job_application_id").nullable().constrained().cascade_on_delete();
+            table.foreign_uuid("interview_id").nullable().constrained().cascade_on_delete();
             table.string("kind").length(32).default("custom");
             table.string("title");
             table.text("notes").nullable();

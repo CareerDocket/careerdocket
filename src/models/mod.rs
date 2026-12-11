@@ -30,6 +30,7 @@ mod opportunity;
 mod referral;
 mod reminder;
 mod requirement;
+mod role;
 mod user;
 mod user_preference;
 
@@ -53,5 +54,6 @@ pub use opportunity::{
 pub use referral::{Referral, ReferralPolicy, ReferralSource, Suitability};
 pub use reminder::{Reminder, ReminderKind, ReminderPolicy};
 pub use requirement::Requirement;
+pub use role::{Permission, Role};
 pub use user::{AdminPolicy, User, UserFactory};
 pub use user_preference::{Appearance, UserPreference};

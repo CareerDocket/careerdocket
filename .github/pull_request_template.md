@@ -1,15 +1,30 @@
-## What and why
+## Summary
 
-## How it was tested
+<!-- What does this change do? -->
 
-- [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`
-- [ ] `npm run types:check`, `npm run check`, `npm run build`
-- [ ] New endpoints have cross-account tests
-- [ ] Analytics changes update `docs/analytics.md`
+**Related issue:** <!-- e.g. Closes #123, or "none" -->
 
-## Privacy and accessibility
+**Why:** <!-- The problem this solves. -->
 
-- [ ] No sensitive values are logged, audited, emailed or exposed in props
-- [ ] New UI is keyboard accessible, labeled, and doesn't rely on color alone
+## Testing
 
-## Notes for reviewers
+**Ran:** <!-- Commands you ran and their results. Report only checks that actually ran. -->
+
+**Not run:** <!-- Anything you couldn't test, and why. -->
+
+**Screenshots:** <!-- For visual changes, before and after. Use invented data only. -->
+
+## Impact
+
+- **Security and privacy:** <!-- Ownership checks, sensitive data, logging, or "none". -->
+- **Accessibility:** <!-- Keyboard, labels, contrast, screen readers, or "no UI change". -->
+- **Breaking changes:** <!-- Migrations, config, behavior, or "none". -->
+
+## AI assistance
+
+<!-- If an AI tool wrote substantial parts of this change, name it and say how you verified the result.
+     Routine autocomplete doesn't need disclosure. Otherwise write "none". -->
+
+## Known limitations
+
+<!-- Anything incomplete or worth a reviewer's attention, or "none". -->

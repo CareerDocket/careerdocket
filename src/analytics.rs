@@ -6,6 +6,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::Serialize;
@@ -125,7 +126,7 @@ pub struct SourceRow {
 
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct ProviderRow {
-    pub provider_id: Option<u64>,
+    pub provider_id: Option<Uuid>,
     pub provider: String,
     pub referrals: u64,
     pub referred_opportunities: u64,
@@ -193,7 +194,7 @@ pub struct Dataset {
     pub barrier_categories: Vec<BarrierCategory>,
 }
 
-pub async fn summary(user: &User, period: &Period, campaign_id: Option<u64>) -> laravel::Result<Summary> {
+pub async fn summary(user: &User, period: &Period, campaign_id: Option<Uuid>) -> laravel::Result<Summary> {
     let threshold = UserPreference::for_user(user).await?.response_threshold_days;
     let dataset = load(user, campaign_id).await?;
 
@@ -201,7 +202,7 @@ pub async fn summary(user: &User, period: &Period, campaign_id: Option<u64>) -> 
 }
 
 /// Loads the user's records. Authorization happens here, before anything is aggregated...
-pub async fn load(user: &User, campaign_id: Option<u64>) -> laravel::Result<Dataset> {
+pub async fn load(user: &User, campaign_id: Option<Uuid>) -> laravel::Result<Dataset> {
     let mut opportunities = Opportunity::query().filter(Opportunity::user_id.eq(user.id));
     let mut applications = JobApplication::query().filter(JobApplication::user_id.eq(user.id));
 
@@ -212,12 +213,13 @@ pub async fn load(user: &User, campaign_id: Option<u64>) -> laravel::Result<Data
 
     let opportunities = opportunities.order_by(Opportunity::id).get().await?;
     let applications = applications
+        .order_by(JobApplication::created_at)
         .order_by(JobApplication::id)
         .limit(MAX_APPLICATIONS)
         .get()
         .await?;
-    let application_ids: Vec<u64> = applications.iter().map(|a| a.id).collect();
-    let opportunity_ids: Vec<u64> = opportunities.iter().map(|o| o.id).collect();
+    let application_ids: Vec<Uuid> = applications.iter().map(|a| a.id).collect();
+    let opportunity_ids: Vec<Uuid> = opportunities.iter().map(|o| o.id).collect();
 
     let activities = ApplicationActivity::query()
         .filter(ApplicationActivity::user_id.eq(user.id))
@@ -284,7 +286,7 @@ pub fn compute(data: &Dataset, period: &Period, threshold_days: i64) -> Summary 
         |i| i.job_application_id,
         |i| interview_known_at(i) <= cutoff,
     );
-    let opportunities: HashMap<u64, &Opportunity> = data.opportunities.iter().map(|o| (o.id, o)).collect();
+    let opportunities: HashMap<Uuid, &Opportunity> = data.opportunities.iter().map(|o| (o.id, o)).collect();
 
     let eligible: Vec<&JobApplication> = data
         .applications
@@ -457,7 +459,7 @@ pub fn compute(data: &Dataset, period: &Period, threshold_days: i64) -> Summary 
 fn referral_metrics(
     data: &Dataset,
     period: &Period,
-    interviews: &HashMap<u64, Vec<&Interview>>,
+    interviews: &HashMap<Uuid, Vec<&Interview>>,
     summary: &mut Summary,
 ) {
     let referrals: Vec<&Referral> = data
@@ -468,7 +470,7 @@ fn referral_metrics(
 
     // An opportunity counts as applied to when the user submitted an application for it by the cutoff,
     // whether or not that application falls inside the reporting period...
-    let applied: HashSet<u64> = data
+    let applied: HashSet<Uuid> = data
         .applications
         .iter()
         .filter(|a| {
@@ -478,7 +480,7 @@ fn referral_metrics(
         .filter(|a| !ApplicationStatus::NOT_YET_SUBMITTED.contains(&status_at(a, &data.status_changes, period.cutoff)))
         .map(|a| a.opportunity_id)
         .collect();
-    let interviewed: HashSet<u64> = data
+    let interviewed: HashSet<Uuid> = data
         .applications
         .iter()
         .filter(|a| {
@@ -489,7 +491,7 @@ fn referral_metrics(
         .map(|a| a.opportunity_id)
         .collect();
 
-    let referred: HashSet<u64> = referrals.iter().map(|r| r.opportunity_id).collect();
+    let referred: HashSet<Uuid> = referrals.iter().map(|r| r.opportunity_id).collect();
     summary.referrals = referrals.len() as u64;
     summary.referred_opportunities = referred.len() as u64;
     summary.referral_application_rate = Rate::of(
@@ -497,12 +499,12 @@ fn referral_metrics(
         referred.len() as u64,
     );
 
-    let names: HashMap<u64, String> = data
+    let names: HashMap<Uuid, String> = data
         .providers
         .iter()
         .map(|p| (p.id, p.organization_name.clone()))
         .collect();
-    let mut rows: BTreeMap<Option<u64>, (u64, HashSet<u64>, HashSet<u64>)> = BTreeMap::new();
+    let mut rows: BTreeMap<Option<Uuid>, (u64, HashSet<Uuid>, HashSet<Uuid>)> = BTreeMap::new();
 
     for referral in &referrals {
         let row = rows.entry(referral.assistance_provider_id).or_default();
@@ -537,14 +539,14 @@ fn referral_metrics(
 }
 
 fn barrier_metrics(data: &Dataset, period: &Period, summary: &mut Summary) {
-    let names: HashMap<u64, &str> = data
+    let names: HashMap<Uuid, &str> = data
         .barrier_categories
         .iter()
         .map(|c| (c.id, c.name.as_str()))
         .collect();
     // Each barrier's subject is its opportunity, or its application when it has no opportunity...
-    type Subject = (Option<u64>, Option<u64>);
-    let mut affected: BTreeMap<u64, HashSet<Subject>> = BTreeMap::new();
+    type Subject = (Option<Uuid>, Option<Uuid>);
+    let mut affected: BTreeMap<Uuid, HashSet<Subject>> = BTreeMap::new();
 
     for barrier in data
         .barriers
@@ -588,13 +590,13 @@ pub fn status_at(
     if let Some(change) = history
         .clone()
         .filter(|c| c.effective_at <= cutoff)
-        .max_by_key(|c| (c.effective_at, c.id))
+        .max_by_key(|c| (c.effective_at, c.created_at, c.id))
     {
         return change.to_status;
     }
 
     history
-        .min_by_key(|c| (c.effective_at, c.id))
+        .min_by_key(|c| (c.effective_at, c.created_at, c.id))
         .map_or(application.status, |change| {
             change.from_status.unwrap_or(change.to_status)
         })
@@ -613,8 +615,8 @@ fn first(events: &[&ApplicationActivity], predicate: impl Fn(&ApplicationActivit
     events.iter().filter(|a| predicate(a)).map(|a| a.occurred_at).min()
 }
 
-fn group<T>(items: &[T], key: impl Fn(&T) -> u64, keep: impl Fn(&T) -> bool) -> HashMap<u64, Vec<&T>> {
-    let mut groups: HashMap<u64, Vec<&T>> = HashMap::new();
+fn group<T>(items: &[T], key: impl Fn(&T) -> Uuid, keep: impl Fn(&T) -> bool) -> HashMap<Uuid, Vec<&T>> {
+    let mut groups: HashMap<Uuid, Vec<&T>> = HashMap::new();
 
     for item in items.iter().filter(|item| keep(item)) {
         groups.entry(key(item)).or_default().push(item);
@@ -649,7 +651,7 @@ pub fn enum_key(value: &impl Serialize) -> String {
 }
 
 /// Application counts per campaign, for the campaign list.
-pub async fn campaign_application_counts(user: &User) -> laravel::Result<HashMap<u64, u64>> {
+pub async fn campaign_application_counts(user: &User) -> laravel::Result<HashMap<Uuid, u64>> {
     let campaign_ids = JobApplication::query()
         .filter(JobApplication::user_id.eq(user.id))
         .filter(JobApplication::campaign_id.is_not_null())
@@ -775,16 +777,16 @@ pub fn assess(
 /// Narrows a dataset to opportunities matching every given filter, and to their records.
 #[derive(Clone, Debug, Default, Serialize, serde::Deserialize)]
 pub struct Filters {
-    pub employer_id: Option<u64>,
+    pub employer_id: Option<Uuid>,
     pub channel: Option<DiscoveryChannel>,
     pub employment_type: Option<crate::models::EmploymentType>,
     pub workplace_arrangement: Option<crate::models::WorkplaceArrangement>,
-    pub provider_id: Option<u64>,
+    pub provider_id: Option<Uuid>,
     pub status: Option<ApplicationStatus>,
 }
 
 pub fn restrict(data: &mut Dataset, filters: &Filters) {
-    let referred_by_provider: Option<HashSet<u64>> = filters.provider_id.map(|provider| {
+    let referred_by_provider: Option<HashSet<Uuid>> = filters.provider_id.map(|provider| {
         data.referrals
             .iter()
             .filter(|r| r.assistance_provider_id == Some(provider))
@@ -802,12 +804,12 @@ pub fn restrict(data: &mut Dataset, filters: &Filters) {
             && referred_by_provider.as_ref().is_none_or(|ids| ids.contains(&o.id))
     });
 
-    let opportunities: HashSet<u64> = data.opportunities.iter().map(|o| o.id).collect();
+    let opportunities: HashSet<Uuid> = data.opportunities.iter().map(|o| o.id).collect();
     data.applications.retain(|a| {
         opportunities.contains(&a.opportunity_id) && filters.status.is_none_or(|status| a.status == status)
     });
 
-    let applications: HashSet<u64> = data.applications.iter().map(|a| a.id).collect();
+    let applications: HashSet<Uuid> = data.applications.iter().map(|a| a.id).collect();
     data.activities.retain(|a| applications.contains(&a.job_application_id));
     data.status_changes
         .retain(|c| applications.contains(&c.job_application_id));

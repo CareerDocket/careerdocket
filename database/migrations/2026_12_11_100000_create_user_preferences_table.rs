@@ -9,8 +9,8 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
 
     tx.schema()
         .create("user_preferences", |table| {
-            table.id();
-            table.foreign_id("user_id").unique().constrained().cascade_on_delete();
+            table.uuid("id").primary();
+            table.foreign_uuid("user_id").unique().constrained().cascade_on_delete();
             table.string("timezone").length(64).default("UTC");
             table.string("locale").length(16).default("en");
             table.string("currency").length(3).default("USD");

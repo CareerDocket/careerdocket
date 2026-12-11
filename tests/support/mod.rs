@@ -39,3 +39,25 @@ pub const REQUIREMENTS: [&str; 10] = [
     "security_clearance_requirement",
     "work_authorization_requirement",
 ];
+
+/// Full URLs on each product's test host; relative URLs go to the App (`APP_URL` in src/testing.rs)...
+pub fn website(path: &str) -> String {
+    format!("http://careerdocket.test{path}")
+}
+
+pub fn accounts(path: &str) -> String {
+    format!("http://accounts.careerdocket.test{path}")
+}
+
+pub fn app(path: &str) -> String {
+    format!("http://app.careerdocket.test{path}")
+}
+
+pub fn admin(path: &str) -> String {
+    format!("http://admin.careerdocket.test{path}")
+}
+
+/// The session a completed hand-off to Administration leaves behind.
+pub fn admin_session() -> serde_json::Value {
+    serde_json::json!({ "auth.authorized_at": laravel::now().timestamp().as_second() })
+}

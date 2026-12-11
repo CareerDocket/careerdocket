@@ -1,0 +1,22 @@
+# Local development infrastructure. The Rust server and Vite run on the host.
+# Start with: docker compose -f compose.dev.yaml up -d
+name: careerdocket-dev
+
+services:
+    postgres:
+        image: postgres:18-alpine
+        environment:
+            POSTGRES_USER: careerdocket
+            POSTGRES_PASSWORD: careerdocket
+            POSTGRES_DB: careerdocket
+        ports:
+            - '127.0.0.1:54330:5432'
+        volumes:
+            - postgres-data:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U careerdocket -d careerdocket']
+            interval: 5s
+            retries: 10
+
+volumes:
+    postgres-data:

@@ -1,0 +1,11 @@
+target
+node_modules
+public/build
+public/hot
+storage/logs/*
+storage/app/*
+.env
+.env.*
+!.env.example
+.git
+.idea

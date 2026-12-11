@@ -46,3 +46,25 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
 - `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
 - `upgrading-laravel-rust` — Upgrading `laravel-rust` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
+
+## CareerDocket Requirements
+
+These apply on top of the framework guidance above. Read `docs/architecture.md` before larger changes.
+
+- **Ownership first.** Every domain table has `user_id`. Scope queries with `Model::user_id.eq(user.id)` *before* any
+  user-supplied filter. Bound models are checked with the model's `*Policy::manage`, which denies with `404`. IDs in
+  forms are checked in a `ValidatesRequest::rules` hook with `Rule::exists(..).filter(owner)`. Every new endpoint needs
+  a cross-account test in `tests/isolation.rs`.
+- **Administrators never see employment records.** Admin pages show aggregates only.
+- **Analytics are documented.** Any change to `src/analytics.rs` must keep `docs/analytics.md` accurate and add tests
+  in `tests/analytics.rs`. Use effective dates and the reporting cutoff, never `created_at`, to decide what a period
+  includes. Never describe employer silence as rejection or intent.
+- **Status history is domain data.** Change an application's status only through `actions::applications::change_status`,
+  which writes the history in the same transaction. Activitylog (`src/audit.rs`) is for security events only.
+- **Privacy.** Never log or audit passwords, tokens, notes, correspondence or resume contents. Emails contain only
+  reminder titles. Don't add third-party analytics, trackers or external fonts.
+- **Accessibility.** Use the components in `resources/js/components/ui.tsx` (labels, hints and errors are wired for
+  screen readers). Never convey status by color alone. Charts need a table alternative.
+- **Time.** Store UTC, present in the user's timezone (`support::dates`), read the clock with `laravel::now()`.
+- **No fabricated data.** Demo data lives only in the `demo@careerdocket.test` account created by the seeder.
+- **Don't advertise unfinished features.** Update `ROADMAP.md` and `CHANGELOG.md` with what actually shipped.

@@ -91,6 +91,9 @@ jobs:
 
             - name: Test
               run: npm test
+              env:
+                  # The test runner loads Vite config without starting the HMR server.
+                  LARAVEL_BYPASS_ENV_CHECK: '1'
 
             - name: Build assets
               run: npm run build

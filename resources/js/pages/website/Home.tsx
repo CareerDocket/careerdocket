@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 import {
     CallToAction,
@@ -181,7 +181,7 @@ export default function Home() {
                 intro={
                     <p>
                         Choose a period and CareerDocket summarizes your applications, employer responses, interviews,
-                        referrals and barriers. Print it, save it as a PDF from your browser, or export a spreadsheet.
+                        referrals and barriers. Print it or save it as a PDF from your browser.
                     </p>
                 }
             >
@@ -311,12 +311,12 @@ export default function Home() {
                     <a href={REPOSITORY} className={primaryButton}>
                         Explore the repository
                     </a>
-                    <a href="/community" className={secondaryButton}>
+                    <Link href="/community" className={secondaryButton}>
                         Ways to contribute
-                    </a>
-                    <a href="/support" className={secondaryButton}>
+                    </Link>
+                    <Link href="/support" className={secondaryButton}>
                         Support the project
-                    </a>
+                    </Link>
                 </div>
             </Section>
 

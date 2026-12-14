@@ -41,7 +41,7 @@ export const faq: FaqEntry[] = [
     {
         question: 'Can I share my job search activity with my counselor?',
         answer: [
-            'Yes, on your terms. You generate an employment search report for the dates you choose, decide whether it includes notes and names, then print it, save it as a PDF from your browser, or export a spreadsheet and share it yourself.',
+            'Yes, on your terms. You generate an employment search report for the dates you choose, decide whether it includes notes and names, then print it or save it as a PDF from your browser and share it yourself. You can also export all of your applications as a CSV or Excel spreadsheet.',
             'Counselors do not have accounts or access to your records. Reports are created by you and are not official government forms.',
         ],
         featured: true,

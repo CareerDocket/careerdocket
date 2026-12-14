@@ -126,7 +126,7 @@ A production `Dockerfile` and `compose.yaml` (web, queue worker, scheduler, Post
 
 See [docs/deployment/laravel-cloud.md](docs/deployment/laravel-cloud.md). Cloud is optional; CareerDocket never requires it.
 The planned hosted service will run production from `main` at `careerdocket.org` and a beta with fictional data only
-from `develop` at `careerdocket.dev`. Neither is deployed yet.
+from `develop` at `careerdocket.dev`. Both are live; beta holds fictional data only.
 
 ## Security and privacy
 

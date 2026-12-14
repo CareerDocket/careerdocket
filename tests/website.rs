@@ -160,4 +160,7 @@ fn donation_links_must_use_https() {
     assert!(settings(Some("http://donate.example.org")).validate().is_err());
     assert!(settings(Some("javascript:alert(1)")).validate().is_err());
     assert!(settings(Some("https://")).validate().is_err());
+    assert!(settings(Some("https://#")).validate().is_err());
+    assert!(settings(Some("https://[invalid")).validate().is_err());
+    assert!(settings(Some("not a url")).validate().is_err());
 }

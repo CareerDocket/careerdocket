@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { type ReactNode, useEffect, useId, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import { Brand, SkipLink } from '@/components/Brand';
 import { ISSUES, REPOSITORY, repositoryFile } from '@/lib/project';
@@ -57,16 +57,26 @@ export default function WebsiteLayout({ children }: { children: ReactNode }) {
     const signedIn = auth.user !== null;
     const [open, setOpen] = useState(false);
     const menuId = useId();
+    const menuButton = useRef<HTMLButtonElement>(null);
     useAppearance(auth.preferences?.appearance);
 
     useEffect(() => {
         if (!open) {
             return;
         }
-        const close = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
+        const close = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape') {
+                return;
+            }
+            // Focus would otherwise be lost on a link that is about to be hidden.
+            if (document.getElementById(menuId)?.contains(document.activeElement)) {
+                menuButton.current?.focus();
+            }
+            setOpen(false);
+        };
         window.addEventListener('keydown', close);
         return () => window.removeEventListener('keydown', close);
-    }, [open]);
+    }, [open, menuId]);
 
     const current = (href: string) => (url.split('?')[0] === href ? 'page' : undefined);
 
@@ -90,7 +100,7 @@ export default function WebsiteLayout({ children }: { children: ReactNode }) {
             <SkipLink />
             <header className="border-b border-slate-200 dark:border-slate-800">
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-                    <Brand href="/" />
+                    <Brand href="/" sameProduct />
                     <nav aria-label="Main" className="hidden lg:block">
                         <ul className="flex items-center gap-1">
                             {navigation.map((item) => (
@@ -108,6 +118,7 @@ export default function WebsiteLayout({ children }: { children: ReactNode }) {
                     </nav>
                     <div className="hidden items-center gap-2 lg:flex">{accountActions}</div>
                     <button
+                        ref={menuButton}
                         type="button"
                         className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium lg:hidden dark:border-slate-700"
                         aria-expanded={open}
@@ -148,7 +159,7 @@ export default function WebsiteLayout({ children }: { children: ReactNode }) {
             <footer className="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
                 <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
                     <div className="space-y-3">
-                        <Brand href="/" />
+                        <Brand href="/" sameProduct />
                         <p className="text-sm text-slate-600 dark:text-slate-400">
                             Free, open-source and privacy-first job search tracking. MIT licensed.
                         </p>

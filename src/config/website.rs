@@ -10,17 +10,17 @@ pub struct WebsiteSettings {
 
 impl WebsiteSettings {
     pub fn validate(&self) -> Result<(), String> {
-        match &self.donation_url {
-            Some(url)
-                if !url.starts_with("https://")
-                    || url.len() <= "https://".len()
-                    || url.contains(char::is_whitespace) =>
-            {
-                Err(format!(
-                    "CAREERDOCKET_DONATION_URL must be an https:// URL, got `{url}`"
-                ))
+        let Some(donation_url) = &self.donation_url else {
+            return Ok(());
+        };
+
+        match url::Url::parse(donation_url) {
+            Ok(parsed) if parsed.scheme() == "https" && parsed.host_str().is_some_and(|host| !host.is_empty()) => {
+                Ok(())
             }
-            _ => Ok(()),
+            _ => Err(format!(
+                "CAREERDOCKET_DONATION_URL must be a valid https:// URL with a host, got `{donation_url}`"
+            )),
         }
     }
 }

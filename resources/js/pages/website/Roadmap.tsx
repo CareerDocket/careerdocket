@@ -18,7 +18,7 @@ const available = [
 ];
 
 const next = [
-    'Production launch at careerdocket.org (a beta runs today with fictional data only)',
+    'The first production release (a beta with fictional data runs today at careerdocket.dev)',
     'Server-generated PDF reports',
     'CSV and Excel import with column mapping, preview and duplicate detection',
     'Document uploads with private storage and versions',

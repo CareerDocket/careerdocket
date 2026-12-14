@@ -1,12 +1,12 @@
 # Deploying to Laravel Cloud
 
-> **Status: planned.** CareerDocket has **not been deployed** to Laravel Cloud. No Cloud application, environment,
-> database or other resource exists, and no DNS records have been created for `careerdocket.org` or
-> `careerdocket.dev`. This guide describes the intended setup, following the framework's bundled deployment
-> documentation for `laravel-rust` 0.3.0 and Laravel Cloud's own documentation. It will be updated with real
-> observations after the first deployment. Creating Cloud resources may incur charges.
+> **Status (checked 2026-12-14):** both environments are live. Beta answers at `careerdocket.dev` as
+> `CAREERDOCKET_ENVIRONMENT=beta`, and production answers at `careerdocket.org`, still running `main` from before the
+> first release. This guide records the intended configuration, following the framework's bundled deployment
+> documentation for `laravel-rust` 0.3.0 and Laravel Cloud's own documentation; confirm each environment's actual
+> settings in Laravel Cloud. Creating Cloud resources may incur charges.
 
-## Planned environments
+## Environments
 
 | Environment | Git branch | `CAREERDOCKET_ENVIRONMENT` | `CAREERDOCKET_BASE_DOMAIN` | Data |
 |---|---|---|---|---|
@@ -41,7 +41,8 @@ These steps apply to both environments. Values that differ are in the next two s
    ```sh
    careerdocket migrate --force
    ```
-5. Environment variables: `APP_ENV=production` (on beta too), `APP_DEBUG=false`, `APP_URL`, `CAREERDOCKET_ENVIRONMENT`,
+5. Environment variables: `APP_NAME=CareerDocket` (page titles use it), `APP_ENV=production` (on beta too),
+   `APP_DEBUG=false`, `APP_URL`, `CAREERDOCKET_ENVIRONMENT`,
    `CAREERDOCKET_BASE_DOMAIN`,
    `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `CACHE_STORE=database` (shared across instances), mail settings.
    Cloud sets `APP_KEY` and the listen address, and gives each environment its own key. Leave `SESSION_DOMAIN` unset.

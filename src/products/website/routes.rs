@@ -101,6 +101,7 @@ pub fn routes(route: &mut Router) {
 /// host is always the configured Website host, because only that host serves these routes (and `www` redirects).
 fn defaults() -> Head {
     Head::new()
+        .title_template("%s · CareerDocket")
         .canonical()
         .og_type(OgType::Website)
         .og_site_name("CareerDocket")

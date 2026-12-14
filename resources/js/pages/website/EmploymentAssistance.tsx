@@ -85,7 +85,7 @@ export default function EmploymentAssistance() {
                 <CheckList
                     items={[
                         'The job seeker chooses the period, and whether notes, names, employers or referral sources appear.',
-                        'They print the report, save it as a PDF from their browser, or export a spreadsheet, and share it themselves.',
+                        'They print the report or save it as a PDF from their browser, and share it themselves. Spreadsheet exports of all their applications are available separately.',
                         'Counselors and agencies don’t have accounts and can’t see anyone’s records.',
                     ]}
                 />

@@ -85,7 +85,7 @@ pub fn routes(route: &mut Router) {
     route.with_head(defaults()).group(|route| {
         route.get("/", home::show).with_head(
             Head::new()
-                .exact_title("CareerDocket: Every application. Every response. Every opportunity.")
+                .title("Every application. Every response. Every opportunity.")
                 .description(HOME_DESCRIPTION),
         );
 
@@ -97,14 +97,13 @@ pub fn routes(route: &mut Router) {
     });
 }
 
-/// Canonical and social metadata for every public page. The canonical URL is the requested URL without its query; the
+/// Canonical and social metadata for every public page. Titles follow the framework's `%s · {APP_NAME}` template, and
+/// the site name comes from `APP_NAME` through the application's head defaults. The canonical URL is the requested URL without its query; the
 /// host is always the configured Website host, because only that host serves these routes (and `www` redirects).
 fn defaults() -> Head {
     Head::new()
-        .title_template("%s · CareerDocket")
         .canonical()
         .og_type(OgType::Website)
-        .og_site_name("CareerDocket")
         .og_image(
             OgImage::new("/images/website/social-card.png")
                 .alt("The CareerDocket dashboard showing a fictional job search")

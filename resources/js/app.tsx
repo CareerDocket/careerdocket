@@ -6,8 +6,15 @@ import { EnvironmentLayout } from '@/components/EnvironmentBanner';
 void createInertiaApp({
     serverHead: true,
     layout: () => EnvironmentLayout,
-    // Website titles arrive already formatted by the server (`head`); App, Accounts and Admin pages set bare titles.
-    title: (title) => (!title ? 'CareerDocket' : title.includes('CareerDocket') ? title : `${title} · CareerDocket`),
+    // The application's name comes from APP_NAME (the shared `name` prop). Website titles arrive already formatted by the
+    // server's `head`; App, Accounts and Admin pages set bare titles.
+    title: (title, page) => {
+        const name = typeof page.props.name === 'string' ? page.props.name : '';
+        if (!name || !title || title === name) {
+            return title || name;
+        }
+        return title.endsWith(` · ${name}`) ? title : `${title} · ${name}`;
+    },
     progress: {
         color: '#0d7d6f',
     },

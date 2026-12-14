@@ -52,7 +52,7 @@ async fn pages_have_titles_descriptions_canonical_urls_and_social_tags(app: Appl
     app.get(website("/"))
         .await
         .assert_head()
-        .title("CareerDocket: Every application. Every response. Every opportunity.")
+        .title("Every application. Every response. Every opportunity. · CareerDocket")
         .meta("description", app::products::website::routes::HOME_DESCRIPTION)
         .link("canonical", "http://careerdocket.test")
         .meta("og:site_name", "CareerDocket")
@@ -163,4 +163,23 @@ fn donation_links_must_use_https() {
     assert!(settings(Some("https://#")).validate().is_err());
     assert!(settings(Some("https://[invalid")).validate().is_err());
     assert!(settings(Some("not a url")).validate().is_err());
+}
+
+fn renamed() -> Application {
+    app::testing::configure()
+        .with_env("APP_NAME", "Example Careers")
+        .create()
+}
+
+#[laravel::test(app = renamed)]
+async fn titles_and_the_site_name_follow_app_name(app: Application) {
+    app.get(website("/features"))
+        .await
+        .assert_head()
+        .title("Features · Example Careers")
+        .meta("og:site_name", "Example Careers");
+    app.get(website("/"))
+        .await
+        .assert_head()
+        .title("Every application. Every response. Every opportunity. · Example Careers");
 }

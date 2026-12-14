@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::head::Head;
 use laravel::validation::PasswordRule;
 use laravel::{Application, inertia, model};
 
@@ -48,6 +49,9 @@ pub fn configure() -> ApplicationBuilder {
                 .api(routes::api::routes)
                 .channels(routes::channels::routes)
                 .health("/up");
+        })
+        .with_head(|head, config| {
+            head.defaults(Head::new().og_site_name(&config.app.name));
         })
         .with_views(|views, config| {
             let deployment = config.section::<DeploymentSettings>().environment;

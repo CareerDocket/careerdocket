@@ -1,7 +1,10 @@
 version: 2
+# Version updates go to develop, the integration branch. GitHub always opens security updates against the default
+# branch (main), where they ship as hotfixes; the options below apply to version updates only.
 updates:
     - package-ecosystem: cargo
       directory: /
+      target-branch: develop
       schedule:
           interval: weekly
       open-pull-requests-limit: 5
@@ -12,11 +15,13 @@ updates:
 
     - package-ecosystem: npm
       directory: /
+      target-branch: develop
       schedule:
           interval: weekly
       open-pull-requests-limit: 5
 
     - package-ecosystem: github-actions
       directory: /
+      target-branch: develop
       schedule:
           interval: weekly

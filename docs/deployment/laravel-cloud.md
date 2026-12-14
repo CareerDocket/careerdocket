@@ -42,8 +42,9 @@ These steps apply to both environments. Values that differ are in the next two s
    ```sh
    careerdocket migrate --force
    ```
-5. Environment variables: `APP_NAME=CareerDocket` (page titles use it), `APP_ENV=production` (on beta too),
-   `APP_DEBUG=false`, `APP_URL`, `CAREERDOCKET_ENVIRONMENT`,
+5. Environment variables: `APP_NAME=CareerDocket` (the framework's default title for App, Accounts, Admin and error
+   pages, the shared `name` prop and `.env.example`'s mail sender name use it; Website titles are fixed),
+   `APP_ENV=production` (on beta too), `APP_DEBUG=false`, `APP_URL`, `CAREERDOCKET_ENVIRONMENT`,
    `CAREERDOCKET_BASE_DOMAIN`,
    `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `CACHE_STORE=database` (shared across instances), mail settings.
    Cloud sets `APP_KEY` and the listen address, and gives each environment its own key. Leave `SESSION_DOMAIN` unset.

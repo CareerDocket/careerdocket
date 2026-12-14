@@ -14,6 +14,7 @@ pub fn configure() -> ApplicationBuilder {
             // Relative test URLs go to the App; other products use their full URLs...
             ("APP_URL", "http://app.careerdocket.test"),
             ("CAREERDOCKET_BASE_DOMAIN", "careerdocket.test"),
+            ("CAREERDOCKET_ENVIRONMENT", "production"),
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),

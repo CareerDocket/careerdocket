@@ -8,10 +8,10 @@
 
 ## Planned environments
 
-| Environment | Git branch | `CAREERDOCKET_BASE_DOMAIN` | Data |
-|---|---|---|---|
-| Production | `main` | `careerdocket.org` | Real user accounts |
-| Beta | `develop` | `careerdocket.dev` | Fictional demonstration data only |
+| Environment | Git branch | `CAREERDOCKET_ENVIRONMENT` | `CAREERDOCKET_BASE_DOMAIN` | Data |
+|---|---|---|---|---|
+| Production | `main` | `production` | `careerdocket.org` | Real user accounts |
+| Beta | `develop` | `beta` | `careerdocket.dev` | Fictional demonstration data only |
 
 Each Laravel Cloud environment deploys from the Git branch configured for it, and push to deploy is on by default, so
 merging into `develop` will update beta and merging a release into `main` will update production. The branch workflow
@@ -41,7 +41,8 @@ These steps apply to both environments. Values that differ are in the next two s
    ```sh
    careerdocket migrate --force
    ```
-5. Environment variables: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `CAREERDOCKET_BASE_DOMAIN`,
+5. Environment variables: `APP_ENV=production` (on beta too), `APP_DEBUG=false`, `APP_URL`, `CAREERDOCKET_ENVIRONMENT`,
+   `CAREERDOCKET_BASE_DOMAIN`,
    `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `CACHE_STORE=database` (shared across instances), mail settings.
    Cloud sets `APP_KEY` and the listen address, and gives each environment its own key. Leave `SESSION_DOMAIN` unset.
 6. Queues: either run a worker with `QUEUE_CONNECTION=database`, or enable the `sqs` feature (already enabled in
@@ -58,7 +59,8 @@ Object storage is not needed until document uploads ship.
 
 ## Production
 
-- Branch `main`; `CAREERDOCKET_BASE_DOMAIN=careerdocket.org`, `APP_URL=https://careerdocket.org`.
+- Branch `main`; `CAREERDOCKET_ENVIRONMENT=production`, `CAREERDOCKET_BASE_DOMAIN=careerdocket.org`,
+  `APP_URL=https://careerdocket.org`. Production shows no environment banner and sends no robots restrictions.
 - Never run the demo seeder (`db:seed`) here.
 - Deploys happen when a release or hotfix pull request is merged into `main`, and each release is tagged.
 - Rollback: redeploy the previous release tag. Migrations are forward-only, so schema changes must remain backward
@@ -68,7 +70,15 @@ Object storage is not needed until document uploads ship.
 
 ## Beta
 
-- Branch `develop`; `CAREERDOCKET_BASE_DOMAIN=careerdocket.dev`, `APP_URL=https://careerdocket.dev`.
+- Branch `develop`; `CAREERDOCKET_ENVIRONMENT=beta`, `CAREERDOCKET_BASE_DOMAIN=careerdocket.dev`,
+  `APP_URL=https://careerdocket.dev`. The environment is set explicitly; CareerDocket never guesses it from the host
+  name, and an unset value means production.
+- **Identified as beta.** Every page of every product (Website, Accounts, App and Admin) shows a "CareerDocket Beta"
+  banner asking for fictional data only and warning that records may be reset without notice.
+- **Not indexed.** Every response carries `X-Robots-Tag: noindex, nofollow` and every page a matching robots meta tag.
+  These only ask well-behaved search engines to stay away. They are not access control: anything private on beta is
+  protected by sign-in, as on production. There is deliberately no `robots.txt` that disallows crawling, because
+  crawlers that can't fetch a page never see its `noindex`.
 - **Isolated infrastructure.** Beta is its own environment with its own database, cache, queue, storage, `APP_KEY`,
   `SESSION_COOKIE` name, secrets and mail settings. Don't share or reuse production's resources: when creating beta
   by replicating production, choose a new database and a new cache, not shared ones.
@@ -82,5 +92,11 @@ Object storage is not needed until document uploads ship.
   environment's own `APP_KEY`, so a production session is never sent to or accepted by beta.
 - `.dev` domains are HTTPS-only in browsers, which matches Cloud's HTTPS.
 
-**Before inviting testers:** anyone can register on beta, and the application doesn't yet show that beta is a test
-environment. Until it does, tell testers to enter only invented data, and expect beta data to be reset.
+**Outbound email.** CareerDocket never contacts employers, contacts or anyone other than the account holder: it sends
+only email verification, password reset and opt-in reminder emails, each to the account's own address. Beta can
+therefore use a real mail service so testers can verify their accounts, but give it its own sender and credentials, not
+production's. Any future feature that contacts third parties must stay disabled unless `CAREERDOCKET_ENVIRONMENT` is
+`production`.
+
+**Before inviting testers:** anyone can register on beta. The banner asks for fictional data, but it can't stop
+someone entering real details, so tell testers too, and reset beta data periodically.

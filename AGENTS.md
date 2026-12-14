@@ -89,7 +89,9 @@ These apply on top of the framework guidance above. Read `docs/architecture.md` 
   `main`, then merged back into `develop`) target `main`. The full workflow is in `CONTRIBUTING.md`.
 - **Beta holds fictional data only.** The planned beta environment (`develop`, `careerdocket.dev`) runs on its own
   infrastructure with seeded demonstration data. Never copy, sync or restore production records, dumps or backups into
-  beta or any other non-production environment.
+  beta or any other non-production environment. The deployment comes from `config::deployment::Deployment`
+  (`CAREERDOCKET_ENVIRONMENT`), never from the host name or `APP_ENV`. Any feature that would contact someone other
+  than the account holder (employers, contacts) must stay off unless the deployment is `Production`.
 
 ## Rules for Contributors and Agents
 

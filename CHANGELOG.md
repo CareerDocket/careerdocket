@@ -31,6 +31,10 @@ All notable changes to CareerDocket are documented here. The format follows
 
 ### Added
 
+- Deployment identification: `CAREERDOCKET_ENVIRONMENT` (production, beta, staging, demo or local; production when
+  unset) is shared with every page. Beta, staging and demo show an accessible banner on every product asking for
+  fictional data only, and every non-production deployment sends `X-Robots-Tag: noindex, nofollow` and a robots meta
+  tag.
 - Initial application built on the official Laravel for Rust starter kit (`laravel-rust` 0.3.0).
 - Authentication: registration, email verification, login with throttling, password reset and change, logout,
   account suspension, account deletion and JSON data export.

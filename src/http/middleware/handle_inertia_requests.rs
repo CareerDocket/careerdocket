@@ -2,6 +2,7 @@ use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 use serde_json::json;
 
+use crate::config::deployment::Deployment;
 use crate::config::domains::Product;
 use crate::models::{User, UserPreference};
 use crate::products::{self, accounts, admin, app, website};
@@ -47,6 +48,7 @@ impl inertia::Middleware for HandleInertiaRequests {
         Ok(props! {
             name => laravel::config().app.name.clone(),
             product => product,
+            environment => Deployment::current(),
             links => links(product, user.is_some(), administrator)?,
             auth => auth,
             clock => json!({ "now": now, "today": today }),

@@ -23,6 +23,15 @@ start if two products share a host or `SESSION_DOMAIN` is set. Your TLS certific
 try to emulate it by giving every product the same host; validation rejects that because the host decides which
 product answers.
 
+## Deployment environment
+
+`CAREERDOCKET_ENVIRONMENT` says what kind of deployment this is: `production` (the default when unset), `beta`,
+`staging`, `demo` or `local`. A real installation needs nothing. For a copy that people test with, set `beta`,
+`staging` or `demo` (keeping `APP_ENV=production`): every page then shows a banner asking for fictional data only, and
+responses ask search engines not to index the site (`X-Robots-Tag: noindex, nofollow` and a robots meta tag). Those
+robots directives are a request to crawlers, not access control. Give a test copy its own database, keys and mail
+credentials, and never load production data into it.
+
 ## With Docker Compose
 
 ```sh

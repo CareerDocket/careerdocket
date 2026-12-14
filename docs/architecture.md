@@ -8,6 +8,7 @@ starter kit's layout; domains are separated by module rather than by service.
 | Path | Contents |
 |---|---|
 | `src/app.rs` | Providers (Spatie Permission, Activitylog), password rule, auth guard, routing, middleware |
+| `src/config/deployment.rs` | `Deployment` from `CAREERDOCKET_ENVIRONMENT`: production, beta, staging, demo or local; drives the testing banner and noindex headers |
 | `src/config/domains.rs` | `Product` and `DomainSettings`: product hosts from `CAREERDOCKET_BASE_DOMAIN` and overrides, validated at startup |
 | `src/products/` | One module per product (ADR 0008): `website`, `accounts`, `app`, `admin`, each with `routes.rs` and resource `handlers/`; `mod.rs` registers each on its host and generates cross-product URLs; `handoff.rs` signs users in to products from Accounts |
 | `src/routes/web.rs` | Registers the products and the fallback |

@@ -7,7 +7,7 @@ All notable changes to CareerDocket are documented here. The format follows
 
 ### Changed
 
-- Branch workflow: `develop` is the default integration branch and `main` the stable production branch. Feature pull
+- Branch workflow: `develop` is the integration branch and `main` the default, stable production branch. Feature pull
   requests are squash merged into `develop`, releases merge into `main` with merge commits and are tagged there, and
   hotfixes (including security fixes, which are never held for a scheduled release) are merged back into `develop`.
   Documented the planned Laravel Cloud environments: production from `main` at `careerdocket.org` and an isolated beta

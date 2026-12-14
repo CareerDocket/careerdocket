@@ -4,6 +4,7 @@ use laravel::{Application, inertia, model};
 
 use crate::config::deployment::DeploymentSettings;
 use crate::config::domains::DomainSettings;
+use crate::config::website::WebsiteSettings;
 use crate::http::middleware::{
     CanonicalHost, DiscourageIndexing, EnsureAccountIsActive, EnsureFamilyIsActive, HandleInertiaRequests,
     SecurityPolicy,
@@ -31,6 +32,9 @@ pub fn configure() -> ApplicationBuilder {
             let domains = config.section::<DomainSettings>().clone();
             if let Err(error) = domains.validate() {
                 panic!("CareerDocket's domain configuration is invalid: {error}");
+            }
+            if let Err(error) = config.section::<WebsiteSettings>().validate() {
+                panic!("CareerDocket's website configuration is invalid: {error}");
             }
             if config.session.domain.is_some() {
                 panic!(

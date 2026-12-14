@@ -4,6 +4,7 @@ use serde_json::json;
 
 use crate::config::deployment::Deployment;
 use crate::config::domains::Product;
+use crate::config::website::WebsiteSettings;
 use crate::models::{User, UserPreference};
 use crate::products::{self, accounts, admin, app, website};
 use crate::support::dates;
@@ -83,6 +84,7 @@ fn links(product: Option<Product>, signed_in: bool, administrator: bool) -> lara
         "register": route!(accounts::registrations::create)?,
         "openApp": route!(accounts::authorizations::show)?,
         "logout": logout,
+        "donate": laravel::config().section::<WebsiteSettings>().donation_url.clone(),
     });
 
     if signed_in {

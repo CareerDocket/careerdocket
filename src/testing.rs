@@ -15,6 +15,7 @@ pub fn configure() -> ApplicationBuilder {
             ("APP_URL", "http://app.careerdocket.test"),
             ("CAREERDOCKET_BASE_DOMAIN", "careerdocket.test"),
             ("CAREERDOCKET_ENVIRONMENT", "production"),
+            ("CAREERDOCKET_DONATION_URL", "null"),
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),

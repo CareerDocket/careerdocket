@@ -10,7 +10,7 @@ starter kit's layout; domains are separated by module rather than by service.
 | `src/app.rs` | Providers (Spatie Permission, Activitylog), password rule, auth guard, routing, middleware |
 | `src/config/deployment.rs` | `Deployment` from `CAREERDOCKET_ENVIRONMENT`: production, beta, staging, demo or local; drives the testing banner and noindex headers |
 | `src/config/domains.rs` | `Product` and `DomainSettings`: product hosts from `CAREERDOCKET_BASE_DOMAIN` and overrides, validated at startup |
-| `src/products/` | One module per product (ADR 0008): `website`, `accounts`, `app`, `admin`, each with `routes.rs` and resource `handlers/`; `mod.rs` registers each on its host and generates cross-product URLs; `handoff.rs` signs users in to products from Accounts |
+| `src/products/` | One module per product (ADR 0008): `website`, `accounts`, `app`, `admin`, each with `routes.rs` and resource `handlers/`; `mod.rs` registers each on its host and generates cross-product URLs; `handoff.rs` signs users in to products from Accounts. The website's public pages are listed once in `website/routes.rs` (`PAGES`), which drives their routes, head metadata and `/sitemap.xml` |
 | `src/routes/web.rs` | Registers the products and the fallback |
 | `src/http/middleware/` | Inertia shared props (product, cross-product links, clock), `RequireSignIn`, `RequireAdministrator`, sign-in family and suspended-account sign-out, `www` redirect, security headers |
 | `src/http/ownership.rs` | Helper for ownership-limited `exists` rules |

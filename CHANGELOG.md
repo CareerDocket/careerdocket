@@ -31,6 +31,11 @@ All notable changes to CareerDocket are documented here. The format follows
 
 ### Added
 
+- Public website: a redesigned homepage and pages for features, job seekers, employment assistance, about, open
+  source, roadmap, community, support and FAQ, all on the Website product with a shared layout, responsive navigation,
+  light and dark appearance, and screenshots of the fictional demonstration account. Pages have server-rendered
+  titles, descriptions, canonical URLs and social sharing tags; `/sitemap.xml` lists only these public pages and
+  `/robots.txt` points to it. An optional `CAREERDOCKET_DONATION_URL` adds a donation link.
 - Deployment identification: `CAREERDOCKET_ENVIRONMENT` (production, beta, staging, demo or local; production when
   unset) is shared with every page. Beta, staging and demo show an accessible banner on every product asking for
   fictional data only, and every non-production deployment sends `X-Robots-Tag: noindex, nofollow` and a robots meta

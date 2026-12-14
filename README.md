@@ -64,7 +64,7 @@ CareerDocket is one application that serves several products, each on its own ho
 
 | Product | Production | Local development | Status |
 |---|---|---|---|
-| Website | `careerdocket.org` | `careerdocket.test:8000` | Home page |
+| Website | `careerdocket.org` | `careerdocket.test:8000` | Public website: home, features, about, roadmap, FAQ and other informational pages, sitemap |
 | Accounts | `accounts.careerdocket.org` | `accounts.careerdocket.test:8000` | Sign-in, registration, recovery, verification, account settings, export, deletion |
 | App | `app.careerdocket.org` | `app.careerdocket.test:8000` | All employment management |
 | Admin | `admin.careerdocket.org` | `admin.careerdocket.test:8000` | Platform administration |

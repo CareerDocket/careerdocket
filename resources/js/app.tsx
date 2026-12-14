@@ -6,7 +6,8 @@ import { EnvironmentLayout } from '@/components/EnvironmentBanner';
 void createInertiaApp({
     serverHead: true,
     layout: () => EnvironmentLayout,
-    title: (title) => (title ? `${title} · CareerDocket` : 'CareerDocket'),
+    // Website titles arrive already formatted by the server (`head`); App, Accounts and Admin pages set bare titles.
+    title: (title) => (!title ? 'CareerDocket' : title.includes('CareerDocket') ? title : `${title} · CareerDocket`),
     progress: {
         color: '#0d7d6f',
     },

@@ -280,7 +280,7 @@ export default function Home() {
                         {
                             title: 'Private by design',
                             description:
-                                'Every record belongs to one account. Administrators see aggregate counts only, never your applications or notes.',
+                                'Every record belongs to one account. Administrators manage accounts but can’t open your applications, notes or other employment records.',
                         },
                         {
                             title: 'Export or delete anytime',

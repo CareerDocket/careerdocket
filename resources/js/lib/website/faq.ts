@@ -18,7 +18,7 @@ export const faq: FaqEntry[] = [
         question: 'Does CareerDocket sell or share my information?',
         answer: [
             'No. CareerDocket does not sell personal employment information, and it has no advertising, third-party analytics or trackers.',
-            'Your records belong to your account. Adding an employer or a contact never gives them access, and administrators see only aggregate counts, not your applications or notes.',
+            'Your records belong to your account. Adding an employer or a contact never gives them access. Administrators can see account names and email addresses to manage accounts, but they cannot open your applications, notes or other employment records.',
         ],
         featured: true,
     },

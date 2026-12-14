@@ -11,7 +11,7 @@ All notable changes to CareerDocket are documented here. The format follows
   requests are squash merged into `develop`, releases merge into `main` with merge commits and are tagged there, and
   hotfixes (including security fixes, which are never held for a scheduled release) are merged back into `develop`.
   Documented the planned Laravel Cloud environments: production from `main` at `careerdocket.org` and an isolated beta
-  with fictional data from `develop` at `careerdocket.dev` (neither deployed yet).
+  with fictional data from `develop` at `careerdocket.dev` (both now deployed, with no databases attached yet).
 - Products on subdomains (ADR 0008): Website, Accounts, App and Admin each register routes on their own host from
   `DomainSettings`, which is now validated at startup. Sign-in, registration, recovery, verification and account-wide
   settings moved to Accounts; job-search preferences stay in the App at `/preferences`. Products receive users from

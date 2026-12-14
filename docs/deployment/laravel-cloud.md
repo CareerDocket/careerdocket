@@ -1,6 +1,7 @@
 # Deploying to Laravel Cloud
 
-> **Status (checked 2026-12-14):** both environments are live. Beta answers at `careerdocket.dev` as
+> **Status (2026-12-14):** both environments are deployed, but neither has a PostgreSQL database attached yet, so
+> registration, sign-in and the App don't work there. Beta answers at `careerdocket.dev` as
 > `CAREERDOCKET_ENVIRONMENT=beta`, and production answers at `careerdocket.org`, still running `main` from before the
 > first release. This guide records the intended configuration, following the framework's bundled deployment
 > documentation for `laravel-rust` 0.3.0 and Laravel Cloud's own documentation; confirm each environment's actual

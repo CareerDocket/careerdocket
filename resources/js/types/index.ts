@@ -3,6 +3,8 @@ export interface Choice {
     label: string;
 }
 
+export type Deployment = 'production' | 'beta' | 'staging' | 'demo' | 'local';
+
 export interface SharedProps {
     name: string;
     status: string | null;
@@ -21,6 +23,8 @@ export interface SharedProps {
             currency: string;
         } | null;
     };
+    /** The deployment, from `CAREERDOCKET_ENVIRONMENT` (never the hostname). */
+    environment: Deployment;
     /** The product serving this page, from the configured host. */
     product: 'website' | 'accounts' | 'app' | 'admin' | null;
     /** Server-generated URLs; links to another product need a full page load (`<a>`), not `<Link>`. */

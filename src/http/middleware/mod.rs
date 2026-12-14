@@ -7,6 +7,7 @@ use laravel::prelude::*;
 
 pub use handle_inertia_requests::HandleInertiaRequests;
 
+use crate::config::deployment::Deployment;
 use crate::config::domains::{DomainSettings, Product, normalize_host};
 use crate::models::User;
 use crate::products::{self, handoff};
@@ -149,7 +150,21 @@ pub async fn security_policy(request: Request, next: Next) -> Response {
     )
 }
 
+/// Asks search engines not to index deployments other than production. Robots directives are a courtesy that
+/// well-behaved crawlers follow, not access control.
+#[middleware]
+pub async fn discourage_indexing(request: Request, next: Next) -> Response {
+    let response = next.run(request).await;
+
+    if Deployment::current().is_indexable() {
+        return response;
+    }
+
+    response.with_header("x-robots-tag", "noindex, nofollow")
+}
+
 pub use canonical_host as CanonicalHost;
+pub use discourage_indexing as DiscourageIndexing;
 pub use ensure_account_is_active as EnsureAccountIsActive;
 pub use ensure_family_is_active as EnsureFamilyIsActive;
 pub use require_administrator as RequireAdministrator;

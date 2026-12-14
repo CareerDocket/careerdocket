@@ -7,9 +7,8 @@ import { formatTitle } from '@/lib/title';
 void createInertiaApp({
     serverHead: true,
     layout: () => EnvironmentLayout,
-    // The application's name comes from APP_NAME (the shared `name` prop). Website titles arrive already formatted by the
-    // server's `head`; App, Accounts and Admin pages set bare titles.
-    title: (title, page) => formatTitle(title, typeof page.props.name === 'string' ? page.props.name : ''),
+    // Website titles arrive already formatted by the server's `head`; App, Accounts and Admin pages set bare titles.
+    title: formatTitle,
     progress: {
         color: '#0d7d6f',
     },

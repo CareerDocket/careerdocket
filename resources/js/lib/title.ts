@@ -1,20 +1,13 @@
-// The same entities the framework's HTML escaping (laravel-rust-core `html.rs`) produces.
-const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+/** The product name in page titles. Fixed rather than read from APP_NAME, so titles never need escaping. */
+export const PRODUCT_NAME = 'CareerDocket';
 
-function escapeHtml(text: string): string {
-    return text.replace(/[&<>"']/g, (character) => entities[character]);
-}
+const suffix = ` · ${PRODUCT_NAME}`;
 
-/**
- * Adds the application's name (APP_NAME) to a bare page title, as App, Accounts and Admin pages set them. Titles the
- * server already formatted (the Website's) arrive HTML-encoded, so they are recognized with the name in either form.
- */
-export function formatTitle(title: string, name: string): string {
-    if (!name || !title) {
-        return title || name;
+/** Adds the product name to a bare page title, leaving titles the server already formatted unchanged. */
+export function formatTitle(title: string): string {
+    if (!title || title === PRODUCT_NAME) {
+        return PRODUCT_NAME;
     }
 
-    const formatted = [name, escapeHtml(name)].some((form) => title === form || title.endsWith(` · ${form}`));
-
-    return formatted ? title : `${title} · ${name}`;
+    return title.endsWith(suffix) ? title : `${title}${suffix}`;
 }

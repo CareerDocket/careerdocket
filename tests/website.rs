@@ -178,19 +178,15 @@ fn donation_links_must_use_https() {
 
 fn renamed() -> Application {
     app::testing::configure()
-        .with_env("APP_NAME", "Example Careers")
+        .with_env("APP_NAME", "Career &copy; Docket")
         .create()
 }
 
 #[laravel::test(app = renamed)]
-async fn titles_and_the_site_name_follow_app_name(app: Application) {
+async fn website_titles_use_the_fixed_product_name(app: Application) {
     app.get(website("/features"))
         .await
         .assert_head()
-        .title("Features · Example Careers")
-        .meta("og:site_name", "Example Careers");
-    app.get(website("/"))
-        .await
-        .assert_head()
-        .title("Every application. Every response. Every opportunity. · Example Careers");
+        .title("Features · CareerDocket")
+        .meta("og:site_name", "CareerDocket");
 }

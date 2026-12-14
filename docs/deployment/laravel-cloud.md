@@ -42,11 +42,8 @@ These steps apply to both environments. Values that differ are in the next two s
    ```sh
    careerdocket migrate --force
    ```
-5. Environment variables: `APP_NAME=CareerDocket` (page titles, the social site name and `.env.example`'s mail
-   sender name use it),
-   `APP_ENV=production` (on beta too), `APP_DEBUG=false`, `APP_URL`, `CAREERDOCKET_ENVIRONMENT`,
-   `CAREERDOCKET_BASE_DOMAIN`,
-   `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `CACHE_STORE=database` (shared across instances), mail settings.
+5. Environment variables: `APP_NAME=CareerDocket`, `APP_ENV=production` (on beta too), `APP_DEBUG=false`, `APP_URL`,
+   `CAREERDOCKET_ENVIRONMENT`, `CAREERDOCKET_BASE_DOMAIN`, `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `CACHE_STORE=database` (shared across instances), mail settings.
    Cloud sets `APP_KEY` and the listen address, and gives each environment its own key. Leave `SESSION_DOMAIN` unset.
 6. Queues: either run a worker with `QUEUE_CONNECTION=database`, or enable the `sqs` feature (already enabled in
    `Cargo.toml`) and set `QUEUE_CONNECTION=cloud` for managed queues.

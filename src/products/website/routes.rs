@@ -97,13 +97,15 @@ pub fn routes(route: &mut Router) {
     });
 }
 
-/// Canonical and social metadata for every public page. Titles follow the framework's `%s · {APP_NAME}` template, and
-/// the site name comes from `APP_NAME` through the application's head defaults. The canonical URL is the requested URL without its query; the
+/// Canonical and social metadata for every public page. The product name is fixed rather than read from `APP_NAME`, so
+/// titles never depend on how a configured name would need escaping. The canonical URL is the requested URL without its query; the
 /// host is always the configured Website host, because only that host serves these routes (and `www` redirects).
 fn defaults() -> Head {
     Head::new()
+        .title_template("%s · CareerDocket")
         .canonical()
         .og_type(OgType::Website)
+        .og_site_name("CareerDocket")
         .og_image(
             OgImage::new("/images/website/social-card.png")
                 .alt("The CareerDocket dashboard showing a fictional job search")

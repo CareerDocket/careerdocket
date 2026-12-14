@@ -20,6 +20,10 @@ reviews:
     auto_review:
         enabled: true
         drafts: false
+        # Feature PRs into develop, and release and hotfix PRs into main (only the default branch is reviewed otherwise).
+        base_branches:
+            - '^develop$'
+            - '^main$'
         ignore_usernames:
             - 'dependabot[bot]'
 

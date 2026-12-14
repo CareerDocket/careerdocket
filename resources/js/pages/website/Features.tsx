@@ -98,7 +98,7 @@ const groups = [
             {
                 title: 'Personal data ownership and export',
                 description:
-                    'Download all of your data as JSON at any time, and delete your account and every record it owns.',
+                    'Download all of your data as JSON at any time, and delete your account and all of your employment records.',
             },
         ],
     },

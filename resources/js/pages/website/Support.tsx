@@ -33,7 +33,7 @@ export default function Support() {
                         {
                             title: 'Export or delete your data',
                             description:
-                                'Signed in, open your account settings to download all of your data or delete your account and every record it owns.',
+                                'Signed in, open your account settings to download all of your data or delete your account and all of your employment records.',
                         },
                         {
                             title: 'Questions about how it works',

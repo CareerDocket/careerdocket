@@ -44,7 +44,8 @@ const coreFeatures = [
     },
     {
         title: 'Your data, your control',
-        description: 'Download everything as JSON or delete your account and every record it owns at any time.',
+        description:
+            'Download everything as JSON or delete your account and all of your employment records at any time.',
     },
 ];
 
@@ -285,7 +286,7 @@ export default function Home() {
                         {
                             title: 'Export or delete anytime',
                             description:
-                                'Download all of your data, or delete your account and every record it owns, from your account settings.',
+                                'Download all of your data, or delete your account and all of your employment records, from your account settings.',
                         },
                     ]}
                 />

@@ -26,7 +26,7 @@ export const faq: FaqEntry[] = [
         question: 'Can I take my data with me?',
         answer: [
             'Yes. You can download all of your data as JSON, and your applications as CSV or Excel files, whenever you like.',
-            'You can also delete your account, which deletes every record it owns.',
+            'You can also delete your account, which deletes all of your employment records. Security logs and server backups are kept only for their documented retention periods.',
         ],
         featured: true,
     },

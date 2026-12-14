@@ -14,7 +14,7 @@ const available = [
     'Employer responsiveness analytics',
     'Printable employment search reports',
     'CSV and Excel export of applications, and a full JSON export of your data',
-    'Account deletion that removes every record',
+    'Account deletion that removes all of your employment records',
 ];
 
 const next = [

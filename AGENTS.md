@@ -87,7 +87,9 @@ These apply on top of the framework guidance above. Read `docs/architecture.md` 
 - **Branches.** `develop` is the integration branch and `main` (GitHub's default branch) is stable production. Branch
   from `develop` and open pull requests into `develop`, choosing it explicitly as the base; only release pull requests
   (`develop` → `main`), hotfixes (branched from `main`, then merged back into `develop`) and Dependabot security updates
-  target `main`. The full workflow is in `CONTRIBUTING.md`.
+  (treated as hotfixes) target `main`. Squash merge feature pull requests; use merge commits between `develop` and
+  `main`. Keep `.github/dependabot.yml` identical on both branches, since GitHub reads it from `main`. The full workflow
+  is in `CONTRIBUTING.md`.
 - **Beta holds fictional data only.** The planned beta environment (`develop`, `careerdocket.dev`) runs on its own
   infrastructure with seeded demonstration data. Never copy, sync or restore production records, dumps or backups into
   beta or any other non-production environment.

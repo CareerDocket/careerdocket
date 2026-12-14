@@ -1,3 +1,6 @@
+<!-- Base branch: ordinary contributions target `develop`.
+     Only release, hotfix and Dependabot security pull requests target `main`. -->
+
 ## Summary
 
 <!-- What does this change do? -->

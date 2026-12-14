@@ -5,8 +5,10 @@ disclosure.
 
 ## Supported versions
 
-CareerDocket is pre-release. Security fixes are made on the `main` branch. Once releases begin, this section will list
-which versions receive fixes.
+CareerDocket is pre-release. Security fixes are never held for the next scheduled release: they are prepared
+privately, merged into `main` as a hotfix, tagged and released as soon as they are fixed and reviewed, then merged back
+into `develop` (see [CONTRIBUTING.md](CONTRIBUTING.md#branches-and-releases)). Once releases begin, this section will
+list which versions receive fixes.
 
 ## Reporting a vulnerability
 

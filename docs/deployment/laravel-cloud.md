@@ -1,10 +1,36 @@
 # Deploying to Laravel Cloud
 
-> CareerDocket has **not yet been deployed to Laravel Cloud**. This guide follows the framework's bundled deployment
-> documentation for `laravel-rust` 0.3.0; it will be updated with real observations after the first deployment.
-> Creating Cloud resources may incur charges.
+> **Status: planned.** CareerDocket has **not been deployed** to Laravel Cloud. No Cloud application, environment,
+> database or other resource exists, and no DNS records have been created for `careerdocket.org` or
+> `careerdocket.dev`. This guide describes the intended setup, following the framework's bundled deployment
+> documentation for `laravel-rust` 0.3.0 and Laravel Cloud's own documentation. It will be updated with real
+> observations after the first deployment. Creating Cloud resources may incur charges.
 
-1. Connect the repository in Laravel Cloud and create an environment.
+## Planned environments
+
+| Environment | Git branch | `CAREERDOCKET_BASE_DOMAIN` | Data |
+|---|---|---|---|
+| Production | `main` | `careerdocket.org` | Real user accounts |
+| Beta | `develop` | `careerdocket.dev` | Fictional demonstration data only |
+
+Each Laravel Cloud environment deploys from the Git branch configured for it, and push to deploy is on by default, so
+merging into `develop` will update beta and merging a release into `main` will update production. The branch workflow
+is described in [CONTRIBUTING.md](../../CONTRIBUTING.md#branches-and-releases).
+
+Each environment serves every implemented product from its own hosts:
+
+| Product | Production | Beta |
+|---|---|---|
+| Website | `careerdocket.org` (`www.` redirects here) | `careerdocket.dev` (`www.` redirects here) |
+| Accounts | `accounts.careerdocket.org` | `accounts.careerdocket.dev` |
+| App | `app.careerdocket.org` | `app.careerdocket.dev` |
+| Admin | `admin.careerdocket.org` | `admin.careerdocket.dev` |
+
+## Setting up an environment
+
+These steps apply to both environments. Values that differ are in the next two sections.
+
+1. Connect the repository in Laravel Cloud and create the environment for its branch.
 2. Add a managed **PostgreSQL** database and attach it (Cloud provides `DATABASE_URL`).
 3. Build commands:
    ```sh
@@ -15,28 +41,46 @@
    ```sh
    careerdocket migrate --force
    ```
-5. Environment variables: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `SESSION_DRIVER=database`,
-   `SESSION_ENCRYPT=true`, `CACHE_STORE=database` (shared across instances), mail settings. Cloud sets `APP_KEY` and the
-   listen address.
+5. Environment variables: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `CAREERDOCKET_BASE_DOMAIN`,
+   `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `CACHE_STORE=database` (shared across instances), mail settings.
+   Cloud sets `APP_KEY` and the listen address, and gives each environment its own key. Leave `SESSION_DOMAIN` unset.
 6. Queues: either run a worker with `QUEUE_CONNECTION=database`, or enable the `sqs` feature (already enabled in
    `Cargo.toml`) and set `QUEUE_CONNECTION=cloud` for managed queues.
 7. Enable the **Scheduler** toggle. The reminder job uses `on_one_runner`, so multiple instances are safe with a shared
    cache store.
-8. Custom domains: one environment serves every implemented product. Set `CAREERDOCKET_BASE_DOMAIN=careerdocket.org`
-   and `APP_URL=https://careerdocket.org`, then add custom domains for `careerdocket.org`, `www.careerdocket.org`,
-   `accounts.careerdocket.org`, `app.careerdocket.org` and `admin.careerdocket.org` to the same environment, and create
-   the DNS records Cloud shows. No extra compute is needed for additional hosts. Leave `SESSION_DOMAIN` unset. Cloud's
-   proxy is trusted automatically and provides HTTPS, which the sign-in hand-off requires in production.
+8. Custom domains: add the environment's five hosts from the table above to the same environment and create the DNS
+   records Cloud shows. No extra compute is needed for additional hosts. Cloud's proxy is trusted automatically and
+   provides HTTPS, which the sign-in hand-off requires in production mode.
 9. Point health checks at `/up`.
 10. Verify: register an account, verify the email, record an application, run a report.
 
-Object storage is not needed until document uploads ship. Rollback: redeploy the previous commit; migrations are
-forward-only, so schema changes must remain backward compatible for one release.
+Object storage is not needed until document uploads ship.
 
-## Demonstration environment
+## Production
 
-Run a demo as a **separate** Cloud environment, never as hosts on the production one. Give it its own database,
-cache, storage, `APP_KEY`, `SESSION_COOKIE` name and mail settings (use the `log` mailer so nothing reaches real
-employers), and point its hosts somewhere distinct, for example `CAREERDOCKET_APP_HOST=demo.careerdocket.org` with
-its own Website and Accounts hosts. Seed only fictional data. Production session cookies are host-only and encrypted
-with the production `APP_KEY`, so they are neither sent to nor accepted by the demo.
+- Branch `main`; `CAREERDOCKET_BASE_DOMAIN=careerdocket.org`, `APP_URL=https://careerdocket.org`.
+- Never run the demo seeder (`db:seed`) here.
+- Deploys happen when a release or hotfix pull request is merged into `main`, and each release is tagged.
+- Rollback: redeploy the previous release tag. Migrations are forward-only, so schema changes must remain backward
+  compatible for one release.
+- Back up the production database and decide how long backups are kept; see
+  [self-hosting](self-hosting.md#backups) for what that means for deleted accounts.
+
+## Beta
+
+- Branch `develop`; `CAREERDOCKET_BASE_DOMAIN=careerdocket.dev`, `APP_URL=https://careerdocket.dev`.
+- **Isolated infrastructure.** Beta is its own environment with its own database, cache, queue, storage, `APP_KEY`,
+  `SESSION_COOKIE` name, secrets and mail settings. Don't share or reuse production's resources: when creating beta
+  by replicating production, choose a new database and a new cache, not shared ones.
+- **Fictional demonstration data only.** Seed beta with `careerdocket db:seed --force` (beta runs with
+  `APP_ENV=production`, so the command otherwise asks for confirmation). It creates the fictional
+  `demo@careerdocket.test` account, whose password is published in the source, so never run it on production.
+  Never copy, sync or restore production records, database dumps or backups into beta, not even temporarily or
+  "anonymized" by hand. Reproduce production problems with invented data instead.
+- Beta administrators are granted on beta separately; production roles don't carry over.
+- `careerdocket.org` and `careerdocket.dev` are different sites, and sessions are host-only and encrypted with each
+  environment's own `APP_KEY`, so a production session is never sent to or accepted by beta.
+- `.dev` domains are HTTPS-only in browsers, which matches Cloud's HTTPS.
+
+**Before inviting testers:** anyone can register on beta, and the application doesn't yet show that beta is a test
+environment. Until it does, tell testers to enter only invented data, and expect beta data to be reset.

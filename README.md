@@ -125,6 +125,8 @@ A production `Dockerfile` and `compose.yaml` (web, queue worker, scheduler, Post
 ## Laravel Cloud
 
 See [docs/deployment/laravel-cloud.md](docs/deployment/laravel-cloud.md). Cloud is optional; CareerDocket never requires it.
+The planned hosted service will run production from `main` at `careerdocket.org` and a beta with fictional data only
+from `develop` at `careerdocket.dev`. Neither is deployed yet.
 
 ## Security and privacy
 
@@ -135,7 +137,8 @@ retention decisions are documented in [docs/privacy.md](docs/privacy.md).
 
 ## Contributing and governance
 
-Contributions are welcome, including AI-assisted ones. Read [CONTRIBUTING.md](CONTRIBUTING.md),
+Contributions are welcome, including AI-assisted ones. Branch from `develop` and open pull requests into `develop`;
+`main` holds production releases. Read [CONTRIBUTING.md](CONTRIBUTING.md),
 [AGENTS.md](AGENTS.md) (rules for everyone, human or agent), the
 [AI contribution policy](docs/governance/ai-contributions.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 

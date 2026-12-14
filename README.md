@@ -144,5 +144,4 @@ CareerDocket is currently founder-led, with a documented path toward community g
 
 ## License
 
-[MIT](LICENSE.md). Code from the Laravel for Rust starter kit keeps its own notice in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE.md).

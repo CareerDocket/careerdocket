@@ -26,18 +26,19 @@ product answers.
 ## Deployment environment
 
 `CAREERDOCKET_ENVIRONMENT` says what kind of deployment this is: `production` (the default when unset), `beta`,
-`staging`, `demo` or `local`. A real installation needs nothing. For a copy that people test with, set `beta`,
-`staging` or `demo` (keeping `APP_ENV=production`): every page then shows a banner asking for fictional data only, and
-responses ask search engines not to index the site (`X-Robots-Tag: noindex, nofollow` and a robots meta tag). Those
-robots directives are a request to crawlers, not access control. Give a test copy its own database, keys and mail
-credentials, and never load production data into it.
+`staging`, `demo` or `local`. A real installation sets `production`: `.env.example` sets `local` for development, so
+change it when you copy that file (an unset variable also means `production`). For a copy that people test with, set
+`beta`, `staging` or `demo` (keeping `APP_ENV=production`): every page then shows a banner asking for fictional data
+only, and responses ask search engines not to index the site (`X-Robots-Tag: noindex, nofollow` and a robots meta
+tag). Those robots directives are a request to crawlers, not access control. Give a test copy its own database, keys
+and mail credentials, and never load production data into it.
 
 ## With Docker Compose
 
 ```sh
 cp .env.example .env
-# Set APP_ENV=production, APP_DEBUG=false, APP_URL=https://your.host, CAREERDOCKET_BASE_DOMAIN=your.host,
-# SESSION_SECURE_COOKIE=true and a strong POSTGRES_PASSWORD.
+# Set APP_ENV=production, CAREERDOCKET_ENVIRONMENT=production, APP_DEBUG=false, APP_URL=https://your.host,
+# CAREERDOCKET_BASE_DOMAIN=your.host, SESSION_SECURE_COOKIE=true and a strong POSTGRES_PASSWORD.
 docker compose build
 docker compose run --rm web careerdocket key:generate --show   # put the value in APP_KEY
 docker compose up -d postgres

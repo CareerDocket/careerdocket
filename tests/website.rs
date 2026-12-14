@@ -163,6 +163,17 @@ fn donation_links_must_use_https() {
     assert!(settings(Some("https://#")).validate().is_err());
     assert!(settings(Some("https://[invalid")).validate().is_err());
     assert!(settings(Some("not a url")).validate().is_err());
+    assert!(
+        settings(Some("https:donate.example.org/careerdocket"))
+            .validate()
+            .is_err()
+    );
+    assert!(settings(Some("https:/donate.example.org")).validate().is_err());
+    assert_eq!(
+        settings(Some("https://Donate.Example.org")).donation_link().as_deref(),
+        Some("https://donate.example.org/")
+    );
+    assert_eq!(settings(None).donation_link(), None);
 }
 
 fn renamed() -> Application {

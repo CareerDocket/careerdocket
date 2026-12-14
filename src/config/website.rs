@@ -10,17 +10,25 @@ pub struct WebsiteSettings {
 
 impl WebsiteSettings {
     pub fn validate(&self) -> Result<(), String> {
-        let Some(donation_url) = &self.donation_url else {
-            return Ok(());
-        };
-
-        match url::Url::parse(donation_url) {
-            Ok(parsed) if parsed.scheme() == "https" && parsed.host_str().is_some_and(|host| !host.is_empty()) => {
-                Ok(())
-            }
-            _ => Err(format!(
-                "CAREERDOCKET_DONATION_URL must be a valid https:// URL with a host, got `{donation_url}`"
+        match &self.donation_url {
+            Some(url) if Self::parse(url).is_none() => Err(format!(
+                "CAREERDOCKET_DONATION_URL must be a full https:// URL with a host, got `{url}`"
             )),
+            _ => Ok(()),
         }
+    }
+
+    /// The donation link to show, normalized by the URL parser, or `None` when donations aren't configured.
+    pub fn donation_link(&self) -> Option<String> {
+        self.donation_url.as_deref().and_then(Self::parse).map(String::from)
+    }
+
+    /// Accepts only a fully written `https://host/...` URL. The parser also accepts forms such as `https:host`, which a
+    /// browser would treat as a path on the current site, so the written prefix is required too.
+    fn parse(url: &str) -> Option<url::Url> {
+        let parsed = url::Url::parse(url).ok()?;
+        let has_host = parsed.host_str().is_some_and(|host| !host.is_empty());
+
+        (url.starts_with("https://") && parsed.scheme() == "https" && has_host).then_some(parsed)
     }
 }

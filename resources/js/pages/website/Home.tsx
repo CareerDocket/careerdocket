@@ -127,7 +127,7 @@ export default function Home() {
                     <CheckList
                         items={[
                             'Response rates divide by the applications you actually submitted, and always show that count.',
-                            'Human responses, automated acknowledgments and unclassified messages are counted separately.',
+                            'Each message is classified as a human response, an automated acknowledgment, unclassified or not a response. Unclassified messages don’t count toward any response rate.',
                             'Silence is recorded as no response yet. It is never treated as a rejection or a judgment about you.',
                             <>
                                 The calculations are documented in the open:{' '}

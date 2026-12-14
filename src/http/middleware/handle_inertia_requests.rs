@@ -84,7 +84,7 @@ fn links(product: Option<Product>, signed_in: bool, administrator: bool) -> lara
         "register": route!(accounts::registrations::create)?,
         "openApp": route!(accounts::authorizations::show)?,
         "logout": logout,
-        "donate": laravel::config().section::<WebsiteSettings>().donation_url.clone(),
+        "donate": laravel::config().section::<WebsiteSettings>().donation_link(),
     });
 
     if signed_in {

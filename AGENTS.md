@@ -84,9 +84,12 @@ These apply on top of the framework guidance above. Read `docs/architecture.md` 
 - **Time.** Store UTC, present in the user's timezone (`support::dates`), read the clock with `laravel::now()`.
 - **No fabricated data.** Demo data lives only in the `demo@careerdocket.test` account created by the seeder.
 - **Don't advertise unfinished features.** Update `ROADMAP.md` and `CHANGELOG.md` with what actually shipped.
-- **Branches.** `develop` is the default integration branch and `main` is stable production. Branch from `develop` and
-  open pull requests into `develop`; only release pull requests (`develop` → `main`) and hotfixes (branched from
-  `main`, then merged back into `develop`) target `main`. The full workflow is in `CONTRIBUTING.md`.
+- **Branches.** `develop` is the integration branch and `main` (GitHub's default branch) is stable production. Branch
+  from `develop` and open pull requests into `develop`, choosing it explicitly as the base; only release pull requests
+  (`develop` → `main`), hotfixes (branched from `main`, then merged back into `develop`) and Dependabot security updates
+  (treated as hotfixes) target `main`. Squash merge feature pull requests; use merge commits between `develop` and
+  `main`. Keep `.github/dependabot.yml` identical on both branches, since GitHub reads it from `main`. The full workflow
+  is in `CONTRIBUTING.md`.
 - **Beta holds fictional data only.** The planned beta environment (`develop`, `careerdocket.dev`) runs on its own
   infrastructure with seeded demonstration data. Never copy, sync or restore production records, dumps or backups into
   beta or any other non-production environment. The deployment comes from `config::deployment::Deployment`

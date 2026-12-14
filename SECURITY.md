@@ -7,8 +7,10 @@ disclosure.
 
 CareerDocket is pre-release. Security fixes are never held for the next scheduled release: they are prepared
 privately, merged into `main` as a hotfix, tagged and released as soon as they are fixed and reviewed, then merged back
-into `develop` (see [CONTRIBUTING.md](CONTRIBUTING.md#branches-and-releases)). Once releases begin, this section will
-list which versions receive fixes.
+into `develop` (see [CONTRIBUTING.md](CONTRIBUTING.md#branches-and-releases)). Dependabot security updates open
+against `main`, the default branch, and are handled the same way: each is a potential production hotfix that needs
+passing CI and a maintainer's review before it merges, and is then merged back into `develop`. Once releases begin,
+this section will list which versions receive fixes.
 
 ## Reporting a vulnerability
 

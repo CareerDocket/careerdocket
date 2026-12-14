@@ -24,13 +24,14 @@ CareerDocket has two long-lived branches, both protected:
 
 | Branch | Purpose | Planned deployment |
 |---|---|---|
-| `develop` | Default branch. Integration of finished work. | Beta (`careerdocket.dev`) |
-| `main` | Stable production code. Changes only through release and hotfix pull requests. | Production (`careerdocket.org`) |
+| `develop` | Integration of finished work. Target of contributor pull requests. | Beta (`careerdocket.dev`) |
+| `main` | Default branch. Stable production code, changed only through release and hotfix pull requests. | Production (`careerdocket.org`) |
 
 Neither deployment exists yet; see [docs/deployment/laravel-cloud.md](docs/deployment/laravel-cloud.md).
 
-- **Feature work.** Branch from `develop` and open your pull request into `develop`. Maintainers squash merge feature
-  pull requests, so the pull request title becomes the commit message.
+- **Feature work.** Branch from `develop` and open your pull request into `develop`. GitHub suggests `main`, the
+  default branch, so choose `develop` as the base when you open it; a maintainer will retarget it otherwise.
+  Maintainers squash merge feature pull requests, so the pull request title becomes the commit message.
 - **Releases.** A maintainer opens a release pull request from `develop` into `main` once the changes have been tested
   on beta, and merges it with a **merge commit**, never squash or rebase, so `main` and `develop` keep the same
   history. The release is then tagged on `main` (for example `v0.1.0`).
@@ -40,12 +41,18 @@ Neither deployment exists yet; see [docs/deployment/laravel-cloud.md](docs/deplo
 - **Security fixes are never held for the next scheduled release.** They ship as hotfixes as soon as they're fixed
   and reviewed. Report and discuss them privately as described in [SECURITY.md](SECURITY.md), never in a public
   branch, issue or pull request before the fix is released.
-- **Dependency updates.** Dependabot opens its version and security update pull requests against the default branch,
-  `develop`.
+- **Dependency updates.** Dependabot opens version update pull requests against `develop`, through `target-branch`
+  in `.github/dependabot.yml`. GitHub reads that file only from the default branch, so it must also be on `main`.
+  Dependabot **security** update pull requests always target the default branch, `main`, and `target-branch` can't
+  change that. Because `target-branch` names a non-default branch, the ecosystem options in `dependabot.yml` (such as
+  `ignore` rules and pull request limits) apply only to version updates, not to security updates.
+- **Dependabot security updates are potential production hotfixes.** A maintainer reviews each one like any hotfix:
+  all CI and security checks must pass and a person reviews the change and its release notes before merging. CodeRabbit
+  skips Dependabot pull requests, so the human review is not optional. After it merges into `main`, merge `main` back
+  into `develop` with a merge commit.
 - **Protection.** Both branches require a pull request, all CI and security checks to pass and review conversations
   to be resolved, and refuse force pushes and deletion. GitHub Actions checks every pull request, and CodeRabbit
-  reviews pull requests into either branch once its app is installed (see
-  [code review](docs/governance/code-review.md)).
+  reviews pull requests into both branches (see [code review](docs/governance/code-review.md)).
 
 ## Making a change
 

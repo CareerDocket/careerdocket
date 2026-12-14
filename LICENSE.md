@@ -1,9 +1,6 @@
 The MIT License (MIT)
 
-Copyright (c) 2026 CareerDocket contributors
-
-Portions derived from the Laravel for Rust starter kit, Copyright (c) Laravel Holdings Inc.,
-used under the MIT License.
+Copyright (c) CareerDocket contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

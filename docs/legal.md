@@ -135,11 +135,13 @@ A document's text, its version and the gate that enforces acceptance ship togeth
   `terms_acceptances` rows are untouched either way. If no acceptable release can be deployed, stop serving the App
   and Accounts hosts until one can (an older Accounts registers without an agreement and exports no acceptance
   history); the Website may stay up.
-- **Release a Terms version change as a cutover.** While two releases overlap, the Website could show one version
-  while Accounts records another. A release that changes `TERMS.version` contains only the document change, is
-  deployed with the Website, Accounts and App hosts stopped (not a rolling deployment), and is checked afterwards with
-  a test account that accepted the previous version. Other releases, including Privacy Policy updates, may overlap; at
-  worst a form submitted during the overlap is asked to reload because a version changed.
+- **Release any document version change as a cutover.** While two releases overlap, the Website could show one
+  version while Accounts records another: a form from the older build could record the previous Terms, or the previous
+  Privacy Policy as the one presented, after the user read the new one. A release that changes `TERMS.version` or
+  `PRIVACY.version` contains only the document change, is deployed with the Website, Accounts and App hosts stopped
+  (not a rolling deployment), and is checked afterwards: for a Terms change, with a test account that accepted the
+  previous version. After the cutover, a form still showing the previous version is rejected and asked to reload.
+  Releases that change no document version may overlap as usual.
 
 The version in effect deliberately isn't stored in the database: a stored version could name text the running build
 doesn't have.

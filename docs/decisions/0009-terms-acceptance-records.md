@@ -48,9 +48,9 @@ documents the maintainer can approve, not an enterprise legal programme.
   Accounts records nothing and issues no grant while a different account is signed in to it.
 - **Rollback preserves the gate, and the version ships with the build.** Roll back only to releases that include the
   gate and never across a version change (roll forward with a revert instead); otherwise stop serving the App and
-  Accounts hosts. A Terms version change is deployed as a cutover with no overlap between releases. We considered
-  storing the version in effect in the database and rejected it: a stored version could name text the running build
-  doesn't have.
+  Accounts hosts. Any change to a document version (Terms or Privacy Policy) is deployed as a cutover with no overlap
+  between releases. We considered storing the version in effect in the database and rejected it: a stored version
+  could name text the running build doesn't have.
 - **Operators supply their own identity.** `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` are shown in
   the documents; unset, a placeholder is shown, which only drafts and non-production deployments allow.
 

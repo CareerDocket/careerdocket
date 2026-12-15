@@ -11,10 +11,12 @@ pub fn configure() -> ApplicationBuilder {
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_envs([
             ("APP_ENV", "testing"),
+            ("APP_NAME", "CareerDocket"),
             // Relative test URLs go to the App; other products use their full URLs...
             ("APP_URL", "http://app.careerdocket.test"),
             ("CAREERDOCKET_BASE_DOMAIN", "careerdocket.test"),
             ("CAREERDOCKET_ENVIRONMENT", "production"),
+            ("CAREERDOCKET_DONATION_URL", "null"),
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),

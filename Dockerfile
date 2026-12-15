@@ -29,6 +29,7 @@ WORKDIR /app
 COPY --from=binary /usr/local/bin/careerdocket /usr/local/bin/careerdocket
 COPY --from=assets /app/public ./public
 COPY public/favicon.ico ./public/favicon.ico
+COPY public/images ./public/images
 COPY resources/views ./resources/views
 RUN mkdir -p storage/app storage/logs && chown -R careerdocket:careerdocket storage
 USER careerdocket

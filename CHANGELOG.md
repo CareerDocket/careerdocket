@@ -11,7 +11,7 @@ All notable changes to CareerDocket are documented here. The format follows
   requests are squash merged into `develop`, releases merge into `main` with merge commits and are tagged there, and
   hotfixes (including security fixes, which are never held for a scheduled release) are merged back into `develop`.
   Documented the planned Laravel Cloud environments: production from `main` at `careerdocket.org` and an isolated beta
-  with fictional data from `develop` at `careerdocket.dev` (neither deployed yet).
+  with fictional data from `develop` at `careerdocket.dev` (both now deployed, with no databases attached yet).
 - Products on subdomains (ADR 0008): Website, Accounts, App and Admin each register routes on their own host from
   `DomainSettings`, which is now validated at startup. Sign-in, registration, recovery, verification and account-wide
   settings moved to Accounts; job-search preferences stay in the App at `/preferences`. Products receive users from
@@ -31,6 +31,11 @@ All notable changes to CareerDocket are documented here. The format follows
 
 ### Added
 
+- Public website: a redesigned homepage and pages for features, job seekers, employment assistance, about, open
+  source, roadmap, community, support and FAQ, all on the Website product with a shared layout, responsive navigation,
+  light and dark appearance, and screenshots of the fictional demonstration account. Pages have server-rendered
+  titles, descriptions, canonical URLs and social sharing tags; `/sitemap.xml` lists only these public pages and
+  `/robots.txt` points to it. An optional `CAREERDOCKET_DONATION_URL` adds a donation link.
 - Deployment identification: `CAREERDOCKET_ENVIRONMENT` (production, beta, staging, demo or local; production when
   unset) is shared with every page. Beta, staging and demo show an accessible banner on every product asking for
   fictional data only, and every non-production deployment sends `X-Robots-Tag: noindex, nofollow` and a robots meta

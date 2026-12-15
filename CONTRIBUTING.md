@@ -22,12 +22,12 @@ Follow the [README](README.md#development-setup). Tests need the development Pos
 
 CareerDocket has two long-lived branches, both protected:
 
-| Branch | Purpose | Planned deployment |
+| Branch | Purpose | Deployment |
 |---|---|---|
 | `develop` | Integration of finished work. Target of contributor pull requests. | Beta (`careerdocket.dev`) |
 | `main` | Default branch. Stable production code, changed only through release and hotfix pull requests. | Production (`careerdocket.org`) |
 
-Neither deployment exists yet; see [docs/deployment/laravel-cloud.md](docs/deployment/laravel-cloud.md).
+See [docs/deployment/laravel-cloud.md](docs/deployment/laravel-cloud.md) for how each environment is configured.
 
 - **Feature work.** Branch from `develop` and open your pull request into `develop`. GitHub suggests `main`, the
   default branch, so choose `develop` as the base when you open it; a maintainer will retarget it otherwise.

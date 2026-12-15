@@ -64,7 +64,7 @@ CareerDocket is one application that serves several products, each on its own ho
 
 | Product | Production | Local development | Status |
 |---|---|---|---|
-| Website | `careerdocket.org` | `careerdocket.test:8000` | Home page |
+| Website | `careerdocket.org` | `careerdocket.test:8000` | Public website: home, features, about, roadmap, FAQ and other informational pages, sitemap |
 | Accounts | `accounts.careerdocket.org` | `accounts.careerdocket.test:8000` | Sign-in, registration, recovery, verification, account settings, export, deletion |
 | App | `app.careerdocket.org` | `app.careerdocket.test:8000` | All employment management |
 | Admin | `admin.careerdocket.org` | `admin.careerdocket.test:8000` | Platform administration |
@@ -126,7 +126,8 @@ A production `Dockerfile` and `compose.yaml` (web, queue worker, scheduler, Post
 
 See [docs/deployment/laravel-cloud.md](docs/deployment/laravel-cloud.md). Cloud is optional; CareerDocket never requires it.
 The planned hosted service will run production from `main` at `careerdocket.org` and a beta with fictional data only
-from `develop` at `careerdocket.dev`. Neither is deployed yet.
+from `develop` at `careerdocket.dev`. Both are deployed but have no database attached
+yet, so accounts can't be created there; beta will hold fictional data only.
 
 ## Security and privacy
 

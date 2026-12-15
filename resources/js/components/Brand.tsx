@@ -1,9 +1,25 @@
-/** The CareerDocket wordmark. Pass `href` for a link to another product (a full page load). */
-export function Brand({ href, suffix }: { href: string; suffix?: string }) {
-    return (
-        <a href={href} className="text-lg font-semibold tracking-tight">
+import { Link } from '@inertiajs/react';
+
+/**
+ * The CareerDocket wordmark. `href` is usually on another product, so it's a full page load; pass `sameProduct` when
+ * it points within the current product to navigate with Inertia instead.
+ */
+export function Brand({ href, suffix, sameProduct = false }: { href: string; suffix?: string; sameProduct?: boolean }) {
+    const content = (
+        <>
             Career<span className="text-brand-700 dark:text-brand-100">Docket</span>
             {suffix && <span className="ml-2 text-sm font-normal text-slate-600 dark:text-slate-400">{suffix}</span>}
+        </>
+    );
+    const className = 'text-lg font-semibold tracking-tight';
+
+    return sameProduct ? (
+        <Link href={href} className={className}>
+            {content}
+        </Link>
+    ) : (
+        <a href={href} className={className}>
+            {content}
         </a>
     );
 }

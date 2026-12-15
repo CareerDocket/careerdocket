@@ -332,4 +332,6 @@ export interface ProductLinks {
     account?: { profile: string; password: string; preferences: string; data: string; export: string };
     /** Present only for administrators; the server still authorizes every admin request. */
     admin?: string;
+    /** The configured donation page, or null when none is configured (then no donation link is shown). */
+    donate: string | null;
 }

@@ -7,13 +7,14 @@
 | `spatie-laravel-permission` | 0.1.5 | Requires `laravel-rust` ≥0.3. Teams disabled; `administrator` role only. Uses the app-owned `models::Role` and `models::Permission` with UUID keys and `ModelKey = Uuid` (package-supported), so every key in its tables is a UUID; the package's `HasRoles` helpers assume integer IDs and are not used |
 | `spatie-laravel-activitylog` | 0.2.5 | Requires `laravel-rust` ≥0.3. Provider registers its own migration. Subject and causer IDs are text, so UUIDs work unchanged |
 | `spatie-simple-excel` | 1.0.2 | CSV/XLSX writing. Text cells are literal in XLSX; CSV cells are neutralized by CareerDocket |
+| `url` | 2.5 | Already in the tree through the framework; used directly to validate configured URLs (`CAREERDOCKET_DONATION_URL`). MIT or Apache-2.0 |
 | Node | 22.18+ / 24+ | |
 | `@inertiajs/react` | ^3.8 | |
 | Tailwind CSS | ^4.3 | |
 | Vite Plus | 1.8.0 | |
 | PostgreSQL | 18 (CI, development) | SQLite is not yet supported: queries are portable, but untested |
 
-All listed crates are MIT licensed. `Cargo.lock` and `package-lock.json` are committed.
+All listed crates are MIT licensed (`url` is MIT or Apache-2.0). `Cargo.lock` and `package-lock.json` are committed.
 
 Evaluated but not yet installed (installed only when their feature is built): `spatie-laravel-pdf`,
 `spatie-laravel-medialibrary`, `spatie-laravel-tags`, `spatie-laravel-query-builder`, `spatie-calendar-links`,

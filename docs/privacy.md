@@ -1,7 +1,8 @@
 # Privacy decisions
 
 - **Ownership:** each record belongs to exactly one account. Recording an organization or a contact never gives them
-  access. Administrators see only aggregate counts and security events, not employment records.
+  access. Administrators see aggregate counts, security events and the account list (names, email addresses,
+  verification and suspension status) so they can manage accounts; they never see employment records.
 - **Minimal collection:** no medical, disability or protected-characteristic fields. Barriers describe requirements and
   circumstances, not diagnoses.
 - **No third parties by default:** no analytics, advertising, trackers, external fonts or AI services. The production

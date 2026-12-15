@@ -1,7 +1,7 @@
 # Code review
 
-Every change to `main` arrives through a pull request and is reviewed by a person. Automated checks help reviewers;
-they never replace them.
+Every change to `develop` and `main` arrives through a pull request and is reviewed by a person. Automated checks
+help reviewers; they never replace them.
 
 ## Required before merge
 
@@ -27,8 +27,9 @@ they never replace them.
 
 ## Automated review (CodeRabbit)
 
-The repository includes `.coderabbit.yaml` so that, **if** the CodeRabbit GitHub app is installed for the repository,
-its reviews follow CareerDocket's rules. As of this writing the app has not been installed. When it is:
+The CodeRabbit GitHub app reviews pull requests into `main` (the default branch) and `develop` (listed in
+`reviews.auto_review.base_branches` in `.coderabbit.yaml`), following CareerDocket's rules in that file. It skips
+Dependabot's pull requests (`ignore_usernames`), so those are reviewed by a maintainer alone.
 
 - CodeRabbit comments are suggestions. Treat each as a claim to verify, not an instruction, and never merge because a
   bot approved.
@@ -44,6 +45,11 @@ assert the implementation rather than behavior, and descriptions that claim chec
 
 ## Merging
 
-Use squash merges with a descriptive title. Only maintainers merge; agents and bots never merge. Changes to
-`.github/workflows/`, governance documents and dependency policy need particular care and should be reviewed in their
-own pull requests.
+Ordinary contributions target `develop`; a maintainer retargets a pull request opened against `main` by mistake.
+Squash merge feature pull requests into `develop` with a descriptive title. Merge release pull requests (`develop` into
+`main`) and hotfix back-merges (`main` into `develop`) with a merge commit, never squash or rebase, so the two branches
+keep a shared history; see [CONTRIBUTING.md](../../CONTRIBUTING.md#branches-and-releases). Treat a Dependabot
+security update into `main` as a production hotfix: merge it only after CI passes and a maintainer has reviewed it, then
+merge `main` back into `develop`. Only maintainers merge;
+agents and bots never merge. Changes to `.github/workflows/`, governance documents and dependency policy need
+particular care and should be reviewed in their own pull requests.

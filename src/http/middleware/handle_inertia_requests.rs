@@ -2,7 +2,9 @@ use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 use serde_json::json;
 
+use crate::config::deployment::Deployment;
 use crate::config::domains::Product;
+use crate::config::website::WebsiteSettings;
 use crate::models::{User, UserPreference};
 use crate::products::{self, accounts, admin, app, website};
 use crate::support::dates;
@@ -47,6 +49,7 @@ impl inertia::Middleware for HandleInertiaRequests {
         Ok(props! {
             name => laravel::config().app.name.clone(),
             product => product,
+            environment => Deployment::current(),
             links => links(product, user.is_some(), administrator)?,
             auth => auth,
             clock => json!({ "now": now, "today": today }),
@@ -81,6 +84,7 @@ fn links(product: Option<Product>, signed_in: bool, administrator: bool) -> lara
         "register": route!(accounts::registrations::create)?,
         "openApp": route!(accounts::authorizations::show)?,
         "logout": logout,
+        "donate": laravel::config().section::<WebsiteSettings>().donation_link(),
     });
 
     if signed_in {

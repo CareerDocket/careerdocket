@@ -1,7 +1,14 @@
 # Upstream contribution opportunities
 
-Nothing has been filed upstream. Each item needs a minimal reproduction before an issue or pull request, and only with
-the maintainer's authorization.
+Each item needs a minimal reproduction before an issue or pull request, and only with the maintainer's authorization.
+
+## Filed
+
+| Project | Issue | Effect on CareerDocket |
+|---|---|---|
+| inertiajs/inertia | [#3434](https://github.com/inertiajs/inertia/issues/3434): the `title` callback receives HTML-encoded text and its return value is parsed as HTML | Titles use a fixed product name (`resources/js/lib/title.ts`) instead of `APP_NAME`, so no configured text passes through the callback |
+
+## Not yet filed
 
 | Project | Observation | Possible contribution |
 |---|---|---|

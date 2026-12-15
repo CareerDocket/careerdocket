@@ -3,6 +3,8 @@ export interface Choice {
     label: string;
 }
 
+export type Deployment = 'production' | 'beta' | 'staging' | 'demo' | 'local';
+
 export interface SharedProps {
     name: string;
     status: string | null;
@@ -21,6 +23,8 @@ export interface SharedProps {
             currency: string;
         } | null;
     };
+    /** The deployment, from `CAREERDOCKET_ENVIRONMENT` (never the hostname). */
+    environment: Deployment;
     /** The product serving this page, from the configured host. */
     product: 'website' | 'accounts' | 'app' | 'admin' | null;
     /** Server-generated URLs; links to another product need a full page load (`<a>`), not `<Link>`. */
@@ -328,4 +332,6 @@ export interface ProductLinks {
     account?: { profile: string; password: string; preferences: string; data: string; export: string };
     /** Present only for administrators; the server still authorizes every admin request. */
     admin?: string;
+    /** The configured donation page, or null when none is configured (then no donation link is shown). */
+    donate: string | null;
 }

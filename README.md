@@ -64,7 +64,7 @@ CareerDocket is one application that serves several products, each on its own ho
 
 | Product | Production | Local development | Status |
 |---|---|---|---|
-| Website | `careerdocket.org` | `careerdocket.test:8000` | Home page |
+| Website | `careerdocket.org` | `careerdocket.test:8000` | Public website: home, features, about, roadmap, FAQ and other informational pages, sitemap |
 | Accounts | `accounts.careerdocket.org` | `accounts.careerdocket.test:8000` | Sign-in, registration, recovery, verification, account settings, export, deletion |
 | App | `app.careerdocket.org` | `app.careerdocket.test:8000` | All employment management |
 | Admin | `admin.careerdocket.org` | `admin.careerdocket.test:8000` | Platform administration |
@@ -125,6 +125,9 @@ A production `Dockerfile` and `compose.yaml` (web, queue worker, scheduler, Post
 ## Laravel Cloud
 
 See [docs/deployment/laravel-cloud.md](docs/deployment/laravel-cloud.md). Cloud is optional; CareerDocket never requires it.
+The planned hosted service will run production from `main` at `careerdocket.org` and a beta with fictional data only
+from `develop` at `careerdocket.dev`. Both are deployed but have no database attached
+yet, so accounts can't be created there; beta will hold fictional data only.
 
 ## Security and privacy
 
@@ -135,7 +138,8 @@ retention decisions are documented in [docs/privacy.md](docs/privacy.md).
 
 ## Contributing and governance
 
-Contributions are welcome, including AI-assisted ones. Read [CONTRIBUTING.md](CONTRIBUTING.md),
+Contributions are welcome, including AI-assisted ones. Branch from `develop` and open pull requests into `develop`;
+`main` holds production releases. Read [CONTRIBUTING.md](CONTRIBUTING.md),
 [AGENTS.md](AGENTS.md) (rules for everyone, human or agent), the
 [AI contribution policy](docs/governance/ai-contributions.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 

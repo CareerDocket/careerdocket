@@ -25,7 +25,7 @@ Status as of December 2026. "Done" means implemented and covered by tests; "part
 | 17 | Export application information | Done (CSV, XLSX, full JSON) |
 | 18 | Maintain control of personal information | Done |
 | 19 | Delete the account and associated data | Done |
-| 20 | Run in a supported deployment environment | Partial: Docker image builds locally; Laravel Cloud not yet deployed |
+| 20 | Run in a supported deployment environment | Partial: beta (careerdocket.dev) and production (careerdocket.org) are deployed without databases yet; the first production release is pending |
 
 ## Next (before the first production release)
 
@@ -37,7 +37,6 @@ Status as of December 2026. "Done" means implemented and covered by tests; "part
   (`spatie-laravel-health`), backups (`spatie-laravel-backup`), schedule monitoring.
 - Rendered-page accessibility checks (axe) and a documented manual keyboard review; static `jsx-a11y` lint runs in CI.
 - Browser end-to-end tests for critical workflows.
-- Configurable domain routing for separate `app.` and `admin.` hosts.
 
 ## Later
 

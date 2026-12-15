@@ -2,9 +2,12 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::validation::PasswordRule;
 use laravel::{Application, inertia, model};
 
+use crate::config::deployment::DeploymentSettings;
 use crate::config::domains::DomainSettings;
+use crate::config::website::WebsiteSettings;
 use crate::http::middleware::{
-    CanonicalHost, EnsureAccountIsActive, EnsureFamilyIsActive, HandleInertiaRequests, SecurityPolicy,
+    CanonicalHost, DiscourageIndexing, EnsureAccountIsActive, EnsureFamilyIsActive, HandleInertiaRequests,
+    SecurityPolicy,
 };
 use crate::models::{Role, User};
 use crate::routes;
@@ -30,6 +33,9 @@ pub fn configure() -> ApplicationBuilder {
             if let Err(error) = domains.validate() {
                 panic!("CareerDocket's domain configuration is invalid: {error}");
             }
+            if let Err(error) = config.section::<WebsiteSettings>().validate() {
+                panic!("CareerDocket's website configuration is invalid: {error}");
+            }
             if config.session.domain.is_some() {
                 panic!(
                     "SESSION_DOMAIN is set, which would share session cookies with every subdomain. CareerDocket keeps \
@@ -43,9 +49,16 @@ pub fn configure() -> ApplicationBuilder {
                 .channels(routes::channels::routes)
                 .health("/up");
         })
+        .with_views(|views, config| {
+            let deployment = config.section::<DeploymentSettings>().environment;
+            views.share("indexable", deployment.is_indexable());
+        })
         .with_middleware(|middleware, config| {
             middleware.trust_hosts(config.section::<DomainSettings>().trusted_hosts());
-            middleware.append(CanonicalHost).append(SecurityPolicy);
+            middleware
+                .append(DiscourageIndexing)
+                .append(CanonicalHost)
+                .append(SecurityPolicy);
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(EnsureFamilyIsActive)

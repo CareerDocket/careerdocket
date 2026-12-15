@@ -63,10 +63,9 @@ Object storage is not needed until document uploads ship.
 - Branch `main`; `CAREERDOCKET_ENVIRONMENT=production`, `CAREERDOCKET_BASE_DOMAIN=careerdocket.org`,
   `APP_URL=https://careerdocket.org`. Production shows no environment banner and sends no robots restrictions.
 - Never run the demo seeder (`db:seed`) here.
-- The Privacy Policy and Terms of Service are drafts. Approve them, after the essential decisions in
-  [legal.md](../legal.md#essential-before-launch), before the release that first deploys them here. Set
-  `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` first: a production server won't start with approved
-  documents and no operator.
+- The Privacy Policy and Terms of Service are approved. Set `CAREERDOCKET_OPERATOR_NAME` and
+  `CAREERDOCKET_LEGAL_CONTACT` here before the release that first deploys them: a production server won't start with
+  approved documents and no operator. See [legal.md](../legal.md#essential-before-launch).
 - Deploys happen when a release or hotfix pull request is merged into `main`, and each release is tagged. Merging a
   Dependabot security update into `main` also deploys to production, so it gets the same review as a hotfix.
 - Rollback: redeploy the previous release tag. Migrations are forward-only, so schema changes must remain backward

@@ -37,8 +37,9 @@ and mail credentials, and never load production data into it.
 
 Your installation is operated by you, not by CareerDocket's maintainers, who never receive or control its data. You are
 responsible for your own privacy practices, data retention, terms and infrastructure providers. The Privacy Policy and
-Terms of Service in this repository are drafts written for CareerDocket's own hosted service; review them before
-relying on them.
+Terms of Service in this repository are approved for CareerDocket's own hosted service; review them before relying on
+them. Because they are approved, a production installation (`CAREERDOCKET_ENVIRONMENT=production`, the default) won't
+start until `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` are set.
 
 Set `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` (an email address or an `https://` URL) so the
 documents name you. To publish your own text, edit `resources/js/pages/website/{PrivacyPolicy,TermsOfService,Security}.tsx`

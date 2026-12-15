@@ -55,6 +55,8 @@ fn production() -> Application {
             ("APP_DEBUG", "false"),
             ("APP_URL", "http://careerdocket.test"),
             ("CAREERDOCKET_BASE_DOMAIN", "careerdocket.test"),
+            ("CAREERDOCKET_OPERATOR_NAME", "CareerDocket Test Operator"),
+            ("CAREERDOCKET_LEGAL_CONTACT", "legal@example.test"),
             ("SESSION_DRIVER", "memory"),
             ("CACHE_STORE", "memory"),
         ])

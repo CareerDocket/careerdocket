@@ -84,8 +84,8 @@ These apply on top of the framework guidance above. Read `docs/architecture.md` 
 - **Time.** Store UTC, present in the user's timezone (`support::dates`), read the clock with `laravel::now()`.
 - **No fabricated data.** Demo data lives only in the `demo@careerdocket.test` account created by the seeder.
 - **Legal documents.** The Privacy Policy, Terms of Service and Security page (`/privacy`, `/terms`, `/security` on the
-  Website) are written in plain English and follow `docs/legal.md`; the Terms and Privacy Policy are drafts until the
-  maintainer approves them. Every statement in them must match the code, so update them with any change to data
+  Website) are written in plain English and follow `docs/legal.md`; the Terms and Privacy Policy are versioned and approved
+  by the maintainer, and a change to their meaning needs a new version and the maintainer's approval. Every statement in them must match the code, so update them with any change to data
   collected, cookies, emails, logs, deletion, export or the kinds of provider used. Describe providers by function and
   keep infrastructure detail in `docs/deployment/`. Write any unresolved gap as `<Placeholder>`.
   Never invent the operator, contacts, jurisdiction, retention periods, certifications or audits, and never describe

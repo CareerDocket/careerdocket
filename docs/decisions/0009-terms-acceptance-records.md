@@ -1,8 +1,8 @@
 # 9. Terms acceptance records and server-controlled document versions
 
 **Status:** proposed (2026-12-14; revised before merging to enforce acceptance at the App boundary, and on 2026-12-15
-to separate the Privacy Policy and Security page from Terms acceptance), pending maintainer review with the draft legal
-documents
+to separate the Privacy Policy and Security page from Terms acceptance). The maintainer approved the Terms of Service
+and Privacy Policy it governs on 2026-12-15 (version `2026-12-15`).
 
 ## Context
 

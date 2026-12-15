@@ -64,7 +64,10 @@ async fn legal_pages_are_public_on_the_website(app: Application) {
             .component(component)
             .equals("legal.terms.version", legal::TERMS.version)
             .equals("legal.privacy.version", legal::PRIVACY.version)
-            .equals("legal.terms.status", "draft");
+            .equals("legal.terms.status", "approved")
+            .equals("legal.terms.effective_on", legal::TERMS.effective_on)
+            .equals("legal.privacy.status", "approved")
+            .equals("legal.privacy.effective_on", legal::PRIVACY.effective_on);
     }
 }
 
@@ -103,7 +106,16 @@ async fn every_product_links_to_the_legal_pages_on_the_website_host(app: Applica
     Ok(())
 }
 
-#[laravel::test]
+fn beta_without_an_operator() -> Application {
+    app::testing::configure()
+        .with_env("CAREERDOCKET_ENVIRONMENT", "beta")
+        .with_env("CAREERDOCKET_OPERATOR_NAME", "null")
+        .with_env("CAREERDOCKET_LEGAL_CONTACT", "null")
+        .create()
+}
+
+/// Outside production an operator may be left unset; the documents then show a placeholder rather than a guess.
+#[laravel::test(app = beta_without_an_operator)]
 async fn operator_details_are_never_guessed(app: Application) {
     app.get(website("/privacy"))
         .await
@@ -126,6 +138,21 @@ async fn a_configured_operator_is_shown_in_the_documents(app: Application) {
         .assert_inertia()
         .equals("legal.operator.name", "Example Operator")
         .equals("legal.operator.contact", "mailto:privacy@example.org");
+}
+
+#[test]
+fn production_does_not_start_without_an_operator_for_approved_documents() {
+    let approved = [legal::TERMS, legal::PRIVACY]
+        .iter()
+        .any(|document| document.status == legal::Status::Approved);
+    let started = std::panic::catch_unwind(|| {
+        app::testing::configure()
+            .with_env("CAREERDOCKET_OPERATOR_NAME", "null")
+            .with_env("CAREERDOCKET_LEGAL_CONTACT", "null")
+            .create()
+    });
+
+    assert_eq!(started.is_err(), approved);
 }
 
 #[test]

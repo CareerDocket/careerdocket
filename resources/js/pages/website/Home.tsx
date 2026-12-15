@@ -291,7 +291,7 @@ export default function Home() {
                     ]}
                 />
                 <p className="mt-6 text-sm text-slate-600 dark:text-slate-400">
-                    Read the <InlineLink href="/privacy">Privacy Policy</InlineLink> (a draft under review) and how{' '}
+                    Read the <InlineLink href="/privacy">Privacy Policy</InlineLink> and how{' '}
                     <InlineLink href="/security">CareerDocket protects your account</InlineLink>.
                 </p>
             </Section>

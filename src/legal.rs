@@ -44,18 +44,18 @@ pub struct Page {
 pub const TERMS: Document = Document {
     title: "Terms of Service",
     path: "/terms",
-    version: "2026-12-15-draft",
-    status: Status::Draft,
-    effective_on: None,
+    version: "2026-12-15",
+    status: Status::Approved,
+    effective_on: Some("2026-12-15"),
     updated_on: "2026-12-15",
 };
 
 pub const PRIVACY: Document = Document {
     title: "Privacy Policy",
     path: "/privacy",
-    version: "2026-12-15-draft",
-    status: Status::Draft,
-    effective_on: None,
+    version: "2026-12-15",
+    status: Status::Approved,
+    effective_on: Some("2026-12-15"),
     updated_on: "2026-12-15",
 };
 

@@ -17,8 +17,9 @@ pub fn configure() -> ApplicationBuilder {
             ("CAREERDOCKET_BASE_DOMAIN", "careerdocket.test"),
             ("CAREERDOCKET_ENVIRONMENT", "production"),
             ("CAREERDOCKET_DONATION_URL", "null"),
-            ("CAREERDOCKET_OPERATOR_NAME", "null"),
-            ("CAREERDOCKET_LEGAL_CONTACT", "null"),
+            // Invented details: approved legal documents need an operator before production starts.
+            ("CAREERDOCKET_OPERATOR_NAME", "CareerDocket Test Operator"),
+            ("CAREERDOCKET_LEGAL_CONTACT", "legal@example.test"),
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),

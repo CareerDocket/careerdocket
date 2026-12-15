@@ -7,7 +7,8 @@ CareerDocket publishes three public pages on the Website product:
   but don't agree to; and
 - the **Security page** (`/security`): how the software protects accounts, kept up to date as the code changes.
 
-The Terms and the Privacy Policy are **drafts** until the maintainer approves them, and each says so. The aim is
+The Terms and the Privacy Policy were **approved** by the maintainer as version `2026-12-15`, effective 2026-12-15.
+A new version starts as a draft (labeled as such on the page) until the maintainer approves it. The aim is
 documents that are accurate, plain and proportionate for a free, early-stage, open-source service, not an exhaustive
 enterprise document set.
 
@@ -162,15 +163,15 @@ hosted service; review them before adopting them.
 
 ### Essential before launch
 
-These have to be settled before the Terms and Privacy Policy can be approved for the hosted service.
+The maintainer approved the text on 2026-12-15, including the eligibility wording ("old enough to enter into this
+agreement where you live") and the warranty and liability sections. Two things remain before the first production
+release:
 
 1. **Who operates the service, and how to contact them.** Set `CAREERDOCKET_OPERATOR_NAME` (a person or an existing
    organization, not CareerDocket Foundation Inc.) and `CAREERDOCKET_LEGAL_CONTACT` in production.
 2. **The providers match the Privacy Policy.** Production has a hosting provider, a database and an email delivery
    provider in place (email is needed for verification and password resets), each used only for the functions the
    policy describes, with their terms reviewed. Record which providers are used in `docs/deployment/`.
-3. **The maintainer has read and approved the text**, including the eligibility wording ("old enough to enter into
-   this agreement where you live") and the warranty and liability sections.
 
 ### Recommended operational improvements
 

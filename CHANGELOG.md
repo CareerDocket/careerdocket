@@ -31,8 +31,8 @@ All notable changes to CareerDocket are documented here. The format follows
 
 ### Added
 
-- Legal pages on the Website: a draft Privacy Policy (`/privacy`) and Terms of Service (`/terms`), labeled as drafts
-  and not in effect until the maintainer approves them, and a Security page (`/security`) kept up to date without
+- Legal pages on the Website: the Privacy Policy (`/privacy`) and Terms of Service (`/terms`), approved by the
+  maintainer as version 2026-12-15 and effective 2026-12-15, and a Security page (`/security`) kept up to date without
   versions. Plain-English text, a table of contents and a testing-environment notice on beta, staging and demo. Links
   in the website footer, sign-in and registration pages, account settings, the App and the Support page.
   `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` name an installation's operator; unset, the documents

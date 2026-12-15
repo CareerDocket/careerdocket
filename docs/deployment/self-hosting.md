@@ -42,8 +42,8 @@ relying on them.
 
 Set `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` (an email address or an `https://` URL) so the
 documents name you. To publish your own text, edit `resources/js/pages/website/{PrivacyPolicy,TermsOfService,Security}.tsx`
-and give each changed document a new version in `src/legal.rs`; registered users then review the new versions before
-they next open the App. Terms acceptance is recorded only in your own database. See [legal.md](../legal.md).
+and give each changed document a new version in `src/legal.rs`; registered users then review the new versions the next
+time Accounts hands them to the App (remembered App sign-ins continue until then; see [legal.md](../legal.md#acceptance)). Terms acceptance is recorded only in your own database. See [legal.md](../legal.md).
 
 ## With Docker Compose
 

@@ -12,7 +12,8 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             table.timestamp("accepted_at");
             table.timestamps();
 
-            table.index(["user_id", "terms_version"]);
+            // One row per account and pair of versions, so concurrent submissions can't record the same acceptance twice.
+            table.unique(["user_id", "terms_version", "privacy_policy_version"]);
         })
         .await
 }

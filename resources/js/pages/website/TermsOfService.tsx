@@ -285,9 +285,11 @@ export default function TermsOfService() {
                         <p>
                             You can download all of your records as JSON from your account settings, and your
                             applications as CSV or Excel from the App, and you can delete your account with all of its
-                            records. These options remain available even if you decline an updated version of these
-                            Terms. The <Link href={legal.privacy.path}>Privacy Policy</Link> describes what deletion
-                            removes and what remains in backups and security logs.
+                            records. Downloading your data as JSON and deleting your account remain available in your
+                            account settings even if you decline an updated version of these Terms; the CSV and Excel
+                            exports are part of the App, which needs the current Terms. The{' '}
+                            <Link href={legal.privacy.path}>Privacy Policy</Link> describes what deletion removes and
+                            what remains in backups and security logs.
                         </p>
                     ),
                 },
@@ -358,11 +360,12 @@ export default function TermsOfService() {
                                 Each version of these Terms has a version identifier and dates at the top of the page.
                                 Small corrections that don’t change their meaning keep the same version. When we make a
                                 material change, we publish a new version, and you’ll be asked to review and accept it
-                                before you next open the App.
+                                the next time you sign in to the App. If you stay signed in, you may not be asked until
+                                you sign in again.
                             </p>
                             <p>
                                 If you don’t accept a new version, you can still sign in to your account settings to
-                                export your data or delete your account.
+                                download all of your data as JSON or delete your account.
                             </p>
                         </>
                     ),

@@ -165,9 +165,11 @@ export default function PrivacyPolicy() {
                             <p>
                                 Like most web services, the service and its hosting provider keep technical logs to run
                                 and troubleshoot it. Application logs record details such as a request’s method, path,
-                                status and duration, and errors. Paths can include a record’s identifier but not its
-                                contents. The hosting provider’s own request logs may include IP addresses. [The
-                                operator must confirm how long the hosting provider keeps these logs.]
+                                status and duration, and errors; outside local development, request lines are kept only
+                                when debug logging is turned on. Paths can include a record’s identifier but not its
+                                contents, and a password reset link’s path includes its single-use reset token. The
+                                hosting provider’s own request logs may include IP addresses. [The operator must confirm
+                                how long the hosting provider keeps these logs.]
                             </p>
                         </>
                     ),
@@ -247,9 +249,9 @@ export default function PrivacyPolicy() {
                             </p>
                             <ul>
                                 <li>
-                                    <strong>Hosting and database:</strong> the service is deployed on Laravel Cloud,
-                                    which runs the application and its managed PostgreSQL database. [Confirm the
-                                    provider, the hosting region and any underlying infrastructure providers.]
+                                    <strong>Hosting and database:</strong> the service is deployed on Laravel Cloud.
+                                    [Confirm the provider, the database service once one is attached, the hosting region
+                                    and any underlying infrastructure providers.]
                                 </li>
                                 <li>
                                     <strong>Email delivery:</strong> [Not yet selected: name the email delivery
@@ -280,9 +282,11 @@ export default function PrivacyPolicy() {
                                 </li>
                             </ul>
                             <p>
-                                There are no analytics, advertising or third-party cookies, and the service stores
-                                nothing else in your browser. Your light or dark appearance setting is saved in your
-                                account.
+                                There are no analytics, advertising or third-party cookies. To make the back button
+                                fast, pages you visit are kept in your browser’s history in encrypted form, with the
+                                encryption key in your browser’s session storage, which the browser clears when you
+                                close the tab. Your light or dark appearance setting is saved in your account, not in
+                                your browser.
                             </p>
                         </>
                     ),
@@ -508,12 +512,14 @@ export default function PrivacyPolicy() {
                             <p>
                                 Each version of this policy has a version identifier and dates at the top of the page.
                                 Small corrections that don’t change its meaning keep the same version. When we make a
-                                material change, we publish a new version and, the next time you open the App, ask you
-                                to review it with the Terms of Service.
+                                material change, we publish a new version and ask you to review it with the Terms of
+                                Service the next time you sign in to the App. If you stay signed in, you may not be
+                                asked until you sign in again.
                             </p>
                             <p>
-                                You can export your data and delete your account at any time, whether or not you accept
-                                a new version. Your account settings show which version you last reviewed.
+                                You can download all of your data as JSON and delete your account from your account
+                                settings at any time, whether or not you accept a new version. Your account settings
+                                show which version you last reviewed.
                             </p>
                         </>
                     ),

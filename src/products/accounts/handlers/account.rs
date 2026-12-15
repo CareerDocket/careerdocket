@@ -20,13 +20,13 @@ pub struct DeleteAccount {
 
 pub async fn edit(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
     let acceptance = TermsAcceptance::latest(&user).await?;
+    let current = TermsAcceptance::is_current(&user).await?;
 
     Ok(inertia::render(
         "accounts/settings/Account",
         props! {
             termsAcceptance => acceptance.map(|acceptance| serde_json::json!({
-                "current": acceptance.terms_version == crate::legal::TERMS.version
-                    && acceptance.privacy_policy_version == crate::legal::PRIVACY.version,
+                "current": current,
                 "version": acceptance.terms_version,
                 "privacyPolicyVersion": acceptance.privacy_policy_version,
                 "acceptedAt": acceptance.accepted_at,

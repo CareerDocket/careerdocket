@@ -30,9 +30,10 @@ central service.
 
 ## Consequences
 
-- Changing a document's `version` is a product decision: every user reviews the documents again before they next open
-  the App.
-- The check runs at the hand-off, so an App session that already exists keeps working until it ends. Checking on every
+- Changing a document's `version` is a product decision: every user reviews the documents again the next time Accounts
+  hands them to the App.
+- The check runs at the hand-off, so an App session that already exists keeps working until it ends, and a
+  remembered App sign-in can outlive the session without passing through Accounts again. Checking on every
   App request would close that gap at the cost of a query per request and changes to every App test; revisit if
   material changes ever need to take effect mid-session.
 - Acceptance rows are deleted with the account. If the operator needs to keep proof of acceptance after deletion, that

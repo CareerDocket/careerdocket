@@ -257,6 +257,10 @@ async fn accounts_without_current_terms_review_them_before_the_app(app: Applicat
         .assert_inertia()
         .component("accounts/TermsReview")
         .equals("returnTo", destination.as_str())
+        .equals(
+            "continueTo",
+            accounts(&format!("/authorize?return={}", urlencoding(&destination))),
+        )
         .equals("current", false)
         .equals("previousVersion", serde_json::Value::Null);
 
@@ -271,7 +275,8 @@ async fn the_review_page_ignores_destinations_outside_our_products(app: Applicat
         .acting_as(&user)
         .await
         .assert_inertia()
-        .equals("returnTo", serde_json::Value::Null);
+        .equals("returnTo", serde_json::Value::Null)
+        .equals("continueTo", accounts("/authorize"));
 
     Ok(())
 }
@@ -491,4 +496,40 @@ async fn production_legal_pages_may_be_indexed(app: Application) {
             .assert_header_missing("x-robots-tag")
             .assert_dont_see_html(r#"<meta name="robots""#);
     }
+}
+
+fn urlencoding(value: &str) -> String {
+    value.replace(':', "%3A").replace('/', "%2F")
+}
+
+#[laravel::test]
+async fn the_same_acceptance_cannot_be_recorded_twice(_app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    support::accept_terms(&user).await?;
+
+    let duplicate = TermsAcceptance::record(&user, AcceptanceContext::Review).await;
+
+    assert!(duplicate.is_err_and(|error| laravel::db::is_unique_violation(&error)));
+    assert_eq!(acceptances(&user).await?.len(), 1);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn settings_report_current_acceptance_as_the_hand_off_does(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    support::accept_terms(&user).await?;
+    app.travel(1.hours());
+    // A later acceptance of another version, as after a rollback to the current documents.
+    accepted_an_older_version(&user).await?;
+
+    assert!(TermsAcceptance::is_current(&user).await?);
+    app.get(accounts("/settings/account"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("termsAcceptance.version", "2000-01-01")
+        .equals("termsAcceptance.current", true);
+
+    Ok(())
 }

@@ -1,3 +1,4 @@
+use laravel::db;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::validation::{Rules, ValidRequest, ValidatesRequest};
@@ -39,11 +40,16 @@ impl ValidatesRequest for AcceptTerms {
 pub async fn create(Authenticated(user): Authenticated<User>, Query(query): Query<Review>) -> laravel::Result<Page> {
     let return_to = query.return_to.filter(|url| Destination::parse(url).is_some());
     let previous = TermsAcceptance::latest(&user).await?;
+    let continue_to = match &return_to {
+        Some(url) => route!(authorizations::show, "return" = url)?,
+        None => route!(authorizations::show)?,
+    };
 
     Ok(inertia::render(
         "accounts/TermsReview",
         props! {
             returnTo => return_to,
+            continueTo => continue_to,
             current => TermsAcceptance::is_current(&user).await?,
             previousVersion => previous.map(|acceptance| acceptance.terms_version),
         },
@@ -55,7 +61,12 @@ pub async fn store(
     form: ValidRequest<AcceptTerms>,
 ) -> laravel::Result<Redirect> {
     if !TermsAcceptance::is_current(&user).await? {
-        TermsAcceptance::record(&user, AcceptanceContext::Review).await?;
+        // A concurrent submission may have recorded the same acceptance first; that's the outcome we want.
+        if let Err(error) = TermsAcceptance::record(&user, AcceptanceContext::Review).await
+            && !db::is_unique_violation(&error)
+        {
+            return Err(error);
+        }
     }
 
     let destination = form

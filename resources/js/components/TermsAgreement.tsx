@@ -30,8 +30,9 @@ export function TermsAgreement({ errors, action }: { errors: Record<string, stri
             </p>
             {isTestingDeployment(environment) && (
                 <p className="text-sm text-amber-950 dark:text-amber-50">
-                    <strong>Testing environment:</strong> enter fictional records only. Accounts and records may be
-                    deleted without notice.
+                    <strong>Testing environment:</strong> enter fictional records only, and no confidential employment
+                    information. Accounts and records may be deleted without notice, and the production service’s
+                    availability and retention commitments don’t apply here.
                 </p>
             )}
             <Checkbox

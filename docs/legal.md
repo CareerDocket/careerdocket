@@ -42,7 +42,7 @@ Each document has a `version` (an opaque identifier such as `2026-12-14-draft`),
 - **Editorial change** (typo, clearer wording, same meaning): keep `version`, change `updated_on`.
 - **Material change** (anything that changes rights, obligations, data handling or providers): give the document a new
   `version` and `updated_on`, and set `effective_on` when it is approved. Users are then asked to review the Terms and
-  Privacy Policy again before they next open the App.
+  Privacy Policy again the next time Accounts hands them to the App (see the limitation below).
 - **Approval**: set `status: Status::Approved` and `effective_on`, with a new `version` (for example `2027-01-15`).
 
 ## Acceptance
@@ -65,9 +65,20 @@ the App by Accounts (`/authorize`), they are sent to `/terms-acceptances/create`
 row and continues to the App. Account settings, the JSON export and account deletion stay available without
 accepting. The App's CSV and Excel exports are behind the App and need acceptance; the JSON export contains everything.
 
-**Limitation.** The check runs when Accounts hands a user to the App, not on every App request, so an App session that
-already exists continues until it ends (it is host-only and expires with `SESSION_LIFETIME`, or when the user signs
-out). Administration is not gated by the Terms.
+**Limitation.** The check runs when Accounts hands a user to the App, not on every App request. An App session that
+already exists continues until it ends, and session expiry is not a deadline: when the user chose "Keep me signed in",
+the hand-off signs them in to the App with a remember-me cookie, so after `SESSION_LIFETIME` the App signs them in
+again from that cookie without passing through Accounts. Such users review new versions only when they next sign in
+through Accounts (after signing out, or when the remember-me cookie ends). Administration is not gated by the Terms.
+
+**Releases.** The Website and Accounts are served by the same build, so the versions a form submits match the pages it
+links to, except briefly while instances of two releases serve traffic during a deploy. Publish material changes in a
+release of their own, and avoid deploying document changes alongside a rollback. Rolling back to a build from before
+acceptance records existed leaves the records in the database but omits them from that build's JSON export until the
+next release.
+
+**Duplicates.** A unique index on (`user_id`, `terms_version`, `privacy_policy_version`) keeps one row per account and
+pair of versions; a concurrent second submission is treated as already accepted.
 
 ## Testing environments
 

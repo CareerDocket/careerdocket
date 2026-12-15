@@ -7,6 +7,8 @@ import type { SharedProps } from '@/types';
 
 interface Props {
     returnTo: string | null;
+    /** Accounts' hand-off URL, carrying `returnTo` when there is one; the server checks it again. */
+    continueTo: string;
     /** Whether the account has already accepted the versions in effect now. */
     current: boolean;
     /** The Terms version this account last accepted, or null if it never has. */
@@ -14,7 +16,7 @@ interface Props {
 }
 
 /** Asks an existing account to accept Terms that are new to it or have changed, without blocking export or deletion. */
-export default function TermsReview({ returnTo, current, previousVersion }: Props) {
+export default function TermsReview({ returnTo, continueTo, current, previousVersion }: Props) {
     const { links } = usePage<SharedProps>().props;
 
     return (
@@ -29,7 +31,7 @@ export default function TermsReview({ returnTo, current, previousVersion }: Prop
             {current ? (
                 <p className="text-sm">
                     You’ve already accepted the current Terms.{' '}
-                    <a href={links.openApp} className="underline underline-offset-2">
+                    <a href={continueTo} className="underline underline-offset-2">
                         Continue to CareerDocket
                     </a>
                 </p>

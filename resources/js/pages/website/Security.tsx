@@ -43,8 +43,8 @@ export default function Security() {
                                 title.
                             </li>
                             <li>
-                                Passwords, tokens, notes and correspondence are never written to logs or the security
-                                log.
+                                Passwords, tokens, notes and correspondence are never written to the security log.
+                                Passwords, notes and correspondence are never written to application logs either.
                             </li>
                         </ul>
                     ),
@@ -92,7 +92,6 @@ export default function Security() {
                                 Administration needs the administrator role, a recent password confirmation and a fresh
                                 sign-in at least every eight hours.
                             </li>
-                            <li>After you sign out, pages you visited can’t be restored from the browser’s history.</li>
                         </ul>
                     ),
                 },

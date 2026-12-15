@@ -63,7 +63,8 @@ are `DATE` columns because users think in days.
   `ValidatesRequest::rules` hook, so a foreign ID is a validation error, never a silent cross-account link.
 - Fill structs (`#[laravel::input(fills = ...)]`) prevent mass assignment of `user_id` and other columns.
 - Accounts hands users to the App only after they have accepted the current Terms and Privacy Policy versions
-  (`TermsAcceptance::is_current`); otherwise it shows the review page. Settings, export and deletion don't require it.
+  (`TermsAcceptance::is_current`); otherwise it shows the review page. Settings, the JSON export and deletion (all in Accounts) don't require it;
+  the App's CSV and Excel exports do, because they are in the App.
 - Administration uses Spatie Permission's `administrator` role through the app-owned `models::Role`
   (UUID role, permission and account keys), granted only via `admins:grant`. `AdminPolicy::access`
   denies with `404`. The first account is not promoted.

@@ -11,8 +11,9 @@
   default). Reminder emails contain only the reminder title. Nothing is ever sent to employers, contacts or providers.
 - **Logging:** security events record the event name, a fixed description and the account's UUID (none for a failed
   sign-in), never IP addresses or record contents. Passwords use a type that is never logged or flashed; notes and
-  correspondence are never logged. Application logs record request method, path, status and duration; paths can
-  contain record UUIDs but not record contents.
+  correspondence are never logged. Application logs record request method, path, status and duration (request lines only
+  at debug level outside local development); paths can contain record UUIDs but not record contents, and a password
+  reset path contains its single-use reset token.
 - **Sessions:** database sessions store the account's UUID, IP address, user agent and last activity, as the framework's
   session driver does; expired rows are removed automatically. Login rate limiting keys on email address and IP
   address in the cache for a short time.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
+import { formatDate } from '@/lib/format';
 import type { LegalDocument } from '@/types';
 
 import { effectiveDateLabel, isTestingDeployment } from './legal';
@@ -21,9 +22,10 @@ describe('effectiveDateLabel', () => {
         );
     });
 
-    it('shows an approved document’s effective date without shifting it across timezones', () => {
-        expect(effectiveDateLabel(document({}))).toContain('15');
-        expect(effectiveDateLabel(document({}))).toContain('2027');
+    it('shows an approved document’s effective date as the shared date formatter does', () => {
+        // Compared with formatDate rather than literal text, so the test passes in any locale; formatDate's own tests
+        // cover keeping calendar dates in UTC.
+        expect(effectiveDateLabel(document({}))).toBe(formatDate('2027-01-15'));
     });
 
     it('doesn’t invent a date an approved document lacks', () => {

@@ -35,7 +35,12 @@ central service.
 - **Rollback preserves the gate.** A build without the gate can't be a rollback target for the App: middleware in a
   newer build enforces nothing while an older build serves requests. Roll back only to releases that include the gate,
   never across a change to a document's version (roll forward with a revert instead), and otherwise stop serving the
-  App host until such a release is deployed (docs/legal.md).
+  App and Accounts hosts until such a release is deployed: a build without the gate registers accounts without an
+  agreement and exports no acceptance history (docs/legal.md).
+- **Version changes are cutovers.** An acceptance records the versions shown only if the Website, Accounts and the App
+  run the same release, so a release that changes a document version is deployed with no overlap between releases.
+- **The review names the account.** Accounts and the App keep separate sessions, so the review page shows which
+  Accounts account accepting applies to and offers to log out.
 - **The version in effect ships with the build.** We considered managing it in the database, independent of
   application rollback, and rejected it for now: the document text is part of the build, so a stored version could name
   text the running build doesn't have. The rollback rules prevent a rollback from silently reverting the documents in
@@ -50,7 +55,7 @@ central service.
 - Every protected App request runs one indexed existence query on `terms_acceptances`.
 - App tests sign in with users who have accepted (`UserFactory::accepted_terms`); the default factory user has accepted
   nothing, like an account created before the Terms existed.
-- Releases that change a document's version constrain rollback, as described above.
+- Releases that change a document's version constrain rollback and must be deployed as a cutover, as described above.
 - Acceptance rows are deleted with the account. If the operator needs to keep proof of acceptance after deletion, that
   needs a privacy decision and a new ADR.
 - Self-hosted operators edit the page text and versions in their own copy; nothing calls a central service.

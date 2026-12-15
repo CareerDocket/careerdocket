@@ -13,10 +13,12 @@ interface Props {
     current: boolean;
     /** The Terms version this account last accepted, or null if it never has. */
     previousVersion: string | null;
+    /** The signed-in Accounts account that accepting records for. */
+    account: string;
 }
 
 /** Asks an existing account to accept Terms that are new to it or have changed, without blocking export or deletion. */
-export default function TermsReview({ returnTo, continueTo, current, previousVersion }: Props) {
+export default function TermsReview({ returnTo, continueTo, current, previousVersion, account }: Props) {
     const { links } = usePage<SharedProps>().props;
 
     return (
@@ -28,6 +30,10 @@ export default function TermsReview({ returnTo, continueTo, current, previousVer
                     : 'Your account hasn’t accepted the Terms of Service yet. Please review them and the Privacy Policy before you continue.'
             }
         >
+            <p className="mb-4 text-sm">
+                You’re signed in to CareerDocket Accounts as <strong>{account}</strong>, and your answer applies to this
+                account. If that isn’t the account you meant to use, log out below and sign in again.
+            </p>
             {current ? (
                 <p className="text-sm">
                     You’ve already accepted the current Terms.{' '}

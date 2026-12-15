@@ -99,19 +99,33 @@ remembered sign-ins it creates continue until the gate returns. So:
    version as the one in effect, silently reverting the documents users were shown and asking those who accepted the
    newer version to accept the older one. To undo code in that situation, roll forward instead: revert the faulty
    change in a new release that keeps `src/legal.rs` and the document pages at the current version.
-3. If no acceptable build can be deployed, stop serving the App host at the hosting platform (for example by removing
-   its domain from the environment) until a release with the gate is deployed. Don't serve the App from a build without
-   the gate. Accounts and the Website may stay up meanwhile; a build without the gate also has no Terms at registration
-   and leaves acceptance history out of its JSON export, so keep that window as short as possible.
+3. If no acceptable build can be deployed, stop serving the App and Accounts hosts at the hosting platform (for
+   example by removing their domains from the environment) until a release with the gate is deployed. A build without
+   the gate must not serve either: in the App it checks nothing, and in Accounts it registers accounts without an
+   agreement and leaves acceptance history out of the JSON export. The Website may stay up. Export and deletion are
+   unavailable during that outage, as is everything else in Accounts; restore them by deploying a build with the gate,
+   not by serving an older one.
 
 We considered storing the version in effect in the database, so a rollback couldn't change it. We rejected that for now:
 the text lives in the build, and a database setting could name a version whose text the running build doesn't have.
 The rules above give the same protection without that risk. Revisit this if documents move out of the build.
 
-**Mixed releases.** Website and Accounts are served by the same build, so a form's versions match the pages it links to,
-except while instances of two releases serve traffic during a deploy. Publish material changes in a release of their
-own. The server still accepts only the versions of the build handling the submission, and the App gate uses the same
-versions.
+**Releases that change a document version.** Every product is served by the same build, so a form's versions match the
+pages it links to and the App gate expects what Accounts records, except while instances of two releases serve traffic
+together. During that overlap the Website could show one version while Accounts records another, and Accounts could
+record a version the App doesn't yet recognize, sending the user back to review until the overlap ends. An acceptance
+recorded against text the user wasn't shown can't be corrected afterwards, so a release that changes a version in
+`src/legal.rs`:
+
+1. contains only the document change and what it needs;
+2. is deployed as a cutover with no overlap: stop serving the Website, Accounts and App hosts at the hosting platform,
+   deploy, check that all three serve the new versions, then restore traffic. Don't use a rolling or zero-downtime
+   deployment for it;
+3. is checked afterwards by signing in with a test account that accepted the previous version, and confirming the
+   review page asks again and accepting returns to the App.
+
+Releases that don't change a version may overlap as usual; the server still accepts only the versions of the build
+handling the submission.
 
 ## Testing environments
 

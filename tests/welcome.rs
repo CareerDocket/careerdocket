@@ -68,7 +68,8 @@ async fn every_app_page_renders(app: Application) -> laravel::Result<()> {
 
 #[laravel::test]
 async fn every_account_page_renders(app: Application) -> laravel::Result<()> {
-    let user = User::factory().accepted_terms().create().await?;
+    // Accounts pages must work for an account that hasn't accepted the current Terms.
+    let user = User::factory().create().await?;
     let pages = [
         ("/settings/profile", "accounts/settings/Profile"),
         ("/settings/password", "accounts/settings/Password"),

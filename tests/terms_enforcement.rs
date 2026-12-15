@@ -284,3 +284,25 @@ async fn one_accounts_acceptance_never_admits_another(app: Application) -> larav
 
     Ok(())
 }
+
+#[laravel::test]
+async fn the_review_page_names_the_account_that_would_accept(app: Application) -> laravel::Result<()> {
+    let in_the_app = User::factory().create().await?;
+    let in_accounts = User::factory().create().await?;
+
+    let review_page = review(&app_url("/dashboard"));
+    app.get(app_url("/dashboard"))
+        .acting_as(&in_the_app)
+        .await
+        .assert_redirect_to(&review_page);
+
+    app.get(&review_page)
+        .acting_as(&in_accounts)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("accounts/TermsReview")
+        .equals("account", in_accounts.email.as_str());
+
+    Ok(())
+}

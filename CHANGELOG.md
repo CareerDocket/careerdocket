@@ -42,7 +42,8 @@ All notable changes to CareerDocket are documented here. The format follows
   and included in the JSON export. Existing accounts, which have no acceptance, and accounts whose accepted versions
   are out of date, must review the documents before using the App: the App's `RequireCurrentTerms` middleware checks
   every request, including existing and remembered sign-ins, and Accounts checks again when it issues and redeems an
-  App hand-off. Export and deletion never require accepting.
+  App hand-off. The JSON export and account deletion in Accounts never require accepting; the App's CSV and Excel
+  exports need the current Terms like the rest of the App.
 - Public website: a redesigned homepage and pages for features, job seekers, employment assistance, about, open
   source, roadmap, community, support and FAQ, all on the Website product with a shared layout, responsive navigation,
   light and dark appearance, and screenshots of the fictional demonstration account. Pages have server-rendered

@@ -89,8 +89,9 @@ Copy `target/release/careerdocket`, `public/`, `resources/views/` and `storage/`
 
 Back up the database, deploy the new build, run `careerdocket migrate --force`, then restart the web server and worker.
 Migrations are forward-only. To go back to an earlier build, follow the rules in
-[legal.md](../legal.md#deploying-and-rolling-back): don't serve the App from a build without the Terms acceptance gate,
-and don't go back across a change to a legal document's version.
+[legal.md](../legal.md#deploying-and-rolling-back): don't serve the App or Accounts from a build without the Terms
+acceptance gate, and don't go back across a change to a legal document's version. Deploy a release that changes a
+document version with every instance stopped, so old and new builds never serve traffic together.
 
 ## Backups
 

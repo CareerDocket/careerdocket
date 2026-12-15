@@ -58,6 +58,8 @@ pub async fn create(Authenticated(user): Authenticated<User>, Query(query): Quer
             continueTo => continue_to,
             current => TermsAcceptance::is_current(&user).await?,
             previousVersion => previous.map(|acceptance| acceptance.terms_version),
+            // Accounts and the App keep separate sessions, so name the account that would accept.
+            account => user.email.clone(),
         },
     ))
 }

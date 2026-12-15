@@ -92,7 +92,7 @@ reviews:
               - Acceptance recorded outside `TermsAcceptance::record`, backfilled for existing accounts, updated or
                 deleted (history is append-only, removed only with the account), or a document version change that
                 isn't intended to ask users to review again.
-              - Export or account deletion made to depend on accepting updated Terms.
+              - The Accounts JSON export or account deletion made to depend on accepting updated Terms.
               - App routes registered outside the `RequireCurrentTerms` middleware, an App hand-off redeemed without
                 checking `TermsAcceptance::is_current`, or a rollback procedure that could serve a build without the
                 gate.

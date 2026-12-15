@@ -373,7 +373,9 @@ export default function PrivacyPolicy() {
                             At any time you can download every record in your account as a JSON file from your account
                             settings, and your applications as a CSV or Excel spreadsheet from the App. The JSON export
                             describes its own format, so you can take your data to another tool or another CareerDocket
-                            installation.
+                            installation. The JSON download stays available even if you haven’t accepted an updated
+                            version of the Terms of Service; the spreadsheet download is part of the App, which needs
+                            the current Terms.
                         </p>
                     ),
                 },

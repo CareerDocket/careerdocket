@@ -276,9 +276,9 @@ export default function PrivacyPolicy() {
                                 exists. They are deleted with it.
                             </li>
                             <li>
-                                <strong>Security log entries:</strong> for as long as they’re useful for protecting
-                                accounts and investigating problems. They stay after an account is deleted, holding only
-                                the account’s identifier and the events.
+                                <strong>Security log entries:</strong> kept until we remove them. The service doesn’t
+                                remove old entries automatically yet, so at present they are kept indefinitely. They
+                                stay after an account is deleted, holding only the account’s identifier and the events.
                             </li>
                             <li>
                                 <strong>Backups:</strong> backups of the database may contain your information,
@@ -317,6 +317,11 @@ export default function PrivacyPolicy() {
                                     the security log entries and backups described above.
                                 </li>
                             </ul>
+                            <p>
+                                If your account is suspended, you can’t sign in to do these things yourself. Contact us
+                                at the address in <a href="#scope">Who we are</a> to ask for a copy of your data or for
+                                your account to be deleted.
+                            </p>
                             <p>
                                 Depending on where you live, you may have other rights, such as asking for a copy of
                                 your information, objecting to how it’s used, or complaining to a data protection

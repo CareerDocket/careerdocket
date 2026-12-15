@@ -33,10 +33,6 @@ export default function TermsOfService() {
                                 agree to them when you create an account, or when you accept an updated version.
                             </p>
                             <OperatorDetails />
-                            <p>
-                                CareerDocket Foundation Inc. is an organization we might form in the future. It doesn’t
-                                exist yet and isn’t part of this agreement.
-                            </p>
                         </>
                     ),
                 },
@@ -189,6 +185,11 @@ export default function TermsOfService() {
                                 people at risk, or when the law requires it. A suspended account can’t sign in, but its
                                 records aren’t deleted. Where it’s reasonable to, we’ll tell you first and give you a
                                 chance to download your data. If you think we’ve made a mistake, contact us.
+                            </p>
+                            <p>
+                                A suspended account can’t sign in to download or delete its data itself. If yours is
+                                suspended, contact us using the details in <a href="#scope">About these Terms</a> to ask
+                                for a copy of your data or for your account to be deleted.
                             </p>
                             <p>You can stop using the service and delete your account at any time.</p>
                         </>

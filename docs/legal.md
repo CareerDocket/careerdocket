@@ -176,8 +176,9 @@ These have to be settled before the Terms and Privacy Policy can be approved for
 
 Worth doing soon; none blocks approval, and the documents are accurate without them.
 
-- Schedule `activitylog:clean` so security log entries are removed on a regular basis, and record the period in
-  `docs/deployment/`.
+- Schedule `activitylog:clean` so security log entries are removed on a regular basis, record the period in
+  `docs/deployment/`, and update the Privacy Policy, which says entries are currently kept indefinitely.
+- Redact password reset tokens from technical logs, with the email delivery work (`ROADMAP.md`).
 - Decide the backup schedule and how long backups are kept, and record it in `docs/deployment/`.
 - Get a lawyer to review the Terms and Privacy Policy, particularly the warranty, liability and eligibility sections.
 - Write down how privacy requests, legal demands for user data and suspected security incidents are handled.

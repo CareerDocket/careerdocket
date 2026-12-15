@@ -17,6 +17,9 @@ const ADMIN_CONFIRMATION_SECONDS: i64 = 15 * 60;
 pub struct Authorization {
     #[serde(rename = "return")]
     return_to: Option<String>,
+    /// The account a Terms review was completed for. If another account has signed in to Accounts since, no grant is
+    /// issued: the review page explains the mismatch instead.
+    account: Option<String>,
 }
 
 /// Sends a signed-in user on to a product they may use, by way of a single-use grant.
@@ -34,6 +37,14 @@ pub async fn show(
         .as_deref()
         .and_then(Destination::parse)
         .unwrap_or_else(Destination::dashboard);
+    if terms_acceptances::for_another_account(query.account.as_deref(), &user) {
+        let account = query.account.unwrap_or_default();
+        return inertia::location(route!(
+            terms_acceptances::create,
+            "return" = destination.url(),
+            "account" = account
+        )?);
+    }
     let session = request.session()?;
 
     match destination.product {

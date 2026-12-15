@@ -48,7 +48,7 @@ pub fn review_url(destination: &str, account: &User) -> laravel::Result<String> 
 
 /// Whether the review was started for an account other than the one signed in to Accounts. A review without an
 /// account (opened directly in Accounts) is for the signed-in account.
-fn for_another_account(account: Option<&str>, user: &User) -> bool {
+pub fn for_another_account(account: Option<&str>, user: &User) -> bool {
     account.is_some_and(|account| account != user.id.to_string())
 }
 
@@ -58,9 +58,10 @@ pub async fn create(Authenticated(user): Authenticated<User>, Query(query): Quer
     let return_to = query.return_to.filter(|url| Destination::parse(url).is_some());
     let another_account = for_another_account(query.account.as_deref(), &user);
     let previous = TermsAcceptance::latest(&user).await?;
+    let account = user.id.to_string();
     let continue_to = match &return_to {
-        Some(url) => route!(authorizations::show, "return" = url)?,
-        None => route!(authorizations::show)?,
+        Some(url) => route!(authorizations::show, "return" = url, "account" = &account)?,
+        None => route!(authorizations::show, "account" = &account)?,
     };
 
     Ok(inertia::render(
@@ -71,7 +72,9 @@ pub async fn create(Authenticated(user): Authenticated<User>, Query(query): Quer
             current => TermsAcceptance::is_current(&user).await?,
             previousVersion => previous.map(|acceptance| acceptance.terms_version),
             account => user.email.clone(),
-            boundTo => query.account.filter(|_| !another_account),
+            // The form is always for the account shown, so a sign-in as another account before submitting records
+            // nothing, whether the review came from the App or was opened here.
+            boundTo => (!another_account).then_some(account),
             anotherAccount => another_account,
         },
     ))
@@ -108,8 +111,9 @@ pub async fn store(
         .and_then(Destination::parse)
         .map(|destination| destination.url());
 
+    let account = user.id.to_string();
     Ok(match destination {
-        Some(url) => redirect!(authorizations::show, "return" = url),
-        None => redirect!(authorizations::show),
+        Some(url) => redirect!(authorizations::show, "return" = url, "account" = account),
+        None => redirect!(authorizations::show, "account" = account),
     })
 }

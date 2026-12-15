@@ -352,3 +352,64 @@ async fn a_review_started_in_the_app_is_bound_to_that_account(app: Application) 
 
     Ok(())
 }
+
+#[laravel::test]
+async fn continuing_after_review_needs_the_same_account(app: Application) -> laravel::Result<()> {
+    let reviewed = User::factory().accepted_terms().create().await?;
+    let signed_in_since = User::factory().accepted_terms().create().await?;
+    let destination = app_url("/dashboard");
+    let continuation = accounts(&format!(
+        "/authorize?return={}&account={}",
+        urlencode(&destination),
+        reviewed.id
+    ));
+
+    // Another account signed in to Accounts between the review and the hand-off: no grant, back to the review page.
+    app.get(&continuation)
+        .acting_as(&signed_in_since)
+        .with_session(serde_json::json!({ "auth.family": "family-for-tests" }))
+        .await
+        .assert_redirect_to(review(&destination, &reviewed));
+
+    let response = app
+        .get(&continuation)
+        .acting_as(&reviewed)
+        .with_session(serde_json::json!({ "auth.family": "family-for-tests" }))
+        .await;
+    assert!(
+        location(&response).starts_with(&app_url("/auth/callback")),
+        "{}",
+        location(&response)
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_review_opened_in_accounts_is_bound_to_the_account_shown(app: Application) -> laravel::Result<()> {
+    let shown = User::factory().create().await?;
+    let signed_in_since = User::factory().create().await?;
+    let shown_id = shown.id.to_string();
+
+    app.get(accounts("/terms-acceptances/create"))
+        .acting_as(&shown)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("anotherAccount", false)
+        .equals("boundTo", shown_id.as_str());
+
+    app.post(accounts("/terms-acceptances"))
+        .acting_as(&signed_in_since)
+        .form([
+            ("terms", "1"),
+            ("terms_version", app::legal::TERMS.version),
+            ("privacy_policy_version", app::legal::PRIVACY.version),
+            ("account", shown_id.as_str()),
+        ])
+        .await
+        .assert_redirect_to(accounts(&format!("/terms-acceptances/create?account={shown_id}")));
+    assert_eq!(TermsAcceptance::query().count().await?, 0);
+
+    Ok(())
+}

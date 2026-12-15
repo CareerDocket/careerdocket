@@ -77,11 +77,11 @@ through `/authorize`. Nothing is ever accepted on a user's behalf.
 **The account that reviews.** Accounts and the App keep separate host-only sessions, so the account using the App may
 not be the one signed in to Accounts. Every redirect to review therefore names the account it was started for (its
 UUID, in the `account` query parameter; an identifier, never authorization). If a different account is signed in to
-Accounts, the review page explains the mismatch, shows no form and no link onward, and offers to log out. The form
-returns the account it was shown for, and the server records nothing when it isn't the signed-in account (for example
-after someone signs in to Accounts as another account in a different tab). A review opened directly in Accounts, without
-an account, is for the signed-in account, which is also the account `/authorize` hands to the App. The form names the
-account it applies to.
+Accounts, the review page explains the mismatch, shows no form and no link onward, and offers to log out. Otherwise the
+page names the account, and both its form and its link onward carry that account, including on a review opened directly
+in Accounts. The account can change between showing the page and acting on it (someone signs in as another account in a
+different tab), so the server checks it at each step: accepting records nothing, and `/authorize` issues no grant, when
+the account carried isn't the one signed in to Accounts; both return to the review page, which explains the mismatch.
 
 The review page, account settings, the JSON export, account deletion, sign-out (on every product), sign-in,
 registration, password reset, email verification and the documents themselves are outside the App's protected routes, so

@@ -40,8 +40,9 @@ central service.
 - **Version changes are cutovers.** An acceptance records the versions shown only if the Website, Accounts and the App
   run the same release, so a release that changes a document version is deployed with no overlap between releases.
 - **The review is bound to the account that started it.** Accounts and the App keep separate sessions, so each
-  redirect to review names the account the App or grant was serving. Accounts shows no form and records nothing while
-  a different account is signed in to it; the user logs out and signs in as the right account.
+  redirect to review names the account the App or grant was serving, and the review form and its continuation to
+  `/authorize` carry the account shown. Accounts shows no form, records nothing and issues no grant while a different
+  account is signed in to it; the user logs out and signs in as the right account.
 - **The version in effect ships with the build.** We considered managing it in the database, independent of
   application rollback, and rejected it for now: the document text is part of the build, so a stored version could name
   text the running build doesn't have. The rollback rules prevent a rollback from silently reverting the documents in

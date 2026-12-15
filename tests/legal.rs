@@ -259,7 +259,11 @@ async fn accounts_without_current_terms_review_them_before_the_app(app: Applicat
         .equals("returnTo", destination.as_str())
         .equals(
             "continueTo",
-            accounts(&format!("/authorize?return={}", support::urlencode(&destination))),
+            accounts(&format!(
+                "/authorize?return={}&account={}",
+                support::urlencode(&destination),
+                user.id
+            )),
         )
         .equals("current", false)
         .equals("previousVersion", serde_json::Value::Null);
@@ -276,7 +280,7 @@ async fn the_review_page_ignores_destinations_outside_our_products(app: Applicat
         .await
         .assert_inertia()
         .equals("returnTo", serde_json::Value::Null)
-        .equals("continueTo", accounts("/authorize"));
+        .equals("continueTo", accounts(&format!("/authorize?account={}", user.id)));
 
     Ok(())
 }
@@ -335,7 +339,7 @@ async fn a_new_version_asks_again_and_keeps_the_earlier_acceptance(app: Applicat
             ("privacy_policy_version", legal::PRIVACY.version),
         ])
         .await
-        .assert_redirect_to(accounts("/authorize"));
+        .assert_redirect_to(accounts(&format!("/authorize?account={}", user.id)));
 
     let recorded = acceptances(&user).await?;
     assert_eq!(recorded.len(), 2);
@@ -377,7 +381,7 @@ async fn accepting_again_does_not_duplicate_a_current_acceptance(app: Applicatio
             ("privacy_policy_version", legal::PRIVACY.version),
         ])
         .await
-        .assert_redirect_to(accounts("/authorize"));
+        .assert_redirect_to(accounts(&format!("/authorize?account={}", user.id)));
 
     assert_eq!(acceptances(&user).await?.len(), 1);
 

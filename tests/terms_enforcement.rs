@@ -413,3 +413,26 @@ async fn a_review_opened_in_accounts_is_bound_to_the_account_shown(app: Applicat
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_spent_grant_falls_back_to_the_account_already_signed_in(app: Application) -> laravel::Result<()> {
+    let in_the_app = User::factory().accepted_terms().create().await?;
+    let in_accounts = User::factory().accepted_terms().create().await?;
+    let callback = issue_grant(&app, &in_the_app, &app_url("/dashboard"), false).await;
+    app.get(&callback).await;
+
+    // Replaying the spent grant from the signed-in App asks Accounts for the App's account, not whoever is there now.
+    let fallback = accounts(&format!("/authorize?account={}", in_the_app.id));
+    app.get(&callback)
+        .acting_as(&in_the_app)
+        .await
+        .assert_redirect_to(&fallback);
+
+    app.get(&fallback)
+        .acting_as(&in_accounts)
+        .with_session(serde_json::json!({ "auth.family": "family-for-tests" }))
+        .await
+        .assert_redirect_to(review(&app_url("/dashboard"), &in_the_app));
+
+    Ok(())
+}

@@ -107,7 +107,13 @@ pub async fn complete(
     }
 
     let Some(grant) = redeem(code, product).await? else {
-        return inertia::location(crate::products::url(Product::Accounts, "/authorize"));
+        // The grant expired or was spent. If this product is already signed in, ask Accounts for that same account,
+        // so a different account signed in to Accounts since can't take over this session through the fallback.
+        let fallback = match auth.user().await? {
+            Some(current) => format!("/authorize?account={}", current.id),
+            None => "/authorize".to_owned(),
+        };
+        return inertia::location(crate::products::url(Product::Accounts, &fallback));
     };
     let Some(user) = User::find(grant.user_id).await? else {
         return inertia::location(crate::products::url(Product::Website, "/"));

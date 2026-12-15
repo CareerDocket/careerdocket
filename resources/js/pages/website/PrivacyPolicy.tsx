@@ -513,8 +513,9 @@ export default function PrivacyPolicy() {
                                 Each version of this policy has a version identifier and dates at the top of the page.
                                 Small corrections that don’t change its meaning keep the same version. When we make a
                                 material change, we publish a new version and ask you to review it with the Terms of
-                                Service the next time you sign in to the App. If you stay signed in, you may not be
-                                asked until you sign in again.
+                                Service the next time you sign in through CareerDocket Accounts to open the App. If you
+                                are still signed in to the App, including through “Keep me signed in”, you may not be
+                                asked until you sign in through Accounts again.
                             </p>
                             <p>
                                 You can download all of your data as JSON and delete your account from your account

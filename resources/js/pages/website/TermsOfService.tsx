@@ -360,8 +360,9 @@ export default function TermsOfService() {
                                 Each version of these Terms has a version identifier and dates at the top of the page.
                                 Small corrections that don’t change their meaning keep the same version. When we make a
                                 material change, we publish a new version, and you’ll be asked to review and accept it
-                                the next time you sign in to the App. If you stay signed in, you may not be asked until
-                                you sign in again.
+                                the next time you sign in through CareerDocket Accounts to open the App. If you are
+                                still signed in to the App, including through “Keep me signed in”, you may not be asked
+                                until you sign in through Accounts again.
                             </p>
                             <p>
                                 If you don’t accept a new version, you can still sign in to your account settings to

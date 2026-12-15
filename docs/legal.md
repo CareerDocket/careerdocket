@@ -119,9 +119,9 @@ not be the one signed in to Accounts. Every redirect to review names the account
 `account` parameter; an identifier, never authorization). If a different account is signed in to Accounts, the review
 page explains the mismatch, offers nothing to accept and offers to log out. Otherwise the form and the link onward
 carry the account shown, and the server checks it again: accepting records nothing, and `/authorize` issues no grant,
-if another account has signed in to Accounts since. If a sign-in grant has expired or was already used, a product
-that is still signed in asks Accounts for that same account, so the fallback can't switch it to whoever is signed in to
-Accounts now.
+if another account has signed in to Accounts since. If a sign-in grant has expired or was already used, the product
+sends the browser back through Accounts to the same destination (kept on the server for ten minutes after the grant expires) and, if
+it is still signed in, for that same account, so the fallback can't switch it to whoever is signed in to Accounts now.
 
 The review page, account settings, the JSON export, account deletion, sign-out, sign-in, registration, password reset,
 email verification and the documents themselves are outside the App's protected routes, so someone who declines is

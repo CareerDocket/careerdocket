@@ -58,7 +58,9 @@ Products therefore receive users from Accounts through a hand-off (`src/products
 3. Accounts checks product authorization: a verified email for the App; the administrator role plus a password
    confirmed within 15 minutes for Admin.
 4. Accounts stores a **grant** in the cache under the SHA-256 of a random 64-character code: user, product, path,
-   sign-in family and remember choice. It expires after 60 seconds.
+   sign-in family and remember choice. It expires after 60 seconds. The destination is also stored on its own until
+   10 minutes after the code expires, so a failed callback (expired, spent, or racing another redemption) can still
+   send the browser back through Accounts to the same page; it never starts a session.
 5. The browser goes to `<product>/auth/callback?code=…`. Only the code is in the URL; no session ID, user ID or
    destination.
 6. The product redeems the code once (`cache::pull` plus an atomic `cache::add` marker defeats concurrent replay),

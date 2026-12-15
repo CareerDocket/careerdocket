@@ -415,14 +415,20 @@ async fn a_review_opened_in_accounts_is_bound_to_the_account_shown(app: Applicat
 }
 
 #[laravel::test]
-async fn a_spent_grant_falls_back_to_the_account_already_signed_in(app: Application) -> laravel::Result<()> {
+async fn a_spent_grant_falls_back_to_the_same_destination_and_account(app: Application) -> laravel::Result<()> {
     let in_the_app = User::factory().accepted_terms().create().await?;
     let in_accounts = User::factory().accepted_terms().create().await?;
-    let callback = issue_grant(&app, &in_the_app, &app_url("/dashboard"), false).await;
+    let destination = app_url("/applications?status=applied");
+    let callback = issue_grant(&app, &in_the_app, &destination, false).await;
     app.get(&callback).await;
 
-    // Replaying the spent grant from the signed-in App asks Accounts for the App's account, not whoever is there now.
-    let fallback = accounts(&format!("/authorize?account={}", in_the_app.id));
+    // Replaying the spent grant from the signed-in App goes back through Accounts to the same page, for the App's
+    // account rather than whoever is signed in to Accounts now.
+    let fallback = accounts(&format!(
+        "/authorize?return={}&account={}",
+        urlencode(&destination),
+        in_the_app.id
+    ));
     app.get(&callback)
         .acting_as(&in_the_app)
         .await
@@ -432,7 +438,59 @@ async fn a_spent_grant_falls_back_to_the_account_already_signed_in(app: Applicat
         .acting_as(&in_accounts)
         .with_session(serde_json::json!({ "auth.family": "family-for-tests" }))
         .await
-        .assert_redirect_to(review(&app_url("/dashboard"), &in_the_app));
+        .assert_redirect_to(review(&destination, &in_the_app));
+
+    // Signed out of the App, the fallback keeps the destination and leaves the account to Accounts.
+    app.get(&callback)
+        .await
+        .assert_redirect_to(accounts(&format!("/authorize?return={}", urlencode(&destination))));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_expired_grant_falls_back_to_the_same_destination(app: Application) -> laravel::Result<()> {
+    let user = User::factory().accepted_terms().create().await?;
+    let destination = app_url("/applications?status=applied");
+    let callback = issue_grant(&app, &user, &destination, false).await;
+
+    app.travel(2.minutes());
+
+    app.get(&callback)
+        .acting_as(&user)
+        .await
+        .assert_redirect_to(accounts(&format!(
+            "/authorize?return={}&account={}",
+            urlencode(&destination),
+            user.id
+        )));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_unknown_code_falls_back_without_a_destination(app: Application) -> laravel::Result<()> {
+    let code = "a".repeat(64);
+
+    app.get(app_url(&format!("/auth/callback?code={code}")))
+        .await
+        .assert_redirect_to(accounts("/authorize"));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_grant_first_used_late_in_the_recovery_period_keeps_its_destination(app: Application) -> laravel::Result<()> {
+    let user = User::factory().accepted_terms().create().await?;
+    let destination = app_url("/applications?status=applied");
+    let callback = issue_grant(&app, &user, &destination, false).await;
+
+    // Past the point where the grant itself is gone from the cache, but within ten minutes of its expiry.
+    app.travel(630.seconds());
+
+    app.get(&callback)
+        .await
+        .assert_redirect_to(accounts(&format!("/authorize?return={}", urlencode(&destination))));
 
     Ok(())
 }

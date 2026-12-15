@@ -19,7 +19,7 @@ async fn the_website_home_page_renders(app: Application) {
 
 #[laravel::test]
 async fn the_app_root_opens_the_dashboard(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
 
     app.get("/").acting_as(&user).await.assert_redirect_to("/dashboard");
 
@@ -28,7 +28,7 @@ async fn the_app_root_opens_the_dashboard(app: Application) -> laravel::Result<(
 
 #[laravel::test]
 async fn every_app_page_renders(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let pages = [
         ("/dashboard", "app/Dashboard"),
         ("/campaigns", "app/campaigns/Index"),
@@ -68,7 +68,7 @@ async fn every_app_page_renders(app: Application) -> laravel::Result<()> {
 
 #[laravel::test]
 async fn every_account_page_renders(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let pages = [
         ("/settings/profile", "accounts/settings/Profile"),
         ("/settings/password", "accounts/settings/Password"),
@@ -104,7 +104,7 @@ async fn every_account_page_renders(app: Application) -> laravel::Result<()> {
 
 #[laravel::test]
 async fn account_and_job_search_preferences_are_saved_by_their_own_products(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
 
     app.put(accounts("/settings/preferences"))
         .acting_as(&user)
@@ -140,7 +140,7 @@ async fn account_and_job_search_preferences_are_saved_by_their_own_products(app:
 
 #[laravel::test]
 async fn pages_share_the_servers_clock_in_the_users_timezone(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let mut preferences = app::models::UserPreference::for_user(&user).await?;
     laravel::model::update!(preferences {
         timezone: "Pacific/Kiritimati"

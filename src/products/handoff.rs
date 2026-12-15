@@ -19,7 +19,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::config::domains::Product;
-use crate::models::User;
+use crate::models::{TermsAcceptance, User};
+use crate::products::accounts::handlers::terms_acceptances;
 
 pub const FAMILY: &str = "auth.family";
 pub const AUTHORIZED_AT: &str = "auth.authorized_at";
@@ -113,6 +114,12 @@ pub async fn complete(
     };
     if user.is_suspended() {
         laravel::abort!(403, "This account has been suspended.");
+    }
+    // A grant issued before new documents took effect must not start an App session without them. The grant is
+    // already spent; Accounts issues a fresh one after the user accepts.
+    if product == Product::App && !TermsAcceptance::is_current(&user).await? {
+        let destination = crate::products::url(product, &grant.path);
+        return inertia::location(terms_acceptances::review_url(&destination)?);
     }
 
     auth.login(&user).remember(grant.remember).await?;

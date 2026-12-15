@@ -42,8 +42,8 @@ relying on them.
 
 Set `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` (an email address or an `https://` URL) so the
 documents name you. To publish your own text, edit `resources/js/pages/website/{PrivacyPolicy,TermsOfService,Security}.tsx`
-and give each changed document a new version in `src/legal.rs`; registered users then review the new versions the next
-time Accounts hands them to the App (remembered App sign-ins continue until then; see [legal.md](../legal.md#acceptance)). Terms acceptance is recorded only in your own database. See [legal.md](../legal.md).
+and give each changed document a new version in `src/legal.rs`; registered users then review the new versions on their
+next App request, including those already signed in (see [legal.md](../legal.md#acceptance)). Terms acceptance is recorded only in your own database. See [legal.md](../legal.md).
 
 ## With Docker Compose
 
@@ -88,7 +88,9 @@ Copy `target/release/careerdocket`, `public/`, `resources/views/` and `storage/`
 ## Upgrades
 
 Back up the database, deploy the new build, run `careerdocket migrate --force`, then restart the web server and worker.
-Migrations are forward-only.
+Migrations are forward-only. To go back to an earlier build, follow the rules in
+[legal.md](../legal.md#deploying-and-rolling-back): don't serve the App from a build without the Terms acceptance gate,
+and don't go back across a change to a legal document's version.
 
 ## Backups
 

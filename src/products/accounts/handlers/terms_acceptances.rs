@@ -35,6 +35,12 @@ impl ValidatesRequest for AcceptTerms {
     }
 }
 
+/// Where a user who hasn't accepted the current documents goes to review them, then on to `destination` (a URL on one
+/// of our products; anything else is dropped by the review page and the hand-off).
+pub fn review_url(destination: &str) -> laravel::Result<String> {
+    route!(create, "return" = destination)
+}
+
 /// Asks an existing account to review Terms that are new to it or have materially changed. Account settings, data
 /// export and account deletion stay available without accepting.
 pub async fn create(Authenticated(user): Authenticated<User>, Query(query): Query<Review>) -> laravel::Result<Page> {

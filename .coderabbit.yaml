@@ -76,7 +76,7 @@ reviews:
               - New user tables, per-product copies of shared models or services, separate databases, internal HTTP
                 calls between products, or new microservices.
 
-        - path: '{src/legal.rs,src/config/legal.rs,src/models/terms_acceptance.rs,src/products/accounts/handlers/{registrations,terms_acceptances,authorizations}.rs,resources/js/pages/website/{PrivacyPolicy,TermsOfService,Security}.tsx,resources/js/components/{TermsAgreement,LegalLinks}.tsx,resources/js/components/website/LegalDocument.tsx,docs/legal.md,docs/privacy.md}'
+        - path: '{src/legal.rs,src/config/legal.rs,src/models/terms_acceptance.rs,src/products/accounts/handlers/{registrations,terms_acceptances,authorizations}.rs,src/products/handoff.rs,src/products/app/routes.rs,src/http/middleware/mod.rs,resources/js/pages/website/{PrivacyPolicy,TermsOfService,Security}.tsx,resources/js/components/{TermsAgreement,LegalLinks}.tsx,resources/js/components/website/LegalDocument.tsx,docs/legal.md,docs/privacy.md}'
           instructions: |
               Legal documents and Terms acceptance (docs/legal.md, ADR 0009). Flag:
               - Privacy, security or retention statements that don't match the code (data collected, cookies, emails,
@@ -93,6 +93,9 @@ reviews:
                 deleted (history is append-only, removed only with the account), or a document version change that
                 isn't intended to ask users to review again.
               - Export or account deletion made to depend on accepting updated Terms.
+              - App routes registered outside the `RequireCurrentTerms` middleware, an App hand-off redeemed without
+                checking `TermsAcceptance::is_current`, or a rollback procedure that could serve a build without the
+                gate.
               - Collection of personal information the service doesn't need (such as storing IP addresses or user
                 agents with acceptances).
               - Terms that restrict rights granted by the MIT License, describe paid job seeker features, or present the

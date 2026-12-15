@@ -78,7 +78,7 @@ async fn legal_pages_exist_only_on_the_website(app: Application) {
 
 #[laravel::test]
 async fn every_product_links_to_the_legal_pages_on_the_website_host(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
 
     let guest_pages = [website("/"), accounts("/login"), accounts("/register")];
     let signed_in_pages = [accounts("/settings/account"), app_url("/dashboard")];
@@ -259,7 +259,7 @@ async fn accounts_without_current_terms_review_them_before_the_app(app: Applicat
         .equals("returnTo", destination.as_str())
         .equals(
             "continueTo",
-            accounts(&format!("/authorize?return={}", urlencoding(&destination))),
+            accounts(&format!("/authorize?return={}", support::urlencode(&destination))),
         )
         .equals("current", false)
         .equals("previousVersion", serde_json::Value::Null);
@@ -496,10 +496,6 @@ async fn production_legal_pages_may_be_indexed(app: Application) {
             .assert_header_missing("x-robots-tag")
             .assert_dont_see_html(r#"<meta name="robots""#);
     }
-}
-
-fn urlencoding(value: &str) -> String {
-    value.replace(':', "%3A").replace('/', "%2F")
 }
 
 #[laravel::test]

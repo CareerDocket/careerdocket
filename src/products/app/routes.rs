@@ -7,7 +7,7 @@ use super::handlers::{
     completed_reminders, dashboard, employers, interview_calendars, interviews, job_search_preferences, opportunities,
     referrals, reminders, reports, sessions,
 };
-use crate::http::middleware::RequireSignIn;
+use crate::http::middleware::{RequireCurrentTerms, RequireSignIn};
 
 pub fn routes(route: &mut Router) {
     route.get("/auth/callback", sessions::create);
@@ -16,6 +16,7 @@ pub fn routes(route: &mut Router) {
     route
         .middleware(RequireSignIn)
         .middleware(RequireVerifiedEmail)
+        .middleware(RequireCurrentTerms)
         .group(|route| {
             route.redirect("/", "/dashboard");
             route.get("/dashboard", dashboard::show);

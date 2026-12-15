@@ -1,6 +1,7 @@
 # 9. Terms acceptance records and server-controlled document versions
 
-**Status:** proposed (2026-12-14), pending maintainer review with the draft legal documents
+**Status:** proposed (2026-12-14; revised before merging to enforce acceptance at the App boundary), pending maintainer
+review with the draft legal documents
 
 ## Context
 
@@ -22,20 +23,34 @@ central service.
 - **Acknowledgment is not consent.** The Privacy Policy version is recorded as presented. There is no optional
   processing to consent to, and the agreement never bundles reminder emails or anything else optional.
 - **No retroactive acceptance.** The migration creates an empty table. Existing accounts are asked to review the Terms
-  the next time Accounts hands them to the App.
-- **Review at the hand-off.** `authorizations::show` sends users without an acceptance of the current versions to
-  `/terms-acceptances/create`. Account settings, JSON export and deletion stay available without accepting.
+  on their next App request.
+- **Enforced at the App boundary, not only at the hand-off.** Acceptance of the documents in effect now is required
+  before any protected App functionality, and existing sessions and remembered sign-ins are not exempt. One check,
+  `TermsAcceptance::is_current`, runs in three places: the `RequireCurrentTerms` middleware on every protected App
+  route; grant redemption, so a grant issued before new documents took effect can't start a session after; and
+  Accounts' `/authorize`, before a grant is issued. Users without a current acceptance go to
+  `/terms-acceptances/create` in Accounts. Account settings, the JSON export, deletion, sign-out, sign-in and recovery
+  are outside the App's protected routes and stay available without accepting, so declining can't cause a redirect
+  loop. Suspension is checked before acceptance. Administration is not gated.
+- **Rollback preserves the gate.** A build without the gate can't be a rollback target for the App: middleware in a
+  newer build enforces nothing while an older build serves requests. Roll back only to releases that include the gate,
+  never across a change to a document's version (roll forward with a revert instead), and otherwise stop serving the
+  App host until such a release is deployed (docs/legal.md).
+- **The version in effect ships with the build.** We considered managing it in the database, independent of
+  application rollback, and rejected it for now: the document text is part of the build, so a stored version could name
+  text the running build doesn't have. The rollback rules prevent a rollback from silently reverting the documents in
+  effect.
 - **Operators supply their own identity.** `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` are optional;
   when unset, the documents say the details haven't been provided rather than guessing.
 
 ## Consequences
 
-- Changing a document's `version` is a product decision: every user reviews the documents again the next time Accounts
-  hands them to the App.
-- The check runs at the hand-off, so an App session that already exists keeps working until it ends, and a
-  remembered App sign-in can outlive the session without passing through Accounts again. Checking on every
-  App request would close that gap at the cost of a query per request and changes to every App test; revisit if
-  material changes ever need to take effect mid-session.
+- Changing a document's `version` is a product decision: once the release is deployed, every user reviews the documents
+  again on their next App request, mid-session included.
+- Every protected App request runs one indexed existence query on `terms_acceptances`.
+- App tests sign in with users who have accepted (`UserFactory::accepted_terms`); the default factory user has accepted
+  nothing, like an account created before the Terms existed.
+- Releases that change a document's version constrain rollback, as described above.
 - Acceptance rows are deleted with the account. If the operator needs to keep proof of acceptance after deletion, that
   needs a privacy decision and a new ADR.
 - Self-hosted operators edit the page text and versions in their own copy; nothing calls a central service.

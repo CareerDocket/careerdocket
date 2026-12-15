@@ -68,7 +68,9 @@ Object storage is not needed until document uploads ship.
 - Deploys happen when a release or hotfix pull request is merged into `main`, and each release is tagged. Merging a
   Dependabot security update into `main` also deploys to production, so it gets the same review as a hotfix.
 - Rollback: redeploy the previous release tag. Migrations are forward-only, so schema changes must remain backward
-  compatible for one release.
+  compatible for one release. Never roll back to a release from before the App's Terms acceptance gate, and never across
+  a change to a legal document's version: roll forward with a revert instead. If no acceptable release can be deployed,
+  remove the App domain from the environment until one can. See [legal.md](../legal.md#deploying-and-rolling-back).
 - Back up the production database and decide how long backups are kept; see
   [self-hosting](self-hosting.md#backups) for what that means for deleted accounts.
 

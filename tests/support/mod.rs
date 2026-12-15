@@ -69,3 +69,22 @@ pub async fn accept_terms(user: &User) -> laravel::Result<()> {
 
     Ok(())
 }
+
+/// Percent-encodes a URL for a query string, such as `/authorize?return=`.
+pub fn urlencode(value: &str) -> String {
+    value
+        .bytes()
+        .map(|b| {
+            if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
+                (b as char).to_string()
+            } else {
+                format!("%{b:02X}")
+            }
+        })
+        .collect()
+}
+
+/// The `Location` a redirect points to.
+pub fn location(response: &laravel::testing::TestResponse) -> String {
+    response.header("location").expect("a redirect").to_owned()
+}

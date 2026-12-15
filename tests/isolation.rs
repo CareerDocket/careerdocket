@@ -10,8 +10,8 @@ use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn other_users_records_are_not_found(app: Application) -> laravel::Result<()> {
-    let owner = User::factory().create().await?;
-    let intruder = User::factory().create().await?;
+    let owner = User::factory().accepted_terms().create().await?;
+    let intruder = User::factory().accepted_terms().create().await?;
     let (employer, opportunity, application) = support::application(&owner, laravel::time::today()).await?;
     let campaign = Campaign::factory().for_(Campaign::user, &owner).create().await?;
     let provider = AssistanceProvider::factory()
@@ -121,8 +121,8 @@ async fn other_users_records_are_not_found(app: Application) -> laravel::Result<
 
 #[laravel::test]
 async fn forms_reject_other_users_ids(app: Application) -> laravel::Result<()> {
-    let owner = User::factory().create().await?;
-    let intruder = User::factory().create().await?;
+    let owner = User::factory().accepted_terms().create().await?;
+    let intruder = User::factory().accepted_terms().create().await?;
     let (employer, opportunity, application) = support::application(&owner, laravel::time::today()).await?;
     let employer_id = employer.id.to_string();
     let opportunity_id = opportunity.id.to_string();
@@ -197,8 +197,8 @@ async fn forms_reject_other_users_ids(app: Application) -> laravel::Result<()> {
 
 #[laravel::test]
 async fn lists_and_exports_contain_only_the_users_records(app: Application) -> laravel::Result<()> {
-    let owner = User::factory().create().await?;
-    let other = User::factory().create().await?;
+    let owner = User::factory().accepted_terms().create().await?;
+    let other = User::factory().accepted_terms().create().await?;
     let (employer, _, _) = support::application(&owner, laravel::time::today()).await?;
     let (other_employer, _, _) = support::application(&other, laravel::time::today()).await?;
 
@@ -227,7 +227,7 @@ async fn lists_and_exports_contain_only_the_users_records(app: Application) -> l
 
 #[laravel::test]
 async fn deleting_an_account_deletes_its_records(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (employer, opportunity, application) = support::application(&user, laravel::time::today()).await?;
 
     app.delete(support::accounts("/settings/account"))
@@ -246,7 +246,7 @@ async fn deleting_an_account_deletes_its_records(app: Application) -> laravel::R
 
 #[laravel::test]
 async fn deleting_an_account_requires_the_password(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
 
     app.delete(support::accounts("/settings/account"))
         .acting_as(&user)
@@ -262,9 +262,8 @@ async fn deleting_an_account_requires_the_password(app: Application) -> laravel:
 
 #[laravel::test]
 async fn terms_acceptances_belong_to_one_account(app: Application) -> laravel::Result<()> {
-    let owner = User::factory().create().await?;
+    let owner = User::factory().accepted_terms().create().await?;
     let other = User::factory().create().await?;
-    support::accept_terms(&owner).await?;
 
     app.get(support::accounts("/settings/account"))
         .acting_as(&other)

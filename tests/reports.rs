@@ -7,7 +7,7 @@ use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn users_can_generate_a_monthly_report(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     support::application(&user, support::date("2026-11-05")).await?;
 
     app.get("/reports/view?kind=monthly_summary&from=2026-11-01&to=2026-11-30")
@@ -26,7 +26,7 @@ async fn users_can_generate_a_monthly_report(app: Application) -> laravel::Resul
 
 #[laravel::test]
 async fn reports_can_exclude_employers(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (employer, _, _) = support::application(&user, support::date("2026-11-05")).await?;
     support::application(&user, support::date("2026-11-06")).await?;
 
@@ -45,7 +45,7 @@ async fn reports_can_exclude_employers(app: Application) -> laravel::Result<()> 
 
 #[laravel::test]
 async fn reports_leave_out_notes_unless_asked(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (_, _, mut application) = support::application(&user, support::date("2026-11-05")).await?;
     laravel::model::update!(application { notes: "Private note" }).await?;
 
@@ -80,7 +80,7 @@ async fn guests_cannot_view_reports_or_exports(app: Application) {
 
 #[laravel::test]
 async fn csv_exports_neutralize_spreadsheet_formulas(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let employer = create!(Employer {
         user: &user,
         name: "=HYPERLINK(\"http://evil.example\")",
@@ -112,7 +112,7 @@ async fn csv_exports_neutralize_spreadsheet_formulas(app: Application) -> larave
 
 #[laravel::test]
 async fn xlsx_exports_download(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     support::application(&user, support::date("2026-11-05")).await?;
 
     let response = app.get("/applications/export?format=xlsx").acting_as(&user).await;
@@ -135,7 +135,7 @@ fn formula_prefixes_are_neutralized() {
 
 #[laravel::test]
 async fn the_dashboard_shows_real_records_only(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
 
     app.get("/dashboard")
         .acting_as(&user)

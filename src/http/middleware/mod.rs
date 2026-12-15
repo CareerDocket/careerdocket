@@ -9,7 +9,7 @@ pub use handle_inertia_requests::HandleInertiaRequests;
 
 use crate::config::deployment::Deployment;
 use crate::config::domains::{DomainSettings, Product, normalize_host};
-use crate::models::User;
+use crate::models::{TermsAcceptance, User};
 use crate::products::{self, handoff};
 
 /// Signs out an account an administrator suspended, on its next request...
@@ -73,6 +73,34 @@ pub async fn require_sign_in(auth: Auth<User>, request: Request, next: Next) -> 
     )?;
 
     Ok(inertia::location(accounts)?.into_response())
+}
+
+/// Keeps the App behind the Terms and Privacy Policy in effect now, on every request, so sessions that already exist
+/// and remembered sign-ins are covered too, not only new hand-offs from Accounts. It sends the user to Accounts to
+/// review them, and Accounts' own pages (settings, export, deletion, sign-out) never pass through here, so a user who
+/// declines can't be sent round in a loop.
+#[middleware]
+pub async fn require_current_terms(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
+    let Some(user) = auth.user().await? else {
+        return Ok(next.run(request).await);
+    };
+    if TermsAcceptance::is_current(&user).await? {
+        return Ok(next.run(request).await);
+    }
+
+    let path = request
+        .uri()
+        .path_and_query()
+        .map_or("/", |path| path.as_str())
+        .to_owned();
+    let destination = if request.method().as_str() == "GET" {
+        products::url(Product::App, &path)
+    } else {
+        products::url(Product::App, "/")
+    };
+    let review = crate::products::accounts::handlers::terms_acceptances::review_url(&destination)?;
+
+    Ok(inertia::location(review)?.into_response())
 }
 
 /// Administration needs the administrator role on every request, and a sign-in to
@@ -168,5 +196,6 @@ pub use discourage_indexing as DiscourageIndexing;
 pub use ensure_account_is_active as EnsureAccountIsActive;
 pub use ensure_family_is_active as EnsureFamilyIsActive;
 pub use require_administrator as RequireAdministrator;
+pub use require_current_terms as RequireCurrentTerms;
 pub use require_sign_in as RequireSignIn;
 pub use security_policy as SecurityPolicy;

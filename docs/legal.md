@@ -41,8 +41,8 @@ Each document has a `version` (an opaque identifier such as `2026-12-14-draft`),
 
 - **Editorial change** (typo, clearer wording, same meaning): keep `version`, change `updated_on`.
 - **Material change** (anything that changes rights, obligations, data handling or providers): give the document a new
-  `version` and `updated_on`, and set `effective_on` when it is approved. Users are then asked to review the Terms and
-  Privacy Policy again the next time Accounts hands them to the App (see the limitation below).
+  `version` and `updated_on`, and set `effective_on` when it is approved. Once that release is deployed, every user is
+  asked to review the Terms and Privacy Policy again on their next App request.
 - **Approval**: set `status: Status::Approved` and `effective_on`, with a new `version` (for example `2027-01-15`).
 
 ## Acceptance
@@ -60,25 +60,58 @@ with it, the context (`registration` or `review`), and `accepted_at` from the se
 - Accounts that existed before this table have no rows. The migration adds none, so nobody is recorded as accepting
   terms they were never shown.
 
-**Review.** When a signed-in user without an acceptance of the current Terms and Privacy Policy versions is handed to
-the App by Accounts (`/authorize`), they are sent to `/terms-acceptances/create` instead. Accepting records a `review`
-row and continues to the App. Account settings, the JSON export and account deletion stay available without
-accepting. The App's CSV and Excel exports are behind the App and need acceptance; the JSON export contains everything.
+**Enforcement.** The App requires an acceptance of the Terms and Privacy Policy versions in effect now
+(`TermsAcceptance::is_current`, the one check every path uses) at three points:
 
-**Limitation.** The check runs when Accounts hands a user to the App, not on every App request. An App session that
-already exists continues until it ends, and session expiry is not a deadline: when the user chose "Keep me signed in",
-the hand-off signs them in to the App with a remember-me cookie, so after `SESSION_LIFETIME` the App signs them in
-again from that cookie without passing through Accounts. Such users review new versions only when they next sign in
-through Accounts (after signing out, or when the remember-me cookie ends). Administration is not gated by the Terms.
+1. **Every protected App request** (`RequireCurrentTerms`, after `RequireSignIn` and `RequireVerifiedEmail`). This covers
+   App sessions that already exist when new documents take effect and sign-ins restored from a remember-me cookie,
+   which never pass through Accounts.
+2. **Grant redemption** (`handoff::complete`). A grant issued before new documents took effect, and redeemed after,
+   doesn't start an App session; the spent grant can't be replayed, and Accounts issues a new one after acceptance.
+3. **Accounts' hand-off** (`/authorize`), as an additional check before a grant is issued.
 
-**Releases.** The Website and Accounts are served by the same build, so the versions a form submits match the pages it
-links to, except briefly while instances of two releases serve traffic during a deploy. Publish material changes in a
-release of their own, and avoid deploying document changes alongside a rollback. Rolling back to a build from before
-acceptance records existed leaves the records in the database but omits them from that build's JSON export until the
-next release.
+A user without a current acceptance is sent to `/terms-acceptances/create` on Accounts, carrying the App URL they asked
+for (or the App root after a form submission, which is never replayed). Accepting records a `review` row and continues
+through `/authorize`. Nothing is ever accepted on a user's behalf.
+
+The review page, account settings, the JSON export, account deletion, sign-out (on every product), sign-in,
+registration, password reset, email verification and the documents themselves are outside the App's protected routes, so
+a user who declines is never sent round in a loop and keeps all of them. The App's CSV and Excel exports are protected
+App routes; the JSON export in Accounts contains everything. Suspension is checked first: a suspended account is signed
+out rather than asked to review. Administration is not gated by the Terms.
 
 **Duplicates.** A unique index on (`user_id`, `terms_version`, `privacy_policy_version`) keeps one row per account and
 pair of versions; a concurrent second submission is treated as already accepted.
+
+## Deploying and rolling back
+
+The documents in effect are the ones in the build that is running: their text and versions ship together in the same
+binary, and so does the gate that enforces them. That has two consequences for releases.
+
+**Rollback targets.** Only a build that includes the App gate described above (the release that ships ADR 0009's
+enforcement, or any later one) preserves acceptance. A build from before it does not check acceptance at all, and no
+middleware in a newer build can enforce anything while the older build is the one serving requests: sessions and
+remembered sign-ins it creates continue until the gate returns. So:
+
+1. Roll back only to a release that includes the gate. The `terms_acceptances` table and its rows are untouched by a
+   rollback, because migrations are forward-only, and every such release reads them the same way.
+2. Don't roll back across a change to a document's version in `src/legal.rs`. The older build would treat the older
+   version as the one in effect, silently reverting the documents users were shown and asking those who accepted the
+   newer version to accept the older one. To undo code in that situation, roll forward instead: revert the faulty
+   change in a new release that keeps `src/legal.rs` and the document pages at the current version.
+3. If no acceptable build can be deployed, stop serving the App host at the hosting platform (for example by removing
+   its domain from the environment) until a release with the gate is deployed. Don't serve the App from a build without
+   the gate. Accounts and the Website may stay up meanwhile; a build without the gate also has no Terms at registration
+   and leaves acceptance history out of its JSON export, so keep that window as short as possible.
+
+We considered storing the version in effect in the database, so a rollback couldn't change it. We rejected that for now:
+the text lives in the build, and a database setting could name a version whose text the running build doesn't have.
+The rules above give the same protection without that risk. Revisit this if documents move out of the build.
+
+**Mixed releases.** Website and Accounts are served by the same build, so a form's versions match the pages it links to,
+except while instances of two releases serve traffic during a deploy. Publish material changes in a release of their
+own. The server still accepts only the versions of the build handling the submission, and the App gate uses the same
+versions.
 
 ## Testing environments
 

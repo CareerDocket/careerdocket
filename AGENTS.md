@@ -89,7 +89,8 @@ These apply on top of the framework guidance above. Read `docs/architecture.md` 
   Never invent the operator, contacts, jurisdiction, retention periods, certifications or audits, and never describe
   CareerDocket Foundation Inc. as existing. The Terms cover the hosted service only and must not restrict MIT License
   rights. Versions come only from `src/legal.rs`: a material change gets a new version, and acceptance is recorded only
-  through `TermsAcceptance::record` (never backfilled). Export and account deletion must never require accepting.
+  through `TermsAcceptance::record` (never backfilled). Every App route stays behind `RequireCurrentTerms`, and App
+  hand-offs check acceptance when issued and redeemed. Export and account deletion must never require accepting.
 - **Don't advertise unfinished features.** Update `ROADMAP.md` and `CHANGELOG.md` with what actually shipped.
 - **Branches.** `develop` is the integration branch and `main` (GitHub's default branch) is stable production. Branch
   from `develop` and open pull requests into `develop`, choosing it explicitly as the base; only release pull requests

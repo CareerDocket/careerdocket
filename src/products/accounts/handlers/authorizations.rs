@@ -43,7 +43,7 @@ pub async fn show(
                 return inertia::location(route!(email_verification::show)?);
             }
             if !TermsAcceptance::is_current(&user).await? {
-                return inertia::location(route!(terms_acceptances::create, "return" = destination.url())?);
+                return inertia::location(terms_acceptances::review_url(&destination.url())?);
             }
         }
         Product::Admin => {

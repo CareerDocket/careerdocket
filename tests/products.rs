@@ -5,7 +5,7 @@ use app::models::User;
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
-use support::{accounts, admin, app as app_url, website};
+use support::{accounts, admin, app as app_url, location, urlencode, website};
 
 #[laravel::test]
 async fn private_routes_exist_only_on_their_product_host(app: Application) -> laravel::Result<()> {
@@ -115,23 +115,6 @@ async fn authorize(app: &Application, user: &User, destination: &str) -> laravel
         .acting_as(user)
         .with_session(serde_json::json!({ "auth.family": "family-for-tests" }))
         .await
-}
-
-fn urlencode(value: &str) -> String {
-    value
-        .bytes()
-        .map(|b| {
-            if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
-                (b as char).to_string()
-            } else {
-                format!("%{b:02X}")
-            }
-        })
-        .collect()
-}
-
-fn location(response: &laravel::testing::TestResponse) -> String {
-    response.header("location").expect("a redirect").to_owned()
 }
 
 #[laravel::test]
@@ -388,7 +371,7 @@ async fn signing_out_anywhere_signs_out_every_product(app: Application) -> larav
 
 #[laravel::test]
 async fn shared_links_never_offer_administration_to_other_users(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
 
     app.get("/dashboard")
         .acting_as(&user)
@@ -399,7 +382,7 @@ async fn shared_links_never_offer_administration_to_other_users(app: Application
         .equals("links.logout", app_url("/logout"))
         .missing("links.admin");
 
-    let administrator = User::factory().create().await?;
+    let administrator = User::factory().accepted_terms().create().await?;
     administrator.grant_administrator().await?;
 
     app.get("/dashboard")

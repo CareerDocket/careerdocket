@@ -14,7 +14,7 @@ starter kit's layout; domains are separated by module rather than by service.
 | `src/config/domains.rs` | `Product` and `DomainSettings`: product hosts from `CAREERDOCKET_BASE_DOMAIN` and overrides, validated at startup |
 | `src/products/` | One module per product (ADR 0008): `website`, `accounts`, `app`, `admin`, each with `routes.rs` and resource `handlers/`; `mod.rs` registers each on its host and generates cross-product URLs; `handoff.rs` signs users in to products from Accounts. The website's inner pages are listed once in `website/routes.rs` (`PAGES`), which drives their routes, head metadata and `/sitemap.xml`; the homepage (`/`) has its own route and metadata there and is added to the sitemap separately |
 | `src/routes/web.rs` | Registers the products and the fallback |
-| `src/http/middleware/` | Inertia shared props (product, cross-product links, clock), `RequireSignIn`, `RequireAdministrator`, sign-in family and suspended-account sign-out, `www` redirect, security headers |
+| `src/http/middleware/` | Inertia shared props (product, cross-product links, clock), `RequireSignIn`, `RequireCurrentTerms`, `RequireAdministrator`, sign-in family and suspended-account sign-out, `www` redirect, security headers |
 | `src/http/ownership.rs` | Helper for ownership-limited `exists` rules |
 | `src/models/` | One file per model with its enums and policy (`owner_policy!` macro) and factory |
 | `src/actions/` | Multi-step domain operations: submitting applications, status changes, reminder sync |
@@ -62,8 +62,9 @@ are `DATE` columns because users think in days.
 - Form inputs that name other records are validated with `Rule::exists(...).filter(Model::user_id.eq(user))` in a
   `ValidatesRequest::rules` hook, so a foreign ID is a validation error, never a silent cross-account link.
 - Fill structs (`#[laravel::input(fills = ...)]`) prevent mass assignment of `user_id` and other columns.
-- Accounts hands users to the App only after they have accepted the current Terms and Privacy Policy versions
-  (`TermsAcceptance::is_current`); otherwise it shows the review page. Settings, the JSON export and deletion (all in Accounts) don't require it;
+- The App requires an acceptance of the current Terms and Privacy Policy versions (`TermsAcceptance::is_current`) on
+  every protected request (`RequireCurrentTerms`) and when redeeming a sign-in grant; Accounts also checks before
+  issuing one. Otherwise users go to the review page in Accounts. Settings, the JSON export and deletion (all in Accounts) don't require it;
   the App's CSV and Excel exports do, because they are in the App.
 - Administration uses Spatie Permission's `administrator` role through the app-owned `models::Role`
   (UUID role, permission and account keys), granted only via `admins:grant`. `AdminPolicy::access`

@@ -54,6 +54,16 @@ impl UserFactory {
         self.state(|user, _| user.email_verified_at(None::<Timestamp>))
     }
 
+    /// A user who accepted the documents in effect now, as everyone who registers does. The default factory user has
+    /// accepted nothing, like an account created before the Terms existed.
+    pub fn accepted_terms(self) -> Self {
+        self.after_creating(|user| async move {
+            crate::models::TermsAcceptance::record(&user, crate::models::AcceptanceContext::Registration).await?;
+
+            Ok(())
+        })
+    }
+
     pub fn suspended(self) -> Self {
         self.state(|user, _| user.suspended_at(laravel::now()))
     }

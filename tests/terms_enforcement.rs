@@ -1,0 +1,286 @@
+//! The App requires the Terms and Privacy Policy in effect now on every request and at every sign-in, not only when
+//! Accounts issues a hand-off (ADR 0009).
+mod support;
+
+use app::models::{AcceptanceContext, TermsAcceptance, User};
+use laravel::model::{create, update};
+use laravel::testing::prelude::*;
+
+use support::{accounts, app as app_url, location, urlencode, website};
+
+fn review(destination: &str) -> String {
+    accounts(&format!("/terms-acceptances/create?return={}", urlencode(destination)))
+}
+
+/// What a deployment that makes new documents active looks like to an account that accepted the previous ones: its
+/// rows stay as they were, and none of them matches the versions in effect now.
+async fn activate_new_documents_for(user: &User) -> laravel::Result<()> {
+    let rows = TermsAcceptance::query()
+        .filter(TermsAcceptance::user_id.eq(user.id))
+        .get()
+        .await?;
+    for mut row in rows {
+        update!(row {
+            terms_version: "2000-01-01"
+        })
+        .await?;
+    }
+
+    Ok(())
+}
+
+async fn issue_grant(app: &Application, user: &User, destination: &str, remember: bool) -> String {
+    let response = app
+        .get(accounts(&format!("/authorize?return={}", urlencode(destination))))
+        .acting_as(user)
+        .with_session(serde_json::json!({ "auth.family": "family-for-tests", "auth.remember": remember }))
+        .await;
+
+    location(&response)
+}
+
+#[laravel::test]
+async fn accounts_that_accepted_the_current_documents_use_the_app(app: Application) -> laravel::Result<()> {
+    let user = User::factory().accepted_terms().create().await?;
+
+    app.get(app_url("/dashboard")).acting_as(&user).await.assert_ok();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn existing_sessions_without_acceptance_are_sent_to_review(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.get(app_url("/applications?status=applied"))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to(review(&app_url("/applications?status=applied")));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn outdated_acceptances_do_not_satisfy_the_requirement(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    create!(TermsAcceptance {
+        user: &user,
+        terms_version: "2000-01-01",
+        privacy_policy_version: app::legal::PRIVACY.version,
+        context: AcceptanceContext::Registration,
+        accepted_at: laravel::now(),
+    })
+    .await?;
+
+    app.get(app_url("/dashboard"))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to(review(&app_url("/dashboard")));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn new_documents_apply_to_a_session_that_is_already_open(app: Application) -> laravel::Result<()> {
+    let user = User::factory().accepted_terms().create().await?;
+    app.get(app_url("/dashboard")).acting_as(&user).await.assert_ok();
+
+    activate_new_documents_for(&user).await?;
+
+    app.get(app_url("/dashboard"))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to(review(&app_url("/dashboard")));
+    assert_eq!(
+        TermsAcceptance::query()
+            .filter(TermsAcceptance::user_id.eq(user.id))
+            .count()
+            .await?,
+        1,
+        "nothing is accepted on the user's behalf, and the earlier acceptance is kept"
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn every_protected_app_route_requires_acceptance(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    for path in [
+        "/",
+        "/dashboard",
+        "/campaigns",
+        "/applications",
+        "/applications/export?format=csv",
+        "/reports",
+        "/preferences",
+    ] {
+        let response = app.get(app_url(path)).acting_as(&user).await;
+        assert!(
+            location(&response).starts_with(&accounts("/terms-acceptances/create?return=")),
+            "{path} -> {}",
+            location(&response)
+        );
+    }
+
+    app.post(app_url("/campaigns"))
+        .acting_as(&user)
+        .form([("name", "Spring search"), ("starts_on", "2027-01-04")])
+        .await
+        .assert_redirect_to(review(&app_url("/")));
+    assert_eq!(app::models::Campaign::query().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn grants_issued_before_new_documents_do_not_start_a_session(app: Application) -> laravel::Result<()> {
+    let user = User::factory().accepted_terms().create().await?;
+    let callback = issue_grant(&app, &user, &app_url("/applications"), false).await;
+    assert!(callback.starts_with(&app_url("/auth/callback?code=")), "{callback}");
+
+    activate_new_documents_for(&user).await?;
+
+    app.get(&callback)
+        .await
+        .assert_redirect_to(review(&app_url("/applications")))
+        .assert_guest();
+    // The grant was spent; replaying it starts nothing either.
+    app.get(&callback).await.assert_guest();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn remembered_sign_ins_require_the_current_documents(app: Application) -> laravel::Result<()> {
+    let user = User::factory().accepted_terms().create().await?;
+    let callback = issue_grant(&app, &user, &app_url("/dashboard"), true).await;
+    let signed_in = app.get(&callback).await;
+    signed_in.assert_authenticated_as(&user);
+
+    // Past the session lifetime only the remember-me cookie can sign the user in.
+    app.travel(3.hours());
+    app.get(app_url("/dashboard"))
+        .with_cookies_from(&signed_in)
+        .await
+        .assert_ok()
+        .assert_authenticated_as(&user);
+
+    activate_new_documents_for(&user).await?;
+
+    app.get(app_url("/dashboard"))
+        .with_cookies_from(&signed_in)
+        .await
+        .assert_redirect_to(review(&app_url("/dashboard")));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_review_page_does_not_loop_back_to_the_app(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let review_url = location(&app.get(app_url("/dashboard")).acting_as(&user).await);
+
+    app.get(&review_url)
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("accounts/TermsReview");
+
+    app.post(accounts("/terms-acceptances"))
+        .acting_as(&user)
+        .form([
+            ("terms", "1"),
+            ("terms_version", app::legal::TERMS.version),
+            ("privacy_policy_version", app::legal::PRIVACY.version),
+            ("return", app_url("/dashboard").as_str()),
+        ])
+        .await
+        .assert_redirect_contains(&accounts("/authorize?return="));
+    let callback = issue_grant(&app, &user, &app_url("/dashboard"), false).await;
+    app.get(&callback)
+        .await
+        .assert_redirect_to(app_url("/dashboard"))
+        .assert_authenticated_as(&user);
+    app.get(app_url("/dashboard")).acting_as(&user).await.assert_ok();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn declining_keeps_sign_out_export_deletion_and_the_documents(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    for path in ["/privacy", "/terms"] {
+        app.get(website(path)).acting_as(&user).await.assert_ok();
+    }
+    app.get(accounts("/settings/account"))
+        .acting_as(&user)
+        .await
+        .assert_ok();
+    app.get(accounts("/settings/export")).acting_as(&user).await.assert_ok();
+    app.post(app_url("/logout"))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to(website("/"))
+        .assert_guest();
+    app.delete(accounts("/settings/account"))
+        .acting_as(&user)
+        .form([("password", "password"), ("confirmation", "DELETE")])
+        .await
+        .assert_redirect_to(website("/"));
+    app.assert_model_missing(&user).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn recovery_and_sign_in_need_no_acceptance(app: Application) {
+    for path in ["/login", "/register", "/forgot-password"] {
+        app.get(accounts(path)).await.assert_ok();
+    }
+}
+
+#[laravel::test]
+async fn suspended_accounts_are_signed_out_rather_than_asked_to_review(app: Application) -> laravel::Result<()> {
+    let user = User::factory().suspended().create().await?;
+
+    app.get(app_url("/dashboard"))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to(website("/"))
+        .assert_guest();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn suspended_accounts_cannot_redeem_grants_even_after_accepting(app: Application) -> laravel::Result<()> {
+    let user = User::factory().accepted_terms().create().await?;
+    let callback = issue_grant(&app, &user, &app_url("/dashboard"), false).await;
+    let mut user = user;
+    update!(user {
+        suspended_at: laravel::now()
+    })
+    .await?;
+
+    app.get(&callback).await.assert_forbidden().assert_guest();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn one_accounts_acceptance_never_admits_another(app: Application) -> laravel::Result<()> {
+    let accepted = User::factory().accepted_terms().create().await?;
+    let other = User::factory().create().await?;
+
+    app.get(app_url("/dashboard")).acting_as(&accepted).await.assert_ok();
+    app.get(app_url("/dashboard"))
+        .acting_as(&other)
+        .await
+        .assert_redirect_to(review(&app_url("/dashboard")));
+
+    Ok(())
+}

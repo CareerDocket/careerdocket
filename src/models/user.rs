@@ -54,7 +54,7 @@ impl UserFactory {
         self.state(|user, _| user.email_verified_at(None::<Timestamp>))
     }
 
-    /// A user who accepted the documents in effect now, as everyone who registers does. The default factory user has
+    /// A user who accepted the Terms in effect now, as everyone who registers does. The default factory user has
     /// accepted nothing, like an account created before the Terms existed.
     pub fn accepted_terms(self) -> Self {
         self.after_creating(|user| async move {

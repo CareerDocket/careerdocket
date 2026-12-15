@@ -352,7 +352,7 @@ async fn a_new_version_asks_again_and_keeps_the_earlier_acceptance(app: Applicat
 }
 
 #[laravel::test]
-async fn a_new_privacy_policy_version_also_asks_again(_app: Application) -> laravel::Result<()> {
+async fn a_new_privacy_policy_version_does_not_ask_for_the_terms_again(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     create!(TermsAcceptance {
         user: &user,
@@ -363,7 +363,8 @@ async fn a_new_privacy_policy_version_also_asks_again(_app: Application) -> lara
     })
     .await?;
 
-    assert!(!TermsAcceptance::is_current(&user).await?);
+    assert!(TermsAcceptance::is_current(&user).await?);
+    app.get(app_url("/dashboard")).acting_as(&user).await.assert_ok();
 
     Ok(())
 }
@@ -532,4 +533,73 @@ async fn settings_report_current_acceptance_as_the_hand_off_does(app: Applicatio
         .equals("termsAcceptance.current", true);
 
     Ok(())
+}
+
+#[test]
+fn approved_documents_need_an_operator_and_an_effective_date() {
+    let approved = legal::Document {
+        status: legal::Status::Approved,
+        effective_on: Some("2027-01-15"),
+        ..legal::TERMS
+    };
+    let operator = Operator {
+        name: Some("Example Operator".to_owned()),
+        contact: Some("mailto:privacy@example.org".to_owned()),
+    };
+    let nobody = Operator {
+        name: None,
+        contact: None,
+    };
+
+    assert!(legal::publication_problems(&[approved], &operator).is_empty());
+    assert_eq!(legal::publication_problems(&[approved], &nobody).len(), 2);
+    assert_eq!(
+        legal::publication_problems(
+            &[legal::Document {
+                effective_on: None,
+                ..approved
+            }],
+            &operator
+        )
+        .len(),
+        1
+    );
+    let draft = legal::Document {
+        status: legal::Status::Draft,
+        effective_on: None,
+        ..legal::TERMS
+    };
+    assert!(legal::publication_problems(&[draft], &nobody).is_empty());
+}
+
+/// Gaps in a document's text are written with the `Placeholder` component; an approved document may not have any.
+#[test]
+fn approved_documents_have_no_placeholders() {
+    let pages = [
+        (legal::TERMS, "TermsOfService.tsx"),
+        (legal::PRIVACY, "PrivacyPolicy.tsx"),
+    ];
+
+    for (document, file) in pages {
+        let path = format!("{}/resources/js/pages/website/{file}", env!("CARGO_MANIFEST_DIR"));
+        let source = std::fs::read_to_string(&path).expect("the document's page");
+        if document.status == legal::Status::Approved {
+            assert!(
+                !source.contains("<Placeholder"),
+                "{} is approved but {file} still has a placeholder",
+                document.title
+            );
+        }
+    }
+}
+
+#[laravel::test]
+async fn the_security_page_is_information_without_a_version(app: Application) {
+    app.get(website("/security"))
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("legal.security.updated_on", legal::SECURITY.updated_on)
+        .missing("legal.security.version")
+        .missing("legal.security.status");
 }

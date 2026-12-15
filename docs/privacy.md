@@ -25,7 +25,7 @@
 - **Export:** users can download all of their data (including Terms acceptance history) as JSON from Accounts at any
   time, even without accepting updated Terms, and their applications as CSV/XLSX from the App, which (like the rest of
   the App) needs the current Terms.
-- **Public policies:** the draft Privacy Policy, Terms of Service and Security page on the Website must stay consistent
+- **Public policies:** the Privacy Policy, Terms of Service and Security page on the Website must stay consistent
   with this file and the code ([legal.md](legal.md)).
 - **Deletion:** deleting an account immediately deletes the account and every owned record, including Terms acceptance
   records, through cascading foreign keys. Security log entries that reference the deleted account's UUID remain until

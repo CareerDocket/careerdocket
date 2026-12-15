@@ -25,7 +25,7 @@ export default function Account({ termsAcceptance }: Props) {
                     {termsAcceptance ? (
                         <p>
                             You accepted version {termsAcceptance.version} of the Terms of Service on{' '}
-                            {formatDateTime(termsAcceptance.acceptedAt, timezone)}, with version{' '}
+                            {formatDateTime(termsAcceptance.acceptedAt, timezone)}, when you were shown version{' '}
                             {termsAcceptance.privacyPolicyVersion} of the Privacy Policy.
                         </p>
                     ) : (
@@ -33,8 +33,8 @@ export default function Account({ termsAcceptance }: Props) {
                     )}
                     {!termsAcceptance?.current && (
                         <p>
-                            You’ll be asked to review the current versions the next time you open CareerDocket. You can
-                            export your data or delete your account without accepting them.
+                            You’ll be asked to accept the current Terms of Service the next time you open the App. You
+                            can export your data or delete your account without accepting them.
                         </p>
                     )}
                     <p className="flex flex-wrap gap-x-4">

@@ -7,7 +7,10 @@ import type { SharedProps } from '@/types';
 const SECURITY_POLICY = repositoryFile('SECURITY.md');
 const REPORT_VULNERABILITY = `${REPOSITORY}/security/advisories/new`;
 
-/* Describes protections the code actually has. Never list confidential details, credentials or unfixed issues here. */
+/*
+ * Describes protections the code actually has, and is updated whenever they change: it's information, not an agreement,
+ * so it has no version and nobody accepts it. Never list credentials, infrastructure details or unfixed issues here.
+ */
 export default function Security() {
     const { legal } = usePage<SharedProps>().props;
 
@@ -16,8 +19,9 @@ export default function Security() {
             document={legal.security}
             summary={
                 <p>
-                    How CareerDocket protects accounts and job search records, and how to report a vulnerability
-                    privately. CareerDocket is open source, so you can check every statement here against the code.
+                    How CareerDocket protects accounts and job search records, and how to report a security problem
+                    privately. CareerDocket is open source, so you can check every statement here against the code. This
+                    page is updated as the software changes.
                 </p>
             }
             sections={[

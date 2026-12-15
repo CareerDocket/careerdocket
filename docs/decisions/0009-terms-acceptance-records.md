@@ -1,7 +1,8 @@
 # 9. Terms acceptance records and server-controlled document versions
 
-**Status:** proposed (2026-12-14; revised before merging to enforce acceptance at the App boundary), pending maintainer
-review with the draft legal documents
+**Status:** proposed (2026-12-14; revised before merging to enforce acceptance at the App boundary, and on 2026-12-15
+to separate the Privacy Policy and Security page from Terms acceptance), pending maintainer review with the draft legal
+documents
 
 ## Context
 
@@ -9,55 +10,58 @@ Before the first production release, CareerDocket needs public Terms of Service 
 agreement at registration, and a record of which version each account accepted. Documents will change, existing
 accounts were created before any Terms existed, and a user who declines new Terms must still be able to export and
 delete their data. Self-hosted installations must be able to publish their own documents without depending on a
-central service.
+central service. CareerDocket is free, early-stage and open source, so the process should be proportionate: accurate
+documents the maintainer can approve, not an enterprise legal programme.
 
 ## Decision
 
-- **Versions live on the server.** `src/legal.rs` defines each document's version, status and dates. The pages read
-  them from shared props, and forms submit the versions they displayed. The server accepts only the current versions,
-  so a user is never recorded as accepting a version they weren't shown. Timestamps come from `laravel::now()`.
+- **Versions live on the server.** `src/legal.rs` defines the Terms' and Privacy Policy's version, status and dates.
+  The pages read them from shared props, and forms submit the versions they displayed. The server accepts only the
+  current versions, so a user is never recorded as accepting Terms, or being shown a policy, they didn't see.
+  Timestamps come from `laravel::now()`.
+- **Only the Terms are accepted.** Acceptance is required for the current Terms version. The Privacy Policy version is
+  recorded as presented with each acceptance, but a new Privacy Policy version doesn't ask anyone to accept the Terms
+  again: privacy changes are communicated by notice, and if a change ever needs consent, that needs its own mechanism.
+- **The Security page isn't a versioned document.** It describes how the software works, nobody accepts it, and it is
+  updated with the code it describes; it has only a last-updated date.
+- **The maintainer approves.** Approval is setting `Status::Approved`, an effective date and a new version; no external
+  legal sign-off is required, though legal advice is recommended. The only automated safeguards are the ones that stop
+  an incomplete document being published: an approved document may contain no `<Placeholder>` (tests/legal.rs), and a
+  production server won't start with an approved document that lacks an effective date or with no operator name and
+  contact configured (`legal::publication_problems`).
 - **A dedicated table.** `terms_acceptances` (UUIDv7 key, `user_id` with `ON DELETE CASCADE`) stores one row per
   acceptance: Terms version, the Privacy Policy version presented with it, context (`registration` or `review`) and
-  `accepted_at`. We chose a table over columns on `users` because it keeps history (rows are only added), keeps legal
-  fields off the authentication model, and lets a new document version be detected with one query.
-- **Acknowledgment is not consent.** The Privacy Policy version is recorded as presented. There is no optional
-  processing to consent to, and the agreement never bundles reminder emails or anything else optional.
-- **No retroactive acceptance.** The migration creates an empty table. Existing accounts are asked to review the Terms
-  on their next App request.
-- **Enforced at the App boundary, not only at the hand-off.** Acceptance of the documents in effect now is required
-  before any protected App functionality, and existing sessions and remembered sign-ins are not exempt. One check,
-  `TermsAcceptance::is_current`, runs in three places: the `RequireCurrentTerms` middleware on every protected App
-  route; grant redemption, so a grant issued before new documents took effect can't start a session after; and
-  Accounts' `/authorize`, before a grant is issued. Users without a current acceptance go to
-  `/terms-acceptances/create` in Accounts. Account settings, the JSON export, deletion, sign-out, sign-in and recovery
-  are outside the App's protected routes and stay available without accepting, so declining can't cause a redirect
-  loop. Suspension is checked before acceptance. Administration is not gated.
-- **Rollback preserves the gate.** A build without the gate can't be a rollback target for the App: middleware in a
-  newer build enforces nothing while an older build serves requests. Roll back only to releases that include the gate,
-  never across a change to a document's version (roll forward with a revert instead), and otherwise stop serving the
-  App and Accounts hosts until such a release is deployed: a build without the gate registers accounts without an
-  agreement and exports no acceptance history (docs/legal.md).
-- **Version changes are cutovers.** An acceptance records the versions shown only if the Website, Accounts and the App
-  run the same release, so a release that changes a document version is deployed with no overlap between releases.
+  `accepted_at`. A table rather than columns on `users` keeps history (rows are only added) and keeps legal fields off
+  the authentication model.
+- **Acknowledgment is not consent.** There is no optional processing to consent to, and the agreement never bundles
+  reminder emails or anything else optional.
+- **No retroactive acceptance.** The migration creates an empty table. Existing accounts accept the Terms on their next
+  App request.
+- **Enforced at the App boundary, not only at the hand-off.** One check, `TermsAcceptance::is_current`, runs in three
+  places: the `RequireCurrentTerms` middleware on every protected App route (covering existing sessions and remembered
+  sign-ins); grant redemption, so a grant issued before new Terms took effect can't start a session; and Accounts'
+  `/authorize`, before a grant is issued. Account settings, the JSON export, deletion, sign-out, sign-in and recovery
+  stay available without accepting, so declining can't cause a redirect loop. Suspension is checked first.
+  Administration is not gated.
 - **The review is bound to the account that started it.** Accounts and the App keep separate sessions, so each
-  redirect to review names the account the App or grant was serving, and the review form and its continuation to
-  `/authorize` carry the account shown. Accounts shows no form, records nothing and issues no grant while a different
-  account is signed in to it; the user logs out and signs in as the right account.
-- **The version in effect ships with the build.** We considered managing it in the database, independent of
-  application rollback, and rejected it for now: the document text is part of the build, so a stored version could name
-  text the running build doesn't have. The rollback rules prevent a rollback from silently reverting the documents in
-  effect.
-- **Operators supply their own identity.** `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` are optional;
-  when unset, the documents say the details haven't been provided rather than guessing.
+  redirect to review names the account it was started for, and the form and its continuation carry the account shown.
+  Accounts records nothing and issues no grant while a different account is signed in to it.
+- **Rollback preserves the gate, and the version ships with the build.** Roll back only to releases that include the
+  gate and never across a version change (roll forward with a revert instead); otherwise stop serving the App and
+  Accounts hosts. A Terms version change is deployed as a cutover with no overlap between releases. We considered
+  storing the version in effect in the database and rejected it: a stored version could name text the running build
+  doesn't have.
+- **Operators supply their own identity.** `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` are shown in
+  the documents; unset, a placeholder is shown, which only drafts and non-production deployments allow.
 
 ## Consequences
 
-- Changing a document's `version` is a product decision: once the release is deployed, every user reviews the documents
-  again on their next App request, mid-session included.
+- Changing the Terms version is a product decision: once deployed, every user accepts the new Terms on their next App
+  request, mid-session included. Changing the Privacy Policy version asks nobody to accept anything.
 - Every protected App request runs one indexed existence query on `terms_acceptances`.
 - App tests sign in with users who have accepted (`UserFactory::accepted_terms`); the default factory user has accepted
   nothing, like an account created before the Terms existed.
-- Releases that change a document's version constrain rollback and must be deployed as a cutover, as described above.
-- Acceptance rows are deleted with the account. If the operator needs to keep proof of acceptance after deletion, that
-  needs a privacy decision and a new ADR.
+- A production deployment with approved documents needs the operator variables set, or it won't start.
+- Acceptance rows are deleted with the account. Keeping proof of acceptance after deletion would need a privacy
+  decision and a new ADR.
 - Self-hosted operators edit the page text and versions in their own copy; nothing calls a central service.

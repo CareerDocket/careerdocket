@@ -2,7 +2,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::validation::PasswordRule;
 use laravel::{Application, inertia, model};
 
-use crate::config::deployment::DeploymentSettings;
+use crate::config::deployment::{Deployment, DeploymentSettings};
 use crate::config::domains::DomainSettings;
 use crate::config::legal::LegalSettings;
 use crate::config::website::WebsiteSettings;
@@ -37,8 +37,21 @@ pub fn configure() -> ApplicationBuilder {
             if let Err(error) = config.section::<WebsiteSettings>().validate() {
                 panic!("CareerDocket's website configuration is invalid: {error}");
             }
-            if let Err(error) = config.section::<LegalSettings>().validate() {
+            let legal_settings = config.section::<LegalSettings>();
+            if let Err(error) = legal_settings.validate() {
                 panic!("CareerDocket's operator details are invalid: {error}");
+            }
+            if config.section::<DeploymentSettings>().environment == Deployment::Production {
+                let problems = crate::legal::publication_problems(
+                    &[crate::legal::TERMS, crate::legal::PRIVACY],
+                    &legal_settings.operator(),
+                );
+                if !problems.is_empty() {
+                    panic!(
+                        "CareerDocket's legal documents can't be published: {}",
+                        problems.join("; ")
+                    );
+                }
             }
             if config.session.domain.is_some() {
                 panic!(

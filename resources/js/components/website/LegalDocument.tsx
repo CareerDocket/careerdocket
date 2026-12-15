@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import WebsiteLayout from '@/layouts/WebsiteLayout';
 import { formatDate } from '@/lib/format';
 import { effectiveDateLabel, isTestingDeployment } from '@/lib/legal';
-import type { LegalDocument as Document, SharedProps } from '@/types';
+import type { LegalDocument as Document, LegalPage, SharedProps } from '@/types';
 
 export interface LegalSection {
     /** The fragment the table of contents links to; stable, so shared links keep working between versions. */
@@ -17,19 +17,21 @@ const prose =
     'space-y-4 leading-7 text-slate-700 dark:text-slate-300 [&_a]:font-medium [&_a]:text-brand-700 [&_a]:underline [&_a]:underline-offset-2 dark:[&_a]:text-brand-100 [&_h3]:mt-6 [&_h3]:font-semibold [&_h3]:text-slate-900 dark:[&_h3]:text-white [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-slate-900 dark:[&_strong]:text-white [&_ul]:list-disc [&_ul]:pl-6';
 
 /**
- * A public legal document: its version and dates, a table of contents and numbered sections. The metadata comes from
- * the server (`src/legal.rs`), which also decides what users accept.
+ * A public legal document or information page: its dates (and, for the Terms and Privacy Policy, version and status), a
+ * table of contents and numbered sections. The metadata comes from the server (`src/legal.rs`), which also decides what
+ * users accept.
  */
 export function LegalDocument({
     document,
     summary,
     sections,
 }: {
-    document: Document;
+    document: Document | LegalPage;
     summary: ReactNode;
     sections: LegalSection[];
 }) {
     const { environment } = usePage<SharedProps>().props;
+    const versioned = 'version' in document ? document : null;
 
     return (
         <WebsiteLayout>
@@ -39,9 +41,13 @@ export function LegalDocument({
                     <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{document.title}</h1>
                     <div className="mt-4 max-w-3xl text-lg text-slate-700 dark:text-slate-300">{summary}</div>
                     <dl className="mt-6 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
-                        <Meta label="Version" value={document.version} />
-                        <Meta label="Status" value={document.status === 'draft' ? 'Draft for review' : 'Approved'} />
-                        <Meta label="Effective date" value={effectiveDateLabel(document)} />
+                        {versioned && (
+                            <>
+                                <Meta label="Version" value={versioned.version} />
+                                <Meta label="Status" value={versioned.status === 'draft' ? 'Draft' : 'Approved'} />
+                                <Meta label="Effective date" value={effectiveDateLabel(versioned)} />
+                            </>
+                        )}
                         <Meta label="Last updated" value={formatDate(document.updated_on)} />
                     </dl>
                 </div>
@@ -49,11 +55,10 @@ export function LegalDocument({
 
             <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
                 <div className="max-w-3xl space-y-4">
-                    {document.status === 'draft' && (
-                        <Notice title="Draft for review">
-                            This document is a draft prepared for maintainer review and, where needed, legal review. It
-                            has not been approved, has not been reviewed by a lawyer, and is not yet in effect. Text in
-                            square brackets marks information the operator still has to provide.
+                    {versioned?.status === 'draft' && (
+                        <Notice title="Draft">
+                            This is a draft for review. It hasn’t been approved and isn’t in effect yet. Text in square
+                            brackets marks details that still have to be filled in.
                         </Notice>
                     )}
                     {isTestingDeployment(environment) && (
@@ -137,7 +142,18 @@ function Notice({ title, children }: { title: string; children: ReactNode }) {
     );
 }
 
-/** The operator as configured, or a plain statement that it hasn't been provided. Never guessed. */
+/**
+ * Something the operator still has to fill in. Every gap in a document's text uses this component, so the test suite
+ * can refuse to approve a document that still has one (tests/legal.rs). Shown in square brackets.
+ */
+export function Placeholder({ children }: { children: string }) {
+    return <span>[{children}]</span>;
+}
+
+/**
+ * The operator as configured (`CAREERDOCKET_OPERATOR_NAME`, `CAREERDOCKET_LEGAL_CONTACT`). Never guessed: unset values
+ * show a placeholder, and a production server refuses to start with approved documents and no operator details.
+ */
 export function OperatorDetails() {
     const { operator } = usePage<SharedProps>().props.legal;
 
@@ -145,15 +161,16 @@ export function OperatorDetails() {
         <dl className="grid gap-2 sm:grid-cols-[10rem_1fr]">
             <dt className="font-semibold">Operator</dt>
             <dd>
-                {operator.name ??
-                    '[Not yet provided: the legal name of the person or organization operating this service]'}
+                {operator.name ?? (
+                    <Placeholder>To be set: the name of the person or organization running this service</Placeholder>
+                )}
             </dd>
-            <dt className="font-semibold">Privacy and legal contact</dt>
+            <dt className="font-semibold">Contact</dt>
             <dd>
                 {operator.contact ? (
                     <a href={operator.contact}>{operator.contact.replace(/^mailto:/, '')}</a>
                 ) : (
-                    '[Not yet provided: a contact address for privacy and legal questions]'
+                    <Placeholder>To be set: an email address or web page for privacy and legal questions</Placeholder>
                 )}
             </dd>
         </dl>

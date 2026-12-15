@@ -62,7 +62,7 @@ are `DATE` columns because users think in days.
 - Form inputs that name other records are validated with `Rule::exists(...).filter(Model::user_id.eq(user))` in a
   `ValidatesRequest::rules` hook, so a foreign ID is a validation error, never a silent cross-account link.
 - Fill structs (`#[laravel::input(fills = ...)]`) prevent mass assignment of `user_id` and other columns.
-- The App requires an acceptance of the current Terms and Privacy Policy versions (`TermsAcceptance::is_current`) on
+- The App requires an acceptance of the current Terms version (`TermsAcceptance::is_current`) on
   every protected request (`RequireCurrentTerms`) and when redeeming a sign-in grant; Accounts also checks before
   issuing one. Otherwise users go to the review page in Accounts. Settings, the JSON export and deletion (all in Accounts) don't require it;
   the App's CSV and Excel exports do, because they are in the App.

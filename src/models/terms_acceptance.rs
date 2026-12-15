@@ -48,15 +48,11 @@ impl TermsAcceptance {
         .await
     }
 
-    /// Whether `user` has accepted the Terms in effect now, with the Privacy Policy in effect now presented alongside
-    /// them. A new version of either document asks the user to review them again.
+    /// Whether `user` has accepted the Terms in effect now. Only a new Terms version asks users to accept again: the
+    /// Privacy Policy is presented and recorded with each acceptance, but it isn't something users agree to.
     pub async fn is_current(user: &User) -> laravel::Result<bool> {
         Self::query()
-            .filter(
-                Self::user_id.eq(user.id)
-                    & Self::terms_version.eq(legal::TERMS.version)
-                    & Self::privacy_policy_version.eq(legal::PRIVACY.version),
-            )
+            .filter(Self::user_id.eq(user.id) & Self::terms_version.eq(legal::TERMS.version))
             .exists()
             .await
     }

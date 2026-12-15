@@ -31,16 +31,17 @@ All notable changes to CareerDocket are documented here. The format follows
 
 ### Added
 
-- Legal pages (drafts for maintainer and legal review, labeled as such and not in effect): Privacy Policy (`/privacy`),
-  Terms of Service (`/terms`) and Security (`/security`) on the Website, with versions, dates, a table of contents and
-  a testing-environment notice on beta, staging and demo. Links in the website footer, sign-in and registration pages,
-  account settings, the App and the Support page. Optional `CAREERDOCKET_OPERATOR_NAME` and
-  `CAREERDOCKET_LEGAL_CONTACT` name an installation's operator; unset, the documents say they haven't been provided.
+- Legal pages on the Website: a draft Privacy Policy (`/privacy`) and Terms of Service (`/terms`), labeled as drafts
+  and not in effect until the maintainer approves them, and a Security page (`/security`) kept up to date without
+  versions. Plain-English text, a table of contents and a testing-environment notice on beta, staging and demo. Links
+  in the website footer, sign-in and registration pages, account settings, the App and the Support page.
+  `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` name an installation's operator; unset, the documents
+  show a placeholder, and a production server won't start with approved documents and no operator.
 - Terms acceptance (ADR 0009): registration requires agreeing to the Terms of Service (an unchecked checkbox, validated
   on the server against the current version) and acknowledges the Privacy Policy. Acceptances are recorded with
   server-controlled versions and timestamps in a new append-only `terms_acceptances` table, shown in account settings
-  and included in the JSON export. Existing accounts, which have no acceptance, and accounts whose accepted versions
-  are out of date, must review the documents before using the App: the App's `RequireCurrentTerms` middleware checks
+  and included in the JSON export. Existing accounts, which have no acceptance, and accounts that accepted an earlier
+  version of the Terms must accept the current Terms before using the App (a Privacy Policy update doesn't ask again): the App's `RequireCurrentTerms` middleware checks
   every request, including existing and remembered sign-ins, and Accounts checks again when it issues and redeems an
   App hand-off. A review is bound to the account it was shown for, so Accounts records nothing and hands nothing to the
   App while a different account is signed in there. The JSON export and account deletion in Accounts never require

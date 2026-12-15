@@ -37,6 +37,7 @@ export interface SharedProps {
     [key: string]: unknown;
 }
 
+/** The Terms of Service or the Privacy Policy: versioned, and approved by the maintainer before they take effect. */
 export interface LegalDocument {
     title: string;
     path: string;
@@ -51,7 +52,14 @@ export interface LegalProps {
     operator: { name: string | null; contact: string | null };
     terms: LegalDocument;
     privacy: LegalDocument;
-    security: LegalDocument;
+    security: LegalPage;
+}
+
+/** An information page, such as Security, kept up to date without versions or approval. */
+export interface LegalPage {
+    title: string;
+    path: string;
+    updated_on: string;
 }
 
 export interface PaginationLink {

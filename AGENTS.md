@@ -84,8 +84,10 @@ These apply on top of the framework guidance above. Read `docs/architecture.md` 
 - **Time.** Store UTC, present in the user's timezone (`support::dates`), read the clock with `laravel::now()`.
 - **No fabricated data.** Demo data lives only in the `demo@careerdocket.test` account created by the seeder.
 - **Legal documents.** The Privacy Policy, Terms of Service and Security page (`/privacy`, `/terms`, `/security` on the
-  Website) are drafts until the maintainer approves them; follow `docs/legal.md`. Every statement in them must match
-  the code, so update them with any change to data collected, cookies, emails, logs, deletion, export or providers.
+  Website) are written in plain English and follow `docs/legal.md`; the Terms and Privacy Policy are drafts until the
+  maintainer approves them. Every statement in them must match the code, so update them with any change to data
+  collected, cookies, emails, logs, deletion, export or the kinds of provider used. Describe providers by function and
+  keep infrastructure detail in `docs/deployment/`. Write any unresolved gap as `<Placeholder>`.
   Never invent the operator, contacts, jurisdiction, retention periods, certifications or audits, and never describe
   CareerDocket Foundation Inc. as existing. The Terms cover the hosted service only and must not restrict MIT License
   rights. Versions come only from `src/legal.rs`: a material change gets a new version, and acceptance is recorded only

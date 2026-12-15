@@ -38,8 +38,8 @@ export default function TermsReview({
             title={previousVersion ? 'Our terms have changed' : 'Please review our terms'}
             description={
                 previousVersion
-                    ? `You last accepted version ${previousVersion} of the Terms of Service. Please review the current Terms and Privacy Policy before you continue.`
-                    : 'Your account hasn’t accepted the Terms of Service yet. Please review them and the Privacy Policy before you continue.'
+                    ? `You last accepted version ${previousVersion} of the Terms of Service. Please review and accept the current Terms before you continue.`
+                    : 'Your account hasn’t accepted the Terms of Service yet. Please review and accept them before you continue.'
             }
         >
             {anotherAccount ? (

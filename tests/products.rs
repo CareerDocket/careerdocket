@@ -137,6 +137,7 @@ fn location(response: &laravel::testing::TestResponse) -> String {
 #[laravel::test]
 async fn accounts_hands_a_signed_in_user_to_the_app(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    support::accept_terms(&user).await?;
 
     let callback = location(&authorize(&app, &user, &app_url("/applications?status=applied")).await);
     assert!(callback.starts_with(&app_url("/auth/callback?code=")), "{callback}");
@@ -161,6 +162,7 @@ async fn accounts_hands_a_signed_in_user_to_the_app(app: Application) -> laravel
 #[laravel::test]
 async fn grants_are_single_use(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    support::accept_terms(&user).await?;
     let callback = location(&authorize(&app, &user, &app_url("/dashboard")).await);
 
     app.get(&callback).await.assert_authenticated_as(&user);
@@ -175,6 +177,7 @@ async fn grants_are_single_use(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn grants_expire_after_a_minute(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    support::accept_terms(&user).await?;
     let callback = location(&authorize(&app, &user, &app_url("/dashboard")).await);
 
     app.travel(2.minutes());
@@ -187,6 +190,7 @@ async fn grants_expire_after_a_minute(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn an_app_grant_does_not_open_administration(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    support::accept_terms(&user).await?;
     user.grant_administrator().await?;
     let callback = location(&authorize(&app, &user, &app_url("/dashboard")).await);
     let code = callback.split("code=").nth(1).expect("a code");
@@ -211,6 +215,7 @@ async fn forged_or_malformed_codes_are_rejected(app: Application) {
 #[laravel::test]
 async fn return_destinations_outside_our_products_fall_back_to_the_dashboard(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    support::accept_terms(&user).await?;
 
     for destination in [
         "https://evil.test/phish",
@@ -262,6 +267,7 @@ async fn unverified_users_verify_before_entering_the_app(app: Application) -> la
 #[laravel::test]
 async fn suspended_users_cannot_redeem_grants(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    support::accept_terms(&user).await?;
     let callback = location(&authorize(&app, &user, &app_url("/dashboard")).await);
     let mut user = user;
     laravel::model::update!(user {

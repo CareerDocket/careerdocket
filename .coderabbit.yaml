@@ -76,6 +76,30 @@ reviews:
               - New user tables, per-product copies of shared models or services, separate databases, internal HTTP
                 calls between products, or new microservices.
 
+        - path: '{src/legal.rs,src/config/legal.rs,src/models/terms_acceptance.rs,src/products/accounts/handlers/{registrations,terms_acceptances,authorizations}.rs,resources/js/pages/website/{PrivacyPolicy,TermsOfService,Security}.tsx,resources/js/components/{TermsAgreement,LegalLinks}.tsx,resources/js/components/website/LegalDocument.tsx,docs/legal.md,docs/privacy.md}'
+          instructions: |
+              Legal documents and Terms acceptance (docs/legal.md, ADR 0009). Flag:
+              - Privacy, security or retention statements that don't match the code (data collected, cookies, emails,
+                logs, sessions, deletion, export, backups, providers), and code changes that make an existing statement
+                untrue without updating the documents.
+              - Unverified legal or compliance claims: certifications, audits, legal review, named laws or regimes, a
+                governing jurisdiction, retention periods or an operator identity that the maintainer hasn't provided.
+              - Any description of CareerDocket Foundation Inc. as existing, operating the service, or having nonprofit
+                or tax-exempt status, or of donations as tax-deductible.
+              - Registration or review forms that don't require the unchecked Terms checkbox on the server, accept a
+                version from the client without checking it against `src/legal.rs`, take timestamps from the client,
+                pre-check consent, or bundle optional emails or other optional processing into the agreement.
+              - Acceptance recorded outside `TermsAcceptance::record`, backfilled for existing accounts, updated or
+                deleted (history is append-only, removed only with the account), or a document version change that
+                isn't intended to ask users to review again.
+              - Export or account deletion made to depend on accepting updated Terms.
+              - Collection of personal information the service doesn't need (such as storing IP addresses or user
+                agents with acceptances).
+              - Terms that restrict rights granted by the MIT License, describe paid job seeker features, or present the
+                planned employer marketplace or other reserved products as available.
+              - Changes that undermine free job seeker functionality or let self-hosted installations depend on a
+                central acceptance service.
+
         - path: 'src/analytics.rs'
           instructions: |
               Analytics must use effective dates and the reporting cutoff, never `created_at`, to decide what a period

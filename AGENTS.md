@@ -83,6 +83,13 @@ These apply on top of the framework guidance above. Read `docs/architecture.md` 
   screen readers). Never convey status by color alone. Charts need a table alternative.
 - **Time.** Store UTC, present in the user's timezone (`support::dates`), read the clock with `laravel::now()`.
 - **No fabricated data.** Demo data lives only in the `demo@careerdocket.test` account created by the seeder.
+- **Legal documents.** The Privacy Policy, Terms of Service and Security page (`/privacy`, `/terms`, `/security` on the
+  Website) are drafts until the maintainer approves them; follow `docs/legal.md`. Every statement in them must match
+  the code, so update them with any change to data collected, cookies, emails, logs, deletion, export or providers.
+  Never invent the operator, contacts, jurisdiction, retention periods, certifications or audits, and never describe
+  CareerDocket Foundation Inc. as existing. The Terms cover the hosted service only and must not restrict MIT License
+  rights. Versions come only from `src/legal.rs`: a material change gets a new version, and acceptance is recorded only
+  through `TermsAcceptance::record` (never backfilled). Export and account deletion must never require accepting.
 - **Don't advertise unfinished features.** Update `ROADMAP.md` and `CHANGELOG.md` with what actually shipped.
 - **Branches.** `develop` is the integration branch and `main` (GitHub's default branch) is stable production. Branch
   from `develop` and open pull requests into `develop`, choosing it explicitly as the base; only release pull requests

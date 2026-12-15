@@ -35,6 +35,8 @@ Status as of December 2026. "Done" means implemented and covered by tests; "part
 - Tags (`spatie-laravel-tags`) and saved filters.
 - Honeypot on registration (`spatie-laravel-honeypot`), suspicious login notices, health endpoints
   (`spatie-laravel-health`), backups (`spatie-laravel-backup`), schedule monitoring.
+- Approve the draft Privacy Policy and Terms of Service: name the operator and contact, and settle the decisions listed
+  in `docs/legal.md` (eligibility, jurisdiction, liability, providers, backup and log retention) with legal review.
 - Rendered-page accessibility checks (axe) and a documented manual keyboard review; static `jsx-a11y` lint runs in CI.
 - Browser end-to-end tests for critical workflows.
 

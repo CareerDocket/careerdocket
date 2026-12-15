@@ -3,7 +3,7 @@ mod support;
 
 use std::collections::HashSet;
 
-use app::models::{Employer, Role, User};
+use app::models::{AcceptanceContext, Employer, Role, TermsAcceptance, User};
 use laravel::auth::VerificationEmail;
 use laravel::mail;
 use laravel::model::create;
@@ -23,6 +23,10 @@ async fn new_records_get_uuid_v7_keys(_app: Application) -> laravel::Result<()> 
     assert_eq!(application.user_id, user.id);
     assert_eq!(application.opportunity_id, opportunity.id);
     assert_eq!(application.employer_id, employer.id);
+
+    let acceptance = TermsAcceptance::record(&user, AcceptanceContext::Registration).await?;
+    assert_eq!(acceptance.id.get_version_num(), 7, "terms acceptances use UUIDv7 keys");
+    assert_eq!(acceptance.user_id, user.id);
 
     Ok(())
 }

@@ -29,10 +29,29 @@ export interface SharedProps {
     product: 'website' | 'accounts' | 'app' | 'admin' | null;
     /** Server-generated URLs; links to another product need a full page load (`<a>`), not `<Link>`. */
     links: ProductLinks;
+    /** Legal document versions (server-controlled) and this installation's operator, when configured. */
+    legal: LegalProps;
     /** The server's clock, so renders stay pure and match the user's timezone. */
     clock: { now: string; today: string };
     errors: Record<string, string>;
     [key: string]: unknown;
+}
+
+export interface LegalDocument {
+    title: string;
+    path: string;
+    version: string;
+    status: 'draft' | 'approved';
+    effective_on: string | null;
+    updated_on: string;
+}
+
+export interface LegalProps {
+    /** Unset values mean the operator hasn't provided them; never fill them in on the client. */
+    operator: { name: string | null; contact: string | null };
+    terms: LegalDocument;
+    privacy: LegalDocument;
+    security: LegalDocument;
 }
 
 export interface PaginationLink {
@@ -334,4 +353,8 @@ export interface ProductLinks {
     admin?: string;
     /** The configured donation page, or null when none is configured (then no donation link is shown). */
     donate: string | null;
+    /** Legal pages on the Website; full page loads from every other product. */
+    terms: string;
+    privacy: string;
+    security: string;
 }

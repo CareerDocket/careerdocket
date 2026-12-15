@@ -43,7 +43,8 @@ These steps apply to both environments. Values that differ are in the next two s
    careerdocket migrate --force
    ```
 5. Environment variables: `APP_NAME=CareerDocket`, `APP_ENV=production` (on beta too), `APP_DEBUG=false`, `APP_URL`,
-   `CAREERDOCKET_ENVIRONMENT`, `CAREERDOCKET_BASE_DOMAIN`, `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `CACHE_STORE=database` (shared across instances), mail settings.
+   `CAREERDOCKET_ENVIRONMENT`, `CAREERDOCKET_BASE_DOMAIN`, `CAREERDOCKET_OPERATOR_NAME` and
+   `CAREERDOCKET_LEGAL_CONTACT` once the operator is decided ([legal.md](../legal.md)), `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `CACHE_STORE=database` (shared across instances), mail settings.
    Cloud sets `APP_KEY` and the listen address, and gives each environment its own key. Leave `SESSION_DOMAIN` unset.
 6. Queues: either run a worker with `QUEUE_CONNECTION=database`, or enable the `sqs` feature (already enabled in
    `Cargo.toml`) and set `QUEUE_CONNECTION=cloud` for managed queues.
@@ -62,6 +63,8 @@ Object storage is not needed until document uploads ship.
 - Branch `main`; `CAREERDOCKET_ENVIRONMENT=production`, `CAREERDOCKET_BASE_DOMAIN=careerdocket.org`,
   `APP_URL=https://careerdocket.org`. Production shows no environment banner and sends no robots restrictions.
 - Never run the demo seeder (`db:seed`) here.
+- The Privacy Policy and Terms of Service are drafts. Approve them, resolving the decisions in
+  [legal.md](../legal.md#decisions-before-publication), before the release that first deploys them here.
 - Deploys happen when a release or hotfix pull request is merged into `main`, and each release is tagged. Merging a
   Dependabot security update into `main` also deploys to production, so it gets the same review as a hotfix.
 - Rollback: redeploy the previous release tag. Migrations are forward-only, so schema changes must remain backward

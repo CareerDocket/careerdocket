@@ -31,6 +31,17 @@ All notable changes to CareerDocket are documented here. The format follows
 
 ### Added
 
+- Legal pages (drafts for maintainer and legal review, labeled as such and not in effect): Privacy Policy (`/privacy`),
+  Terms of Service (`/terms`) and Security (`/security`) on the Website, with versions, dates, a table of contents and
+  a testing-environment notice on beta, staging and demo. Links in the website footer, sign-in and registration pages,
+  account settings, the App and the Support page. Optional `CAREERDOCKET_OPERATOR_NAME` and
+  `CAREERDOCKET_LEGAL_CONTACT` name an installation's operator; unset, the documents say they haven't been provided.
+- Terms acceptance (ADR 0009): registration requires agreeing to the Terms of Service (an unchecked checkbox, validated
+  on the server against the current version) and acknowledges the Privacy Policy. Acceptances are recorded with
+  server-controlled versions and timestamps in a new append-only `terms_acceptances` table, shown in account settings
+  and included in the JSON export. Existing accounts, which have no acceptance, and accounts whose accepted versions
+  are out of date, review the documents before Accounts next hands them to the App; export and deletion never require
+  accepting.
 - Public website: a redesigned homepage and pages for features, job seekers, employment assistance, about, open
   source, roadmap, community, support and FAQ, all on the Website product with a shared layout, responsive navigation,
   light and dark appearance, and screenshots of the fictional demonstration account. Pages have server-rendered

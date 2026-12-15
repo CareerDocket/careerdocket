@@ -33,6 +33,18 @@ only, and responses ask search engines not to index the site (`X-Robots-Tag: noi
 tag). Those robots directives are a request to crawlers, not access control. Give a test copy its own database, keys
 and mail credentials, and never load production data into it.
 
+## Your legal documents
+
+Your installation is operated by you, not by CareerDocket's maintainers, who never receive or control its data. You are
+responsible for your own privacy practices, data retention, terms and infrastructure providers. The Privacy Policy and
+Terms of Service in this repository are drafts written for CareerDocket's own hosted service; review them before
+relying on them.
+
+Set `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` (an email address or an `https://` URL) so the
+documents name you. To publish your own text, edit `resources/js/pages/website/{PrivacyPolicy,TermsOfService,Security}.tsx`
+and give each changed document a new version in `src/legal.rs`; registered users then review the new versions before
+they next open the App. Terms acceptance is recorded only in your own database. See [legal.md](../legal.md).
+
 ## With Docker Compose
 
 ```sh

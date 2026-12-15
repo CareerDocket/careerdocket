@@ -1,0 +1,112 @@
+# Legal documents and Terms acceptance
+
+CareerDocket publishes three public documents on the Website product: the Privacy Policy (`/privacy`), the Terms of
+Service (`/terms`) and a Security page (`/security`). **All three are drafts.** They were prepared for maintainer review
+and, where needed, legal review. They have not been approved or reviewed by a lawyer, and each page says so. Text in
+square brackets marks information the operator still has to provide (see
+[Decisions before publication](#decisions-before-publication)).
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Versions, status and dates (the server's record) | `src/legal.rs` (`TERMS`, `PRIVACY`, `SECURITY`) |
+| Document text | `resources/js/pages/website/{PrivacyPolicy,TermsOfService,Security}.tsx` |
+| Shared layout (metadata, table of contents, draft and testing notices) | `resources/js/components/website/LegalDocument.tsx` |
+| Routes, head metadata, sitemap | `PAGES` in `src/products/website/routes.rs` |
+| Operator name and contact | `CAREERDOCKET_OPERATOR_NAME`, `CAREERDOCKET_LEGAL_CONTACT` (`src/config/legal.rs`) |
+| Acceptance records | `terms_acceptances` table, `models::TermsAcceptance` |
+| Registration checkbox and review page | `TermsAgreement.tsx`, `accounts/auth/Register.tsx`, `accounts/TermsReview.tsx` |
+
+Every product receives the document metadata and the operator in the shared `legal` prop, and links to the pages in
+`links.privacy`, `links.terms` and `links.security`, built from the configured Website host. Other products link to them
+with full page loads.
+
+## Writing the documents
+
+- Every statement about what the software does must match the code. If you change behavior that a document describes
+  (data collected, cookies, emails, logs, deletion, export, providers), update the document in the same pull request.
+- Never invent the operator's identity, addresses, contact details, jurisdiction, governing law, retention periods,
+  certifications or audits. Leave a bracketed placeholder and add it to the list below.
+- CareerDocket Foundation Inc. does not exist. Don't describe it as an operator, a party to the Terms or a nonprofit.
+- The Terms cover the hosted service only. They must not restrict what the MIT License allows.
+- Job seeker features stay free (`GOVERNANCE.md`). Don't describe paid job seeker features or the planned employer
+  products as available.
+- Write for job seekers: short sentences, plain words, no unexplained legal terms.
+
+## Versions
+
+Each document has a `version` (an opaque identifier such as `2026-12-14-draft`), a `status` (`draft` or `approved`), an
+`effective_on` date once approved, and `updated_on`.
+
+- **Editorial change** (typo, clearer wording, same meaning): keep `version`, change `updated_on`.
+- **Material change** (anything that changes rights, obligations, data handling or providers): give the document a new
+  `version` and `updated_on`, and set `effective_on` when it is approved. Users are then asked to review the Terms and
+  Privacy Policy again before they next open the App.
+- **Approval**: set `status: Status::Approved` and `effective_on`, with a new `version` (for example `2027-01-15`).
+
+## Acceptance
+
+Registration requires an unchecked-by-default Terms checkbox and records a `terms_acceptances` row in the same
+transaction that creates the account. Each row holds the Terms version accepted, the Privacy Policy version presented
+with it, the context (`registration` or `review`), and `accepted_at` from the server clock.
+
+- The form submits the versions it showed; the server rejects any that aren't current, so nobody is recorded as
+  accepting text they didn't see. Versions and timestamps are never taken from user input beyond that check.
+- The Privacy Policy is acknowledged, not consented to: the row records which version was presented. CareerDocket has
+  no optional processing, and nothing optional (reminder emails, marketing) is bundled into the agreement.
+- Rows are only ever added, so earlier acceptances remain as history. They are deleted with the account, like every
+  owned record, and included in the JSON export.
+- Accounts that existed before this table have no rows. The migration adds none, so nobody is recorded as accepting
+  terms they were never shown.
+
+**Review.** When a signed-in user without an acceptance of the current Terms and Privacy Policy versions is handed to
+the App by Accounts (`/authorize`), they are sent to `/terms-acceptances/create` instead. Accepting records a `review`
+row and continues to the App. Account settings, the JSON export and account deletion stay available without
+accepting. The App's CSV and Excel exports are behind the App and need acceptance; the JSON export contains everything.
+
+**Limitation.** The check runs when Accounts hands a user to the App, not on every App request, so an App session that
+already exists continues until it ends (it is host-only and expires with `SESSION_LIFETIME`, or when the user signs
+out). Administration is not gated by the Terms.
+
+## Testing environments
+
+On beta, staging and demo deployments, each legal page and the registration and review forms show a notice, alongside
+the environment banner, that the site is for testing, that records must be fictional and may be reset without notice,
+that production availability and retention commitments don't apply, and that confidential information shouldn't be
+entered. The noindex headers and robots meta tag apply to the legal pages like every other page.
+
+## Self-hosted installations
+
+Operators of other installations are responsible for their own privacy practices, retention, terms and providers.
+CareerDocket's maintainers don't receive or control their data, and the software contacts no central service to
+check or record acceptance.
+
+To publish your own documents, set `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT`, edit the three page
+components, and give each changed document a new version in `src/legal.rs`. The documents in this repository describe
+CareerDocket's own hosted service and are drafts; don't adopt them for your installation without reviewing them.
+
+## Decisions before publication
+
+These need a maintainer decision, and in some cases legal advice, before the drafts can be approved. Nothing in the
+drafts should be read as having decided them.
+
+1. The operator of the hosted service and its legal name (not CareerDocket Foundation Inc., which doesn't exist).
+2. A privacy and legal contact address.
+3. Minimum age and any other eligibility requirements.
+4. Governing law, venue and any dispute process.
+5. Warranty disclaimer and limitation of liability wording, reviewed for the jurisdictions that apply.
+6. Legal bases for processing and the privacy rights regimes that apply (if any).
+7. Hosting provider, hosting region and underlying infrastructure providers, and any international transfer safeguards.
+8. The email delivery provider.
+9. Database backup frequency, retention and location.
+10. Security log retention, and scheduling `activitylog:clean` to match.
+11. Hosting and email provider log retention.
+12. Whether inactive or never-verified accounts are ever deleted.
+13. How suspended users appeal and obtain their data, and when and with what notice the operator may close accounts.
+14. Notice before shutting down the service or removing data.
+15. Who has infrastructure access to stored data and when they may use it.
+16. How legal requests for user data are handled.
+17. Whether the CareerDocket name and logo have a trademark policy.
+18. Whether acceptance records should outlive a deleted account (they are deleted today).
+19. Whether merging these drafts into `develop` (which deploys to beta) is acceptable before approval.

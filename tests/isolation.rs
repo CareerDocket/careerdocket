@@ -3,7 +3,7 @@ mod support;
 
 use app::models::{
     ActivityKind, ApplicationActivity, AssistanceProvider, BarrierCategory, Campaign, EmployerContact,
-    EmploymentBarrier, Interview, JobApplication, Referral, Reminder, User,
+    EmploymentBarrier, Interview, JobApplication, Referral, Reminder, TermsAcceptance, User,
 };
 use laravel::model::create;
 use laravel::testing::prelude::*;
@@ -256,6 +256,44 @@ async fn deleting_an_account_requires_the_password(app: Application) -> laravel:
         .assert_redirect_back_with_errors(&["password"]);
 
     app.assert_model_exists(&user).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn terms_acceptances_belong_to_one_account(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    support::accept_terms(&owner).await?;
+
+    app.get(support::accounts("/settings/account"))
+        .acting_as(&other)
+        .await
+        .assert_inertia()
+        .equals("termsAcceptance", serde_json::Value::Null);
+    let export = app.get(support::accounts("/settings/export")).acting_as(&other).await;
+    let body: serde_json::Value = serde_json::from_str(&export.text())?;
+    assert_eq!(body["terms_acceptances"], serde_json::json!([]));
+    assert!(!TermsAcceptance::is_current(&other).await?);
+
+    app.post(support::accounts("/terms-acceptances"))
+        .acting_as(&other)
+        .form([
+            ("terms", "1"),
+            ("terms_version", app::legal::TERMS.version),
+            ("privacy_policy_version", app::legal::PRIVACY.version),
+            ("user_id", &owner.id.to_string()),
+        ])
+        .await
+        .assert_redirect_to(support::accounts("/authorize"));
+
+    let count = |user: &User| {
+        TermsAcceptance::query()
+            .filter(TermsAcceptance::user_id.eq(user.id))
+            .count()
+    };
+    assert_eq!(count(&owner).await?, 1);
+    assert_eq!(count(&other).await?, 1);
 
     Ok(())
 }

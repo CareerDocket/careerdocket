@@ -2,13 +2,54 @@ import { Form, usePage } from '@inertiajs/react';
 
 import { Button, Card, TextField } from '@/components/ui';
 import AccountsLayout from '@/layouts/AccountsLayout';
+import { formatDateTime, useTimezone } from '@/lib/format';
 import type { SharedProps } from '@/types';
 
-export default function Account() {
+interface Props {
+    termsAcceptance: {
+        current: boolean;
+        version: string;
+        privacyPolicyVersion: string;
+        acceptedAt: string;
+    } | null;
+}
+
+export default function Account({ termsAcceptance }: Props) {
     const { links } = usePage<SharedProps>().props;
+    const timezone = useTimezone();
 
     return (
         <AccountsLayout title="Your data and account">
+            <Card title="Terms and privacy">
+                <div className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                    {termsAcceptance ? (
+                        <p>
+                            You accepted version {termsAcceptance.version} of the Terms of Service on{' '}
+                            {formatDateTime(termsAcceptance.acceptedAt, timezone)}, with version{' '}
+                            {termsAcceptance.privacyPolicyVersion} of the Privacy Policy.
+                        </p>
+                    ) : (
+                        <p>This account hasn’t accepted the Terms of Service yet.</p>
+                    )}
+                    {!termsAcceptance?.current && (
+                        <p>
+                            You’ll be asked to review the current versions the next time you open CareerDocket. You can
+                            export your data or delete your account without accepting them.
+                        </p>
+                    )}
+                    <p className="flex flex-wrap gap-x-4">
+                        <a href={links.terms} className="underline underline-offset-2">
+                            Terms of Service
+                        </a>
+                        <a href={links.privacy} className="underline underline-offset-2">
+                            Privacy Policy
+                        </a>
+                        <a href={links.security} className="underline underline-offset-2">
+                            Security
+                        </a>
+                    </p>
+                </div>
+            </Card>
             <Card title="Export your data">
                 <p className="mb-4 text-sm text-slate-700 dark:text-slate-300">
                     Download every record in your account as JSON, or your applications as a spreadsheet from the

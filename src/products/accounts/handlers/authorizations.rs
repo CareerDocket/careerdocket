@@ -2,9 +2,9 @@ use laravel::auth::MustVerifyEmail;
 use laravel::inertia::{self, HttpResponse};
 use laravel::prelude::*;
 
-use super::{email_verification, password_confirmations};
+use super::{email_verification, password_confirmations, terms_acceptances};
 use crate::config::domains::Product;
-use crate::models::User;
+use crate::models::{TermsAcceptance, User};
 use crate::products::{Destination, handoff};
 
 pub const REMEMBER: &str = "auth.remember";
@@ -41,6 +41,9 @@ pub async fn show(
         Product::App => {
             if !user.has_verified_email() {
                 return inertia::location(route!(email_verification::show)?);
+            }
+            if !TermsAcceptance::is_current(&user).await? {
+                return inertia::location(route!(terms_acceptances::create, "return" = destination.url())?);
             }
         }
         Product::Admin => {

@@ -94,8 +94,9 @@ reviews:
                 isn't intended to ask users to review again.
               - The Accounts JSON export or account deletion made to depend on accepting updated Terms.
               - App routes registered outside the `RequireCurrentTerms` middleware, an App hand-off redeemed without
-                checking `TermsAcceptance::is_current`, or a rollback procedure that could serve a build without the
-                gate.
+                checking `TermsAcceptance::is_current`, a redirect to review that doesn't name the account it was started
+                for, a review that records acceptance while a different account is signed in to Accounts, or a rollback
+                procedure that could serve a build without the gate.
               - Collection of personal information the service doesn't need (such as storing IP addresses or user
                 agents with acceptances).
               - Terms that restrict rights granted by the MIT License, describe paid job seeker features, or present the

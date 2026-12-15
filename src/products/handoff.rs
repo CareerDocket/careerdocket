@@ -119,7 +119,7 @@ pub async fn complete(
     // already spent; Accounts issues a fresh one after the user accepts.
     if product == Product::App && !TermsAcceptance::is_current(&user).await? {
         let destination = crate::products::url(product, &grant.path);
-        return inertia::location(terms_acceptances::review_url(&destination)?);
+        return inertia::location(terms_acceptances::review_url(&destination, &user)?);
     }
 
     auth.login(&user).remember(grant.remember).await?;

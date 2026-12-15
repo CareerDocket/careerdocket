@@ -12,6 +12,7 @@ use crate::products::Destination;
 pub struct Review {
     #[serde(rename = "return")]
     return_to: Option<String>,
+    account: Option<String>,
 }
 
 #[laravel::input]
@@ -23,6 +24,7 @@ pub struct AcceptTerms {
     privacy_policy_version: String,
     #[serde(rename = "return")]
     return_to: Option<String>,
+    account: Option<String>,
 }
 
 impl ValidatesRequest for AcceptTerms {
@@ -35,16 +37,26 @@ impl ValidatesRequest for AcceptTerms {
     }
 }
 
-/// Where a user who hasn't accepted the current documents goes to review them, then on to `destination` (a URL on one
-/// of our products; anything else is dropped by the review page and the hand-off).
-pub fn review_url(destination: &str) -> laravel::Result<String> {
-    route!(create, "return" = destination)
+/// Where `account`, which hasn't accepted the current documents, goes to review them, then on to `destination` (a URL
+/// on one of our products; anything else is dropped by the review page and the hand-off).
+///
+/// Accounts and the App keep separate sessions, so the account the App was serving may not be the one signed in to
+/// Accounts. Naming it binds the review to it: Accounts records nothing while a different account is signed in.
+pub fn review_url(destination: &str, account: &User) -> laravel::Result<String> {
+    route!(create, "return" = destination, "account" = account.id.to_string())
+}
+
+/// Whether the review was started for an account other than the one signed in to Accounts. A review without an
+/// account (opened directly in Accounts) is for the signed-in account.
+fn for_another_account(account: Option<&str>, user: &User) -> bool {
+    account.is_some_and(|account| account != user.id.to_string())
 }
 
 /// Asks an existing account to review Terms that are new to it or have materially changed. Account settings, data
 /// export and account deletion stay available without accepting.
 pub async fn create(Authenticated(user): Authenticated<User>, Query(query): Query<Review>) -> laravel::Result<Page> {
     let return_to = query.return_to.filter(|url| Destination::parse(url).is_some());
+    let another_account = for_another_account(query.account.as_deref(), &user);
     let previous = TermsAcceptance::latest(&user).await?;
     let continue_to = match &return_to {
         Some(url) => route!(authorizations::show, "return" = url)?,
@@ -58,8 +70,9 @@ pub async fn create(Authenticated(user): Authenticated<User>, Query(query): Quer
             continueTo => continue_to,
             current => TermsAcceptance::is_current(&user).await?,
             previousVersion => previous.map(|acceptance| acceptance.terms_version),
-            // Accounts and the App keep separate sessions, so name the account that would accept.
             account => user.email.clone(),
+            boundTo => query.account.filter(|_| !another_account),
+            anotherAccount => another_account,
         },
     ))
 }
@@ -68,6 +81,18 @@ pub async fn store(
     Authenticated(user): Authenticated<User>,
     form: ValidRequest<AcceptTerms>,
 ) -> laravel::Result<Redirect> {
+    // Another account signed in to Accounts after the page was shown: record nothing and explain on the review page.
+    if for_another_account(form.account.as_deref(), &user) {
+        return Ok(match &form.return_to {
+            Some(url) => redirect!(
+                create,
+                "return" = url,
+                "account" = form.account.clone().unwrap_or_default()
+            ),
+            None => redirect!(create, "account" = form.account.clone().unwrap_or_default()),
+        });
+    }
+
     if !TermsAcceptance::is_current(&user).await? {
         // A concurrent submission may have recorded the same acceptance first; that's the outcome we want.
         if let Err(error) = TermsAcceptance::record(&user, AcceptanceContext::Review).await

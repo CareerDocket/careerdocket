@@ -8,8 +8,12 @@ use laravel::testing::prelude::*;
 
 use support::{accounts, app as app_url, location, urlencode, website};
 
-fn review(destination: &str) -> String {
-    accounts(&format!("/terms-acceptances/create?return={}", urlencode(destination)))
+fn review(destination: &str, account: &User) -> String {
+    accounts(&format!(
+        "/terms-acceptances/create?return={}&account={}",
+        urlencode(destination),
+        account.id
+    ))
 }
 
 /// What a deployment that makes new documents active looks like to an account that accepted the previous ones: its
@@ -55,7 +59,7 @@ async fn existing_sessions_without_acceptance_are_sent_to_review(app: Applicatio
     app.get(app_url("/applications?status=applied"))
         .acting_as(&user)
         .await
-        .assert_redirect_to(review(&app_url("/applications?status=applied")));
+        .assert_redirect_to(review(&app_url("/applications?status=applied"), &user));
 
     Ok(())
 }
@@ -75,7 +79,7 @@ async fn outdated_acceptances_do_not_satisfy_the_requirement(app: Application) -
     app.get(app_url("/dashboard"))
         .acting_as(&user)
         .await
-        .assert_redirect_to(review(&app_url("/dashboard")));
+        .assert_redirect_to(review(&app_url("/dashboard"), &user));
 
     Ok(())
 }
@@ -90,7 +94,7 @@ async fn new_documents_apply_to_a_session_that_is_already_open(app: Application)
     app.get(app_url("/dashboard"))
         .acting_as(&user)
         .await
-        .assert_redirect_to(review(&app_url("/dashboard")));
+        .assert_redirect_to(review(&app_url("/dashboard"), &user));
     assert_eq!(
         TermsAcceptance::query()
             .filter(TermsAcceptance::user_id.eq(user.id))
@@ -128,7 +132,7 @@ async fn every_protected_app_route_requires_acceptance(app: Application) -> lara
         .acting_as(&user)
         .form([("name", "Spring search"), ("starts_on", "2027-01-04")])
         .await
-        .assert_redirect_to(review(&app_url("/")));
+        .assert_redirect_to(review(&app_url("/"), &user));
     assert_eq!(app::models::Campaign::query().count().await?, 0);
 
     Ok(())
@@ -144,7 +148,7 @@ async fn grants_issued_before_new_documents_do_not_start_a_session(app: Applicat
 
     app.get(&callback)
         .await
-        .assert_redirect_to(review(&app_url("/applications")))
+        .assert_redirect_to(review(&app_url("/applications"), &user))
         .assert_guest();
     // The grant was spent; replaying it starts nothing either.
     app.get(&callback).await.assert_guest();
@@ -172,7 +176,7 @@ async fn remembered_sign_ins_require_the_current_documents(app: Application) -> 
     app.get(app_url("/dashboard"))
         .with_cookies_from(&signed_in)
         .await
-        .assert_redirect_to(review(&app_url("/dashboard")));
+        .assert_redirect_to(review(&app_url("/dashboard"), &user));
 
     Ok(())
 }
@@ -280,29 +284,71 @@ async fn one_accounts_acceptance_never_admits_another(app: Application) -> larav
     app.get(app_url("/dashboard"))
         .acting_as(&other)
         .await
-        .assert_redirect_to(review(&app_url("/dashboard")));
+        .assert_redirect_to(review(&app_url("/dashboard"), &other));
 
     Ok(())
 }
 
 #[laravel::test]
-async fn the_review_page_names_the_account_that_would_accept(app: Application) -> laravel::Result<()> {
+async fn a_review_started_in_the_app_is_bound_to_that_account(app: Application) -> laravel::Result<()> {
     let in_the_app = User::factory().create().await?;
     let in_accounts = User::factory().create().await?;
+    let destination = app_url("/dashboard");
+    let review_page = review(&destination, &in_the_app);
 
-    let review_page = review(&app_url("/dashboard"));
-    app.get(app_url("/dashboard"))
+    app.get(&destination)
         .acting_as(&in_the_app)
         .await
         .assert_redirect_to(&review_page);
 
+    // Signed in to Accounts as someone else: the page names that account and offers nothing to accept.
     app.get(&review_page)
         .acting_as(&in_accounts)
         .await
         .assert_ok()
         .assert_inertia()
         .component("accounts/TermsReview")
-        .equals("account", in_accounts.email.as_str());
+        .equals("account", in_accounts.email.as_str())
+        .equals("anotherAccount", true)
+        .equals("boundTo", serde_json::Value::Null);
+
+    // A form submitted for the App's account while another is signed in records nothing for either.
+    let in_the_app_id = in_the_app.id.to_string();
+    app.post(accounts("/terms-acceptances"))
+        .acting_as(&in_accounts)
+        .form([
+            ("terms", "1"),
+            ("terms_version", app::legal::TERMS.version),
+            ("privacy_policy_version", app::legal::PRIVACY.version),
+            ("return", destination.as_str()),
+            ("account", in_the_app_id.as_str()),
+        ])
+        .await
+        .assert_redirect_to(&review_page);
+    assert_eq!(TermsAcceptance::query().count().await?, 0);
+
+    // The App's own account sees the form, bound to itself, and its acceptance continues to the App.
+    app.get(&review_page)
+        .acting_as(&in_the_app)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("account", in_the_app.email.as_str())
+        .equals("anotherAccount", false)
+        .equals("boundTo", in_the_app_id.as_str());
+    app.post(accounts("/terms-acceptances"))
+        .acting_as(&in_the_app)
+        .form([
+            ("terms", "1"),
+            ("terms_version", app::legal::TERMS.version),
+            ("privacy_policy_version", app::legal::PRIVACY.version),
+            ("return", destination.as_str()),
+            ("account", in_the_app_id.as_str()),
+        ])
+        .await
+        .assert_redirect_contains(&accounts("/authorize?return="));
+    assert!(TermsAcceptance::is_current(&in_the_app).await?);
+    assert!(!TermsAcceptance::is_current(&in_accounts).await?);
 
     Ok(())
 }

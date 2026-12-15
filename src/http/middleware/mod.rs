@@ -98,7 +98,7 @@ pub async fn require_current_terms(auth: Auth<User>, request: Request, next: Nex
     } else {
         products::url(Product::App, "/")
     };
-    let review = crate::products::accounts::handlers::terms_acceptances::review_url(&destination)?;
+    let review = crate::products::accounts::handlers::terms_acceptances::review_url(&destination, &user)?;
 
     Ok(inertia::location(review)?.into_response())
 }

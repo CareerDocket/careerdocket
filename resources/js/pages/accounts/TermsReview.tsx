@@ -13,12 +13,24 @@ interface Props {
     current: boolean;
     /** The Terms version this account last accepted, or null if it never has. */
     previousVersion: string | null;
-    /** The signed-in Accounts account that accepting records for. */
+    /** The email address of the account signed in to Accounts, which accepting records for. */
     account: string;
+    /** The ID of the account the App asked about, when it is the signed-in account; sent back so the server checks it. */
+    boundTo: string | null;
+    /** Whether the App asked about a different account from the one signed in to Accounts. */
+    anotherAccount: boolean;
 }
 
 /** Asks an existing account to accept Terms that are new to it or have changed, without blocking export or deletion. */
-export default function TermsReview({ returnTo, continueTo, current, previousVersion, account }: Props) {
+export default function TermsReview({
+    returnTo,
+    continueTo,
+    current,
+    previousVersion,
+    account,
+    boundTo,
+    anotherAccount,
+}: Props) {
     const { links } = usePage<SharedProps>().props;
 
     return (
@@ -30,11 +42,16 @@ export default function TermsReview({ returnTo, continueTo, current, previousVer
                     : 'Your account hasn’t accepted the Terms of Service yet. Please review them and the Privacy Policy before you continue.'
             }
         >
-            <p className="mb-4 text-sm">
-                You’re signed in to CareerDocket Accounts as <strong>{account}</strong>, and your answer applies to this
-                account. If that isn’t the account you meant to use, log out below and sign in again.
-            </p>
-            {current ? (
+            {anotherAccount ? (
+                <div role="alert" className="text-sm">
+                    <p className="font-semibold">You’re signed in to Accounts as a different account.</p>
+                    <p className="mt-1">
+                        The App asked you to review the terms for another CareerDocket account, but Accounts is signed
+                        in as <strong>{account}</strong>, so nothing can be accepted here. Log out below, sign in with
+                        the account you use in the App, and open the App again.
+                    </p>
+                </div>
+            ) : current ? (
                 <p className="text-sm">
                     You’ve already accepted the current Terms.{' '}
                     <a href={continueTo} className="underline underline-offset-2">
@@ -46,6 +63,10 @@ export default function TermsReview({ returnTo, continueTo, current, previousVer
                     {({ errors, processing }) => (
                         <>
                             {returnTo && <input type="hidden" name="return" value={returnTo} />}
+                            {boundTo && <input type="hidden" name="account" value={boundTo} />}
+                            <p className="text-sm">
+                                You’re accepting for <strong>{account}</strong>.
+                            </p>
                             <TermsAgreement errors={errors} action="Accept and continue" />
                             <Button disabled={processing}>Accept and continue</Button>
                         </>

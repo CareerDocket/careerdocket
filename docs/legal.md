@@ -123,8 +123,8 @@ access. App review never starts or replaces a session. An expired review session
 than resuming the stale review.
 
 A sign-in callback does not replace an authenticated product session. A grant for the same account and sign-in
-family can continue to its destination without logging in again. A refused callback returns a signed-in user to
-the product's home page, or a guest to the Website to start again. The destination is kept only for the life of
+family can continue to its destination without logging in again. A refused callback returns to the public Website,
+regardless of session state, so retrying requires a deliberate sign-in action. The destination is kept only for the life of
 a valid grant; no expired or spent grant recovers it. A fresh sign-in may also require email verification, after
 which users can reopen their intended page. Losing the destination after a failed sign-in is deliberate; it avoids
 creating a separate session-recovery mechanism.
@@ -132,7 +132,8 @@ creating a separate session-recovery mechanism.
 The review pages, account settings, the JSON export, account deletion, sign-out, sign-in, registration, password reset,
 email verification and the documents themselves are outside the App's Terms-gated routes, so someone who declines is
 never sent round in a loop and keeps all of them. The App's CSV and Excel exports are App routes; the JSON export in
-Accounts contains everything. Suspension is checked first. Administration is not gated by the Terms.
+Accounts contains everything. The review form links to Accounts settings, where the signed-in Accounts user is
+identified before export or deletion. Suspension is checked first. Administration is not gated by the Terms.
 
 ## Deploying and rolling back
 

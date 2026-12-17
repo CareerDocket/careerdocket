@@ -46,7 +46,15 @@ documents the maintainer can approve, not an enterprise legal programme.
 - **Review does not sign the user in again.** A signed-in App user reviews and accepts on the App host, then returns
   directly to the App destination. Accounts reviews before a new App sign-in. Both use the same acceptance logic
   and bind the form to the displayed account; no acceptance is recorded if a different account submits it. Accounts
-  also binds the continuation to the reviewed account. Review routes are authenticated but not Terms-gated.
+  also binds the continuation to the reviewed account. Review routes are authenticated but not Terms-gated. An expired
+  App review session requires a fresh sign-in, not a continuation of the old review.
+- **Sign-in callbacks preserve existing product sessions.** This updates the hand-off in
+  [ADR 0008](0008-products-and-subdomain-routing.md). Grants are single-use, expire after 60 seconds along with their
+  destinations, and cannot be used by revoked families or suspended accounts. If a product already has a session, a
+  grant for the same account and family can continue to its destination without logging in again. Wrong-account,
+  wrong-family, expired or spent grants return to the public Website without initiating another sign-in.
+- **Data rights remain available.** The review form links to Accounts settings instead of downloading data directly.
+  The settings page identifies the signed-in Accounts user before offering export or deletion.
 - **Rollback preserves the gate, and the version ships with the build.** Roll back only to releases that include the
   gate and never across a version change (roll forward with a revert instead); otherwise stop serving the App and
   Accounts hosts. Any change to a document version (Terms or Privacy Policy) is deployed as a cutover with no overlap

@@ -500,7 +500,7 @@ async fn a_spent_grant_keeps_the_current_product_session(app: Application) -> la
         app.get(&callback)
             .with_cookies_from(&session)
             .await
-            .assert_redirect_to(app_url("/dashboard"))
+            .assert_redirect_to(website("/"))
             .assert_authenticated_as(user)
             .assert_session_has("auth.family", "current-family");
     }
@@ -521,7 +521,7 @@ async fn an_expired_grant_does_not_recover_a_private_destination(app: Applicatio
     app.get(&callback)
         .with_cookies_from(&session)
         .await
-        .assert_redirect_to(app_url("/dashboard"))
+        .assert_redirect_to(website("/"))
         .assert_authenticated_as(&user);
     app.get(&callback).await.assert_redirect_to(website("/")).assert_guest();
 
@@ -565,7 +565,7 @@ async fn live_grants_do_not_replace_an_existing_product_session(app: Application
         app.get(&callback)
             .with_cookies_from(&session)
             .await
-            .assert_redirect_to(app_url("/dashboard"))
+            .assert_redirect_to(website("/"))
             .assert_authenticated_as(user)
             .assert_session_has("auth.family", "newer-family")
             .assert_session_has("auth.authorized_at", authorized_at);

@@ -15,11 +15,15 @@ interface Props {
 }
 
 export default function Account({ termsAcceptance }: Props) {
-    const { links } = usePage<SharedProps>().props;
+    const { links, auth } = usePage<SharedProps>().props;
     const timezone = useTimezone();
 
     return (
         <AccountsLayout title="Your data and account">
+            <p className="text-sm text-slate-700 dark:text-slate-300">
+                You're signed in to Accounts as <strong>{auth.user?.email}</strong>. The data export and account
+                deletion below apply to this account.
+            </p>
             <Card title="Terms and privacy">
                 <div className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
                     {termsAcceptance ? (

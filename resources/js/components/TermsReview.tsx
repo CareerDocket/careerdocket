@@ -76,22 +76,16 @@ export default function TermsReview({
             <div className="mt-6 border-t border-slate-200 pt-4 text-sm dark:border-slate-700">
                 <h2 className="font-semibold">Not ready to accept?</h2>
                 <p className="mt-1 text-slate-700 dark:text-slate-300">
-                    You can still download all of your data or delete your account without accepting.
+                    You can download your data or delete your account without accepting. Accounts has its own sign-in.
+                    Make sure the account shown there is the one you intend to manage.
                 </p>
                 <ul className="mt-2 flex flex-col gap-1">
                     {links.account && (
-                        <>
-                            <li>
-                                <a href={links.account.export} className="underline underline-offset-2">
-                                    Download all of your data (JSON)
-                                </a>
-                            </li>
-                            <li>
-                                <a href={links.account.data} className="underline underline-offset-2">
-                                    Your data and account settings
-                                </a>
-                            </li>
-                        </>
+                        <li>
+                            <a href={links.account.data} className="underline underline-offset-2">
+                                Manage your data in Accounts
+                            </a>
+                        </li>
                     )}
                     {links.logout && (
                         <li>

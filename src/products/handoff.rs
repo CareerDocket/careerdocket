@@ -20,7 +20,7 @@ use sha2::{Digest, Sha256};
 
 use crate::config::domains::Product;
 use crate::models::{TermsAcceptance, User};
-use crate::products::{Destination, terms_review};
+use crate::products::terms_review;
 
 pub const FAMILY: &str = "auth.family";
 pub const AUTHORIZED_AT: &str = "auth.authorized_at";
@@ -91,16 +91,7 @@ pub async fn redeem(code: &str, product: Product) -> laravel::Result<Option<Gran
     Ok((grant.product == product && (0..=GRANT_LIFETIME_SECONDS).contains(&age)).then_some(grant))
 }
 
-/// A failed hand-off cannot resume a prior identity or recover a private destination.
-fn product_home(product: Product) -> String {
-    if product == Product::App {
-        Destination::dashboard().url()
-    } else {
-        crate::products::url(product, "/")
-    }
-}
-
-/// Completes sign-in on a product from a grant, or sends the browser back to Accounts.
+/// Completes sign-in on a product from a grant, or returns to a public landing page on refusal.
 pub async fn complete(
     product: Product,
     auth: Auth<User>,
@@ -111,19 +102,14 @@ pub async fn complete(
         laravel::abort!(400, "Sign-in requires HTTPS.");
     }
 
-    let existing = auth.user().await?;
     let Some(grant) = redeem(code, product).await? else {
-        return inertia::location(if existing.is_some() {
-            product_home(product)
-        } else {
-            crate::products::url(Product::Website, "/")
-        });
+        return inertia::location(crate::products::url(Product::Website, "/"));
     };
 
-    if let Some(existing) = existing {
+    if let Some(existing) = auth.user().await? {
         let session = request.session()?;
         if existing.id != grant.user_id || session.get::<String>(FAMILY).as_deref() != Some(grant.family.as_str()) {
-            return inertia::location(product_home(product));
+            return inertia::location(crate::products::url(Product::Website, "/"));
         }
 
         // Same account and family: keep the existing session, including its remember choice and age.

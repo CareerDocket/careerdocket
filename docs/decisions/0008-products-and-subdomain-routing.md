@@ -1,6 +1,6 @@
 # 8. Products on subdomains, with one identity
 
-**Status:** accepted (2026-12-11)
+**Status:** accepted (2026-12-11); sign-in callback behavior is updated by [ADR 0009](0009-terms-acceptance-records.md).
 
 ## Context
 
@@ -58,15 +58,12 @@ Products therefore receive users from Accounts through a hand-off (`src/products
 3. Accounts checks product authorization: a verified email for the App; the administrator role plus a password
    confirmed within 15 minutes for Admin.
 4. Accounts stores a **grant** in the cache under the SHA-256 of a random 64-character code: user, product, path,
-   sign-in family and remember choice. It expires after 60 seconds, and the destination expires with it.
+   sign-in family and remember choice. It expires after 60 seconds.
 5. The browser goes to `<product>/auth/callback?code=…`. Only the code is in the URL; no session ID, user ID or
    destination.
 6. The product redeems the code once (`cache::pull` plus an atomic `cache::add` marker defeats concurrent replay),
-   checks that the grant is for this product and not expired, refuses suspended accounts and revoked families,
-   logs a guest in (which regenerates the session ID), and redirects to the stored path. An existing product session
-   is never replaced: a grant for that account and family continues without another login. A failed callback returns
-   to the product home if signed in, or the Website if a guest; it never recovers an expired destination or silently
-   starts another sign-in. Production requires HTTPS for the hand-off.
+   checks that the grant is for this product and not expired, refuses suspended accounts, logs the user in (which
+   regenerates the session ID), and redirects to the stored path. Production requires HTTPS for the hand-off.
 
 Redirects between products use `inertia::location`, so Inertia visits perform a full page load instead of a
 cross-origin XHR.
@@ -108,8 +105,7 @@ with its path and query. Product detection normalizes the host (lowercase, no po
   explicit routing with non-conflicting path prefixes and a separate URL scheme; it is not implemented, and must not be
   faked by giving every product the same host, which validation rejects.
 - Framework `Authenticate` is used inside Accounts; App and Admin use `RequireSignIn`, because the framework's
-  intended-URL redirect lives in a host-only session. The App's authenticated Terms review uses `Authenticate`
-  because an expired review session should start afresh, not forward the old review URL.
+  intended-URL redirect lives in a host-only session.
 - Laravel Cloud serves all four products from one environment with four custom domains.
 - A demo deployment (for example `CAREERDOCKET_APP_HOST=demo.careerdocket.org`) must use its own `APP_KEY`, database,
   cache, storage, `SESSION_COOKIE` name and mail configuration. Host-only cookies plus a different `APP_KEY` mean

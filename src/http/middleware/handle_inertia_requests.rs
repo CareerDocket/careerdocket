@@ -101,8 +101,6 @@ fn links(product: Option<Product>, signed_in: bool, administrator: bool) -> lara
     if signed_in {
         links["dashboard"] = json!(route!(app::handlers::dashboard::show)?);
         links["jobSearchPreferences"] = json!(route!(app::handlers::job_search_preferences::edit)?);
-        links["applicationsCsv"] = json!(route!(app::handlers::application_exports::show, format = "csv")?);
-        links["applicationsXlsx"] = json!(route!(app::handlers::application_exports::show, format = "xlsx")?);
         links["verifyEmail"] = json!(route!(accounts::email_verification::show)?);
         links["account"] = json!({
             "profile": route!(accounts::profile::edit)?,

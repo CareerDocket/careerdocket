@@ -353,8 +353,6 @@ export interface ProductLinks {
     logout: string | null;
     dashboard?: string;
     jobSearchPreferences?: string;
-    applicationsCsv?: string;
-    applicationsXlsx?: string;
     verifyEmail?: string;
     account?: { profile: string; password: string; preferences: string; data: string; export: string };
     /** Present only for administrators; the server still authorizes every admin request. */

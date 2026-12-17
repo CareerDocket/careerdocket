@@ -112,7 +112,11 @@ pub async fn complete(
             return inertia::location(crate::products::url(Product::Website, "/"));
         }
 
-        // Same account and family: keep the existing session, including its remember choice and age.
+        // A fresh matching Admin grant renews authorization without replacing the session.
+        if product == Product::Admin {
+            session.put(AUTHORIZED_AT, laravel::now().timestamp().as_second());
+        }
+
         let destination = crate::products::url(product, &grant.path);
         if product == Product::App && !TermsAcceptance::is_current(&existing).await? {
             return inertia::location(terms_review::review_url(Product::App, &destination, &existing)?);

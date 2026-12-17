@@ -56,8 +56,8 @@ export default function Account({ termsAcceptance }: Props) {
             </Card>
             <Card title="Export your data">
                 <p className="mb-4 text-sm text-slate-700 dark:text-slate-300">
-                    Download every record in your account as JSON, or your applications as a spreadsheet from the
-                    CareerDocket app.
+                    Download every record for the account shown above as JSON. CSV and Excel exports are available on
+                    the App’s Applications page for the account signed in there.
                 </p>
                 <div className="flex flex-wrap gap-2">
                     <a
@@ -65,18 +65,6 @@ export default function Account({ termsAcceptance }: Props) {
                         className="rounded-md border border-slate-300 px-3.5 py-2 text-sm font-medium dark:border-slate-600"
                     >
                         Download all data (JSON)
-                    </a>
-                    <a
-                        href={links.applicationsCsv}
-                        className="rounded-md border border-slate-300 px-3.5 py-2 text-sm font-medium dark:border-slate-600"
-                    >
-                        Applications (CSV)
-                    </a>
-                    <a
-                        href={links.applicationsXlsx}
-                        className="rounded-md border border-slate-300 px-3.5 py-2 text-sm font-medium dark:border-slate-600"
-                    >
-                        Applications (Excel)
                     </a>
                 </div>
             </Card>

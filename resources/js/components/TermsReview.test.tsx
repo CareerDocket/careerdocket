@@ -15,6 +15,8 @@ vi.mock('@inertiajs/react', () => ({
                     data: 'https://accounts.example.test/settings/account',
                     export: 'https://accounts.example.test/settings/export',
                 },
+                applicationsCsv: 'https://app.example.test/applications/export?format=csv',
+                applicationsXlsx: 'https://app.example.test/applications/export?format=xlsx',
                 terms: 'https://example.test/terms',
                 privacy: 'https://example.test/privacy',
                 security: 'https://example.test/security',
@@ -59,5 +61,12 @@ describe('data rights from Terms review', () => {
         expect(html).toContain('accounts-user@example.test');
         expect(html).toContain('href="/settings/export"');
         expect(html.indexOf('accounts-user@example.test')).toBeLessThan(html.indexOf('href="/settings/export"'));
+    });
+
+    it('does not initiate spreadsheet downloads from Accounts', () => {
+        const html = renderToStaticMarkup(<Account termsAcceptance={null} />);
+
+        expect(html).toContain('href="/settings/export"');
+        expect(html).not.toContain('/applications/export');
     });
 });

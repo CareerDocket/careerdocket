@@ -356,6 +356,70 @@ async fn an_admin_callback_never_replaces_an_existing_session(app: Application) 
 }
 
 #[laravel::test]
+async fn a_fresh_matching_admin_grant_renews_authorization_without_replacing_the_session(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    user.grant_administrator().await?;
+    app.freeze_second();
+    let destination = admin("/users");
+    let authorize_url = accounts(&format!("/authorize?return={}", urlencode(&destination)));
+    let accounts_session = serde_json::json!({
+        "auth.family": "admin-family",
+        "auth.password_confirmed_at": laravel::now().timestamp().as_second(),
+    });
+
+    let first_callback = location(
+        &app.get(&authorize_url)
+            .acting_as(&user)
+            .with_session(accounts_session.clone())
+            .await,
+    );
+    let session = app.get(&first_callback).await;
+    session.assert_authenticated_as(&user);
+
+    let fresh_callback = location(
+        &app.get(&authorize_url)
+            .acting_as(&user)
+            .with_session(accounts_session)
+            .await,
+    );
+    app.travel(1.seconds());
+    let authorized_at = laravel::now().timestamp().as_second();
+
+    let renewed = app
+        .get(&fresh_callback)
+        .with_cookies_from(&session)
+        .with_session(serde_json::json!({
+            "auth.authorized_at": authorized_at - 9 * 3600,
+            "test.session_marker": "preserved",
+        }))
+        .await;
+    renewed
+        .assert_redirect_to(&destination)
+        .assert_authenticated_as(&user)
+        .assert_session_has("auth.family", "admin-family")
+        .assert_session_has("auth.authorized_at", authorized_at)
+        .assert_session_has("test.session_marker", "preserved");
+
+    app.get(&destination)
+        .with_cookies_from(&renewed)
+        .await
+        .assert_ok()
+        .assert_authenticated_as(&user);
+
+    app.travel(1.seconds());
+    app.get(&fresh_callback)
+        .with_cookies_from(&renewed)
+        .await
+        .assert_redirect_to(website("/"))
+        .assert_authenticated_as(&user)
+        .assert_session_has("auth.authorized_at", authorized_at);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn refused_admin_callbacks_do_not_restart_an_expired_admin_sign_in(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     user.grant_administrator().await?;
@@ -372,15 +436,17 @@ async fn refused_admin_callbacks_do_not_restart_an_expired_admin_sign_in(app: Ap
     session.assert_authenticated_as(&user);
 
     // Keep an authenticated session but simulate an expired Admin authorization.
+    let expired_at = laravel::now().timestamp().as_second() - 9 * 3600;
     let refused = app
         .get(&callback)
         .with_cookies_from(&session)
-        .with_session(serde_json::json!({ "auth.authorized_at": laravel::now().timestamp().as_second() - 9 * 3600 }))
+        .with_session(serde_json::json!({ "auth.authorized_at": expired_at }))
         .await;
     refused
         .assert_redirect_to(website("/"))
         .assert_authenticated_as(&user)
-        .assert_session_has("auth.family", "admin-family");
+        .assert_session_has("auth.family", "admin-family")
+        .assert_session_has("auth.authorized_at", expired_at);
 
     app.get(location(&refused)).await.assert_ok();
 

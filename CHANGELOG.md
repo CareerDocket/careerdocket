@@ -45,8 +45,9 @@ All notable changes to CareerDocket are documented here. The format follows
   every protected request, including existing and remembered sign-ins, and App hand-offs check on issuance and
   redemption. Existing App users review and accept in their current session, without another sign-in grant. Both
   review forms are bound to the account shown; Accounts also checks the continuation. A failed sign-in callback
-  returns to the public Website without restarting sign-in. The JSON export and account deletion in Accounts never require
-  accepting; the App's CSV and Excel exports need the current Terms like the rest of the App.
+  returns to the public Website without restarting sign-in. A matching Admin grant renews Admin authorization without
+  replacing its session. The JSON export and account deletion in Accounts never require accepting; CSV and Excel
+  downloads are offered on the App's Applications page and need the current Terms like the rest of the App.
 - Public website: a redesigned homepage and pages for features, job seekers, employment assistance, about, open
   source, roadmap, community, support and FAQ, all on the Website product with a shared layout, responsive navigation,
   light and dark appearance, and screenshots of the fictional demonstration account. Pages have server-rendered

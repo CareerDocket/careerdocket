@@ -261,7 +261,12 @@ async fn declining_keeps_sign_out_export_deletion_and_the_documents(app: Applica
     app.get(accounts("/settings/account"))
         .acting_as(&user)
         .await
-        .assert_ok();
+        .assert_ok()
+        .assert_inertia()
+        .equals("auth.user.email", user.email.as_str())
+        .equals("links.account.export", accounts("/settings/export"))
+        .missing("links.applicationsCsv")
+        .missing("links.applicationsXlsx");
     app.get(accounts("/settings/export")).acting_as(&user).await.assert_ok();
     app.post(app_url("/logout"))
         .acting_as(&user)

@@ -51,10 +51,12 @@ documents the maintainer can approve, not an enterprise legal programme.
 - **Sign-in callbacks preserve existing product sessions.** This updates the hand-off in
   [ADR 0008](0008-products-and-subdomain-routing.md). Grants are single-use, expire after 60 seconds along with their
   destinations, and cannot be used by revoked families or suspended accounts. If a product already has a session, a
-  grant for the same account and family can continue to its destination without logging in again. Wrong-account,
-  wrong-family, expired or spent grants return to the public Website without initiating another sign-in.
+  grant for the same account and family can continue to its destination without logging in again. A valid matching
+  Admin grant also renews the Admin authorization timestamp. Wrong-account, wrong-family, expired or spent grants
+  return to the public Website without initiating another sign-in.
 - **Data rights remain available.** The review form links to Accounts settings instead of downloading data directly.
-  The settings page identifies the signed-in Accounts user before offering export or deletion.
+  The settings page identifies the signed-in Accounts user before offering JSON export or deletion. CSV and Excel
+  downloads stay on the App's Applications page and use its own signed-in account.
 - **Rollback preserves the gate, and the version ships with the build.** Roll back only to releases that include the
   gate and never across a version change (roll forward with a revert instead); otherwise stop serving the App and
   Accounts hosts. Any change to a document version (Terms or Privacy Policy) is deployed as a cutover with no overlap

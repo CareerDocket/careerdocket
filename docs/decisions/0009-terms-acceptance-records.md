@@ -43,9 +43,10 @@ documents the maintainer can approve, not an enterprise legal programme.
   `/authorize`, before a grant is issued. Account settings, the JSON export, deletion, sign-out, sign-in and recovery
   stay available without accepting, so declining can't cause a redirect loop. Suspension is checked first.
   Administration is not gated.
-- **The review is bound to the account that started it.** Accounts and the App keep separate sessions, so each
-  redirect to review names the account it was started for, and the form and its continuation carry the account shown.
-  Accounts records nothing and issues no grant while a different account is signed in to it.
+- **Review does not sign the user in again.** A signed-in App user reviews and accepts on the App host, then returns
+  directly to the App destination. Accounts reviews before a new App sign-in. Both use the same acceptance logic
+  and bind the form to the displayed account; no acceptance is recorded if a different account submits it. Accounts
+  also binds the continuation to the reviewed account. Review routes are authenticated but not Terms-gated.
 - **Rollback preserves the gate, and the version ships with the build.** Roll back only to releases that include the
   gate and never across a version change (roll forward with a revert instead); otherwise stop serving the App and
   Accounts hosts. Any change to a document version (Terms or Privacy Policy) is deployed as a cutover with no overlap

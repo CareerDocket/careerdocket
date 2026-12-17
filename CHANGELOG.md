@@ -42,9 +42,10 @@ All notable changes to CareerDocket are documented here. The format follows
   server-controlled versions and timestamps in a new append-only `terms_acceptances` table, shown in account settings
   and included in the JSON export. Existing accounts, which have no acceptance, and accounts that accepted an earlier
   version of the Terms must accept the current Terms before using the App (a Privacy Policy update doesn't ask again): the App's `RequireCurrentTerms` middleware checks
-  every request, including existing and remembered sign-ins, and Accounts checks again when it issues and redeems an
-  App hand-off. A review is bound to the account it was shown for, so Accounts records nothing and hands nothing to the
-  App while a different account is signed in there. The JSON export and account deletion in Accounts never require
+  every protected request, including existing and remembered sign-ins, and App hand-offs check on issuance and
+  redemption. Existing App users review and accept in their current session, without another sign-in grant. Both
+  review forms are bound to the account shown; Accounts also checks the continuation. A failed sign-in callback
+  returns to a safe landing page rather than trying to recover an expired destination. The JSON export and account deletion in Accounts never require
   accepting; the App's CSV and Excel exports need the current Terms like the rest of the App.
 - Public website: a redesigned homepage and pages for features, job seekers, employment assistance, about, open
   source, roadmap, community, support and FAQ, all on the Website product with a shared layout, responsive navigation,

@@ -64,7 +64,8 @@ are `DATE` columns because users think in days.
 - Fill structs (`#[laravel::input(fills = ...)]`) prevent mass assignment of `user_id` and other columns.
 - The App requires an acceptance of the current Terms version (`TermsAcceptance::is_current`) on
   every protected request (`RequireCurrentTerms`) and when redeeming a sign-in grant; Accounts also checks before
-  issuing one. Otherwise users go to the review page in Accounts. Settings, the JSON export and deletion (all in Accounts) don't require it;
+  issuing one. Existing App sessions review in place; guests review in Accounts before sign-in. Both share the same
+  acceptance logic. Settings, the JSON export and deletion (all in Accounts) don't require it;
   the App's CSV and Excel exports do, because they are in the App.
 - Administration uses Spatie Permission's `administrator` role through the app-owned `models::Role`
   (UUID role, permission and account keys), granted only via `admins:grant`. `AdminPolicy::access`

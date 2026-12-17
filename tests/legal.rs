@@ -325,6 +325,7 @@ async fn accepting_on_review_records_it_and_continues(app: Application) -> larav
             ("terms", "1"),
             ("terms_version", legal::TERMS.version),
             ("privacy_policy_version", legal::PRIVACY.version),
+            ("account", user.id.to_string().as_str()),
             ("return", destination.as_str()),
         ])
         .await
@@ -364,6 +365,7 @@ async fn a_new_version_asks_again_and_keeps_the_earlier_acceptance(app: Applicat
             ("terms", "1"),
             ("terms_version", legal::TERMS.version),
             ("privacy_policy_version", legal::PRIVACY.version),
+            ("account", user.id.to_string().as_str()),
         ])
         .await
         .assert_redirect_to(accounts(&format!("/authorize?account={}", user.id)));
@@ -407,6 +409,7 @@ async fn accepting_again_does_not_duplicate_a_current_acceptance(app: Applicatio
             ("terms", "1"),
             ("terms_version", legal::TERMS.version),
             ("privacy_policy_version", legal::PRIVACY.version),
+            ("account", user.id.to_string().as_str()),
         ])
         .await
         .assert_redirect_to(accounts(&format!("/authorize?account={}", user.id)));
@@ -419,10 +422,12 @@ async fn accepting_again_does_not_duplicate_a_current_acceptance(app: Applicatio
 #[laravel::test]
 async fn review_rejects_a_missing_agreement_or_stale_versions(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    let account = user.id.to_string();
     let current = [
         ("terms", "1"),
         ("terms_version", legal::TERMS.version),
         ("privacy_policy_version", legal::PRIVACY.version),
+        ("account", account.as_str()),
     ];
 
     for (field, value) in [

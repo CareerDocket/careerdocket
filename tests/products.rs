@@ -154,7 +154,7 @@ async fn grants_are_single_use(app: Application) -> laravel::Result<()> {
 
     let replay = app.get(&callback).await;
     replay.assert_guest();
-    assert!(location(&replay).starts_with(&accounts("/authorize")));
+    replay.assert_redirect_to(website("/"));
 
     Ok(())
 }
@@ -305,6 +305,68 @@ async fn administration_requires_a_recent_password_confirmation(app: Application
         .await
         .assert_redirect_to(admin("/users"))
         .assert_authenticated_as(&user);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_admin_callback_never_replaces_an_existing_session(app: Application) -> laravel::Result<()> {
+    let original = User::factory().create().await?;
+    original.grant_administrator().await?;
+    let successor = User::factory().create().await?;
+    successor.grant_administrator().await?;
+    app.freeze_second();
+    let destination = admin("/users");
+    let response = app
+        .get(accounts(&format!("/authorize?return={}", urlencode(&destination))))
+        .acting_as(&original)
+        .with_session(serde_json::json!({
+            "auth.family": "original-family",
+            "auth.password_confirmed_at": laravel::now().timestamp().as_second(),
+        }))
+        .await;
+    let callback = location(&response);
+    assert!(callback.starts_with(&admin("/auth/callback?code=")));
+
+    let successor_callback = location(
+        &app.get(accounts(&format!("/authorize?return={}", urlencode(&destination))))
+            .acting_as(&successor)
+            .with_session(serde_json::json!({
+                "auth.family": "newer-admin-family",
+                "auth.password_confirmed_at": laravel::now().timestamp().as_second(),
+            }))
+            .await,
+    );
+    let session = app.get(&successor_callback).await;
+    session.assert_authenticated_as(&successor);
+    let authorized_at = laravel::now().timestamp().as_second();
+    app.travel(1.seconds());
+
+    for _ in 0..2 {
+        app.get(&callback)
+            .with_cookies_from(&session)
+            .await
+            .assert_redirect_to(admin("/"))
+            .assert_authenticated_as(&successor)
+            .assert_session_has("auth.family", "newer-admin-family")
+            .assert_session_has("auth.authorized_at", authorized_at);
+    }
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn signing_out_revokes_pending_grants(app: Application) -> laravel::Result<()> {
+    let user = User::factory().accepted_terms().create().await?;
+    let callback = location(&authorize(&app, &user, &app_url("/applications")).await);
+
+    app.post(accounts("/logout"))
+        .acting_as(&user)
+        .with_session(serde_json::json!({ "auth.family": "family-for-tests" }))
+        .await
+        .assert_guest();
+
+    app.get(&callback).await.assert_redirect_to(website("/")).assert_guest();
 
     Ok(())
 }

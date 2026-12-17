@@ -282,6 +282,7 @@ async fn terms_acceptances_belong_to_one_account(app: Application) -> laravel::R
             ("terms_version", app::legal::TERMS.version),
             ("privacy_policy_version", app::legal::PRIVACY.version),
             ("user_id", &owner.id.to_string()),
+            ("account", &other.id.to_string()),
         ])
         .await
         .assert_redirect_to(support::accounts(&format!("/authorize?account={}", other.id)));

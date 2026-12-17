@@ -3,10 +3,8 @@
 //! Session cookies are host-only, so a session on Accounts doesn't authenticate App or Admin.
 //! After signing in, Accounts issues a *grant*: a random, single-use code that expires in a
 //! minute and is bound to one product. The browser carries only the code to that product's
-//! callback, which redeems it and starts its own session. The destination path stays on the
-//! server, in the grant, and for ten minutes after the code expires the code still recovers that
-//! destination (never a session), so a failed callback can return the browser there through
-//! Accounts.
+//! callback. The destination is retained only for the lifetime of the grant. A callback never
+//! replaces an existing product session.
 //!
 //! Every session that descends from one sign-in shares a *family*. Signing out anywhere revokes
 //! the family, and each product ends its session on its next request (`ensure_family_is_active`)...
@@ -22,15 +20,12 @@ use sha2::{Digest, Sha256};
 
 use crate::config::domains::Product;
 use crate::models::{TermsAcceptance, User};
-use crate::products::Destination;
-use crate::products::accounts::handlers::{authorizations, terms_acceptances};
+use crate::products::{Destination, terms_review};
 
 pub const FAMILY: &str = "auth.family";
 pub const AUTHORIZED_AT: &str = "auth.authorized_at";
 
 const GRANT_LIFETIME_SECONDS: i64 = 60;
-/// How long after a code expires it still recovers its destination for the fallback.
-const RECOVERY_SECONDS: i64 = 10 * 60;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Grant {
@@ -63,14 +58,6 @@ pub async fn issue(user: &User, product: Product, path: &str, family: &str, reme
     };
 
     let key = grant_key(&code);
-    // Where the grant goes, kept apart from the grant so a failed callback can recover it whether the grant expired,
-    // was spent, or is being redeemed by another request at that moment.
-    cache::put(
-        &format!("{key}:destination"),
-        serde_json::to_string(&(product, path))?,
-        (GRANT_LIFETIME_SECONDS + RECOVERY_SECONDS).seconds(),
-    )
-    .await?;
     cache::put(&key, serde_json::to_string(&grant)?, GRANT_LIFETIME_SECONDS.seconds()).await?;
 
     let callback = match product {
@@ -104,35 +91,12 @@ pub async fn redeem(code: &str, product: Product) -> laravel::Result<Option<Gran
     Ok((grant.product == product && (0..=GRANT_LIFETIME_SECONDS).contains(&age)).then_some(grant))
 }
 
-/// The path a refused code was going to on `product`, if it was issued for it and expired no more than
-/// `RECOVERY_SECONDS` ago (or was spent). Never a session: only where to send the browser next.
-async fn refused_destination(code: &str, product: Product) -> laravel::Result<Option<String>> {
-    if code.len() != 64 || !code.chars().all(|c| c.is_ascii_alphanumeric()) {
-        return Ok(None);
-    }
-    let Some(stored) = cache::get::<String>(&format!("{}:destination", grant_key(code))).await? else {
-        return Ok(None);
-    };
-    let (granted_for, path): (Product, String) = serde_json::from_str(&stored)?;
-
-    Ok((granted_for == product).then_some(path))
-}
-
-/// Where to send a browser whose grant expired or was spent: back through Accounts to the same destination on this
-/// product and, if this product is already signed in, for that same account, so a different account signed in to
-/// Accounts since can't take over this session. Accounts validates both, as it does for every hand-off.
-async fn fallback(product: Product, auth: &Auth<User>, code: &str) -> laravel::Result<String> {
-    let destination = refused_destination(code, product)
-        .await?
-        .map(|path| crate::products::url(product, &path))
-        .filter(|url| Destination::parse(url).is_some_and(|destination| destination.product == product));
-    let account = auth.user().await?.map(|user| user.id.to_string());
-
-    match (destination, account) {
-        (Some(url), Some(account)) => route!(authorizations::show, "return" = url, "account" = account),
-        (Some(url), None) => route!(authorizations::show, "return" = url),
-        (None, Some(account)) => route!(authorizations::show, "account" = account),
-        (None, None) => route!(authorizations::show),
+/// A failed hand-off cannot resume a prior identity or recover a private destination.
+fn product_home(product: Product) -> String {
+    if product == Product::App {
+        Destination::dashboard().url()
+    } else {
+        crate::products::url(product, "/")
     }
 }
 
@@ -147,9 +111,33 @@ pub async fn complete(
         laravel::abort!(400, "Sign-in requires HTTPS.");
     }
 
+    let existing = auth.user().await?;
     let Some(grant) = redeem(code, product).await? else {
-        return inertia::location(fallback(product, &auth, code).await?);
+        return inertia::location(if existing.is_some() {
+            product_home(product)
+        } else {
+            crate::products::url(Product::Website, "/")
+        });
     };
+
+    if let Some(existing) = existing {
+        let session = request.session()?;
+        if existing.id != grant.user_id || session.get::<String>(FAMILY).as_deref() != Some(grant.family.as_str()) {
+            return inertia::location(product_home(product));
+        }
+
+        // Same account and family: keep the existing session, including its remember choice and age.
+        let destination = crate::products::url(product, &grant.path);
+        if product == Product::App && !TermsAcceptance::is_current(&existing).await? {
+            return inertia::location(terms_review::review_url(Product::App, &destination, &existing)?);
+        }
+        return inertia::location(destination);
+    }
+
+    if is_revoked(&grant.family).await? {
+        return inertia::location(crate::products::url(Product::Website, "/"));
+    }
+
     let Some(user) = User::find(grant.user_id).await? else {
         return inertia::location(crate::products::url(Product::Website, "/"));
     };
@@ -160,7 +148,7 @@ pub async fn complete(
     // already spent; Accounts issues a fresh one after the user accepts.
     if product == Product::App && !TermsAcceptance::is_current(&user).await? {
         let destination = crate::products::url(product, &grant.path);
-        return inertia::location(terms_acceptances::review_url(&destination, &user)?);
+        return inertia::location(terms_review::review_url(Product::Accounts, &destination, &user)?);
     }
 
     auth.login(&user).remember(grant.remember).await?;

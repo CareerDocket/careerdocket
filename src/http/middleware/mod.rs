@@ -75,10 +75,9 @@ pub async fn require_sign_in(auth: Auth<User>, request: Request, next: Next) -> 
     Ok(inertia::location(accounts)?.into_response())
 }
 
-/// Keeps the App behind the Terms and Privacy Policy in effect now, on every request, so sessions that already exist
-/// and remembered sign-ins are covered too, not only new hand-offs from Accounts. It sends the user to Accounts to
-/// review them, and Accounts' own pages (settings, export, deletion, sign-out) never pass through here, so a user who
-/// declines can't be sent round in a loop.
+/// Keeps protected App routes behind the Terms in effect now, so sessions that already exist
+/// and remembered sign-ins are covered too, not only new hand-offs from Accounts. The review uses the existing
+/// App session and is outside this middleware, as are account settings, export, deletion and sign-out.
 #[middleware]
 pub async fn require_current_terms(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
     let Some(user) = auth.user().await? else {
@@ -98,7 +97,7 @@ pub async fn require_current_terms(auth: Auth<User>, request: Request, next: Nex
     } else {
         products::url(Product::App, "/")
     };
-    let review = crate::products::accounts::handlers::terms_acceptances::review_url(&destination, &user)?;
+    let review = crate::products::terms_review::review_url(Product::App, &destination, &user)?;
 
     Ok(inertia::location(review)?.into_response())
 }

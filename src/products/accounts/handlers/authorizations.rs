@@ -5,7 +5,7 @@ use laravel::prelude::*;
 use super::{email_verification, password_confirmations, terms_acceptances};
 use crate::config::domains::Product;
 use crate::models::{TermsAcceptance, User};
-use crate::products::{Destination, handoff};
+use crate::products::{Destination, handoff, terms_review};
 
 pub const REMEMBER: &str = "auth.remember";
 pub const PASSWORD_CONFIRMED_AT: &str = "auth.password_confirmed_at";
@@ -37,7 +37,7 @@ pub async fn show(
         .as_deref()
         .and_then(Destination::parse)
         .unwrap_or_else(Destination::dashboard);
-    if terms_acceptances::for_another_account(query.account.as_deref(), &user) {
+    if terms_review::for_another_account(query.account.as_deref(), &user) {
         let account = query.account.unwrap_or_default();
         return inertia::location(route!(
             terms_acceptances::create,
@@ -54,7 +54,7 @@ pub async fn show(
                 return inertia::location(route!(email_verification::show)?);
             }
             if !TermsAcceptance::is_current(&user).await? {
-                return inertia::location(terms_acceptances::review_url(&destination.url(), &user)?);
+                return inertia::location(terms_review::review_url(Product::Accounts, &destination.url(), &user)?);
             }
         }
         Product::Admin => {

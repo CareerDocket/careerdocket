@@ -15,3 +15,4 @@ pub mod referrals;
 pub mod reminders;
 pub mod reports;
 pub mod sessions;
+pub mod terms_acceptances;

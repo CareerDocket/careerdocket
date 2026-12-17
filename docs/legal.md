@@ -22,7 +22,7 @@ enterprise document set.
 | Routes, head metadata, sitemap | `PAGES` in `src/products/website/routes.rs` |
 | Operator name and contact | `CAREERDOCKET_OPERATOR_NAME`, `CAREERDOCKET_LEGAL_CONTACT` (`src/config/legal.rs`) |
 | Acceptance records | `terms_acceptances` table, `models::TermsAcceptance` |
-| Registration checkbox and review page | `TermsAgreement.tsx`, `accounts/auth/Register.tsx`, `accounts/TermsReview.tsx` |
+| Registration checkbox and review page | `TermsAgreement.tsx`, `accounts/auth/Register.tsx`, shared `TermsReview.tsx`, `src/products/terms_review.rs` |
 | Infrastructure, providers and operations | `docs/deployment/` (not the public documents) |
 
 Every product receives the document metadata and the operator in the shared `legal` prop, and links to the pages in
@@ -110,21 +110,27 @@ path uses) at three points:
 2. **Grant redemption** (`handoff::complete`): a grant issued before new Terms took effect doesn't start an App session.
 3. **Accounts' hand-off** (`/authorize`), before a grant is issued.
 
-A user without a current acceptance is sent to `/terms-acceptances/create` on Accounts with the App URL they asked
-for (or the App root after a form submission, which is never replayed). Accepting records a `review` row and continues
-through `/authorize`. Nothing is ever accepted on a user's behalf.
+An already signed-in App user reviews at `/terms-acceptances/create` on the App, using that same session.
+Accepting records a `review` row and redirects directly to the requested App page (the App root after a blocked form
+submission, which is never replayed). A user who has not yet signed in to the App reviews in Accounts before the
+ordinary sign-in grant is issued. Both routes use the same form and acceptance logic. Nothing is accepted on
+anyone's behalf.
 
-**The account that reviews.** Accounts and the App keep separate host-only sessions, so the account using the App may
-not be the one signed in to Accounts. Every redirect to review names the account it was started for (its UUID in the
-`account` parameter; an identifier, never authorization). If a different account is signed in to Accounts, the review
-page explains the mismatch, offers nothing to accept and offers to log out. Otherwise the form and the link onward
-carry the account shown, and the server checks it again: accepting records nothing, and `/authorize` issues no grant,
-if another account has signed in to Accounts since. If a sign-in grant has expired or was already used, the product
-sends the browser back through Accounts to the same destination (kept on the server for ten minutes after the grant expires) and, if
-it is still signed in, for that same account, so the fallback can't switch it to whoever is signed in to Accounts now.
+**The account that reviews.** Every review is bound to the account shown on the form. The server requires that
+account's identifier on submission and compares it to the authenticated user. If the account changed, nothing is
+recorded; the page explains the mismatch. Accounts also binds its continuation to that user before granting App
+access. App review never starts or replaces a session. An expired review session requires a fresh sign-in rather
+than resuming the stale review.
 
-The review page, account settings, the JSON export, account deletion, sign-out, sign-in, registration, password reset,
-email verification and the documents themselves are outside the App's protected routes, so someone who declines is
+A sign-in callback does not replace an authenticated product session. A grant for the same account and sign-in
+family can continue to its destination without logging in again. A refused callback returns a signed-in user to
+the product's home page, or a guest to the Website to start again. The destination is kept only for the life of
+a valid grant; no expired or spent grant recovers it. A fresh sign-in may also require email verification, after
+which users can reopen their intended page. Losing the destination after a failed sign-in is deliberate; it avoids
+creating a separate session-recovery mechanism.
+
+The review pages, account settings, the JSON export, account deletion, sign-out, sign-in, registration, password reset,
+email verification and the documents themselves are outside the App's Terms-gated routes, so someone who declines is
 never sent round in a loop and keeps all of them. The App's CSV and Excel exports are App routes; the JSON export in
 Accounts contains everything. Suspension is checked first. Administration is not gated by the Terms.
 

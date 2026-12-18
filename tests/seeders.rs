@@ -1,4 +1,4 @@
-use app::models::User;
+use app::models::{AcceptanceContext, TermsAcceptance, User};
 use app::seeders;
 use laravel::testing::prelude::*;
 
@@ -10,6 +10,9 @@ async fn the_demo_seeder_creates_a_separate_fictional_account(app: Application) 
         .await?
         .expect("the demo account exists");
     assert!(demo.name.contains("fictional"));
+    // Nobody has agreed to anything on the demo account's behalf; a tester accepts the Terms like anyone else.
+    assert!(!TermsAcceptance::is_current(&demo).await?);
+    TermsAcceptance::record(&demo, AcceptanceContext::Review).await?;
 
     app.get("/dashboard")
         .acting_as(&demo)

@@ -9,8 +9,8 @@ pub use handle_inertia_requests::HandleInertiaRequests;
 
 use crate::config::deployment::Deployment;
 use crate::config::domains::{DomainSettings, Product, normalize_host};
-use crate::models::User;
-use crate::products::{self, handoff};
+use crate::models::{TermsAcceptance, User};
+use crate::products::{self, handoff, terms_review};
 
 /// Signs out an account an administrator suspended, on its next request...
 #[middleware]
@@ -73,6 +73,22 @@ pub async fn require_sign_in(auth: Auth<User>, request: Request, next: Next) -> 
     )?;
 
     Ok(inertia::location(accounts)?.into_response())
+}
+
+/// Keeps protected App routes behind the Terms in effect now, so sessions that already exist
+/// and remembered sign-ins are covered too, not only new hand-offs from Accounts. The review uses the existing
+/// App session and is outside this middleware, as are account settings, export, deletion and sign-out. The request
+/// isn't kept: after accepting, the user continues to the dashboard.
+#[middleware]
+pub async fn require_current_terms(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
+    let Some(user) = auth.user().await? else {
+        return Ok(next.run(request).await);
+    };
+    if TermsAcceptance::is_current(&user).await? {
+        return Ok(next.run(request).await);
+    }
+
+    Ok(inertia::location(terms_review::url(Product::App)?)?.into_response())
 }
 
 /// Administration needs the administrator role on every request, and a sign-in to
@@ -168,5 +184,6 @@ pub use discourage_indexing as DiscourageIndexing;
 pub use ensure_account_is_active as EnsureAccountIsActive;
 pub use ensure_family_is_active as EnsureFamilyIsActive;
 pub use require_administrator as RequireAdministrator;
+pub use require_current_terms as RequireCurrentTerms;
 pub use require_sign_in as RequireSignIn;
 pub use security_policy as SecurityPolicy;

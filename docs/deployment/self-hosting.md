@@ -33,6 +33,20 @@ only, and responses ask search engines not to index the site (`X-Robots-Tag: noi
 tag). Those robots directives are a request to crawlers, not access control. Give a test copy its own database, keys
 and mail credentials, and never load production data into it.
 
+## Your legal documents
+
+Your installation is operated by you, not by CareerDocket's maintainers, who never receive or control its data. You are
+responsible for your own privacy practices, data retention, terms and infrastructure providers. The Privacy Policy and
+Terms of Service in this repository are approved for CareerDocket's own hosted service; review them before relying on
+them. Because they are approved, a production installation (`CAREERDOCKET_ENVIRONMENT=production`, the default) won't
+start until `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` are set.
+
+Set `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` (an email address or an `https://` URL) so the
+documents name you. To publish your own text, edit `resources/js/pages/website/{PrivacyPolicy,TermsOfService,Security}.tsx`
+and version and approve them in `src/legal.rs`. A new Terms version asks registered users to accept it on their next
+App request, including those already signed in (see [legal.md](../legal.md#versions-and-approval)). Terms acceptance
+is recorded only in your own database.
+
 ## With Docker Compose
 
 ```sh
@@ -76,7 +90,10 @@ Copy `target/release/careerdocket`, `public/`, `resources/views/` and `storage/`
 ## Upgrades
 
 Back up the database, deploy the new build, run `careerdocket migrate --force`, then restart the web server and worker.
-Migrations are forward-only.
+Migrations are forward-only. To go back to an earlier build, follow the rules in
+[legal.md](../legal.md#deploying-and-rolling-back): don't serve the App or Accounts from a build without the Terms
+acceptance gate, and don't go back across a change to a legal document's version. Deploy a release that changes a
+document version with every instance stopped, so old and new builds never serve traffic together.
 
 ## Backups
 

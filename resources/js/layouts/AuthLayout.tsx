@@ -2,6 +2,7 @@ import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import { Brand } from '@/components/Brand';
+import { LegalLinks } from '@/components/LegalLinks';
 import { Toast } from '@/components/Toast';
 import { useAppearance } from '@/hooks/useAppearance';
 import type { SharedProps } from '@/types';
@@ -39,6 +40,7 @@ export default function AuthLayout({
                         )}
                         <div className="mt-6">{children}</div>
                     </div>
+                    <LegalLinks className="mt-6 flex justify-center" />
                 </div>
             </main>
             <Toast />

@@ -31,6 +31,7 @@ mod referral;
 mod reminder;
 mod requirement;
 mod role;
+mod terms_acceptance;
 mod user;
 mod user_preference;
 
@@ -55,5 +56,6 @@ pub use referral::{Referral, ReferralPolicy, ReferralSource, Suitability};
 pub use reminder::{Reminder, ReminderKind, ReminderPolicy};
 pub use requirement::Requirement;
 pub use role::{Permission, Role};
+pub use terms_acceptance::{AcceptanceContext, TermsAcceptance};
 pub use user::{AdminPolicy, User, UserFactory};
 pub use user_preference::{Appearance, UserPreference};

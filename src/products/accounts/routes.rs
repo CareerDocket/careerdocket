@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use super::handlers::{
     account, authorizations, data_exports, email_verification, password, password_confirmations, password_reset_links,
-    password_resets, preferences, profile, registrations, sessions,
+    password_resets, preferences, profile, registrations, sessions, terms_acceptances,
 };
 
 pub fn routes(route: &mut Router) {
@@ -53,5 +53,7 @@ pub fn routes(route: &mut Router) {
         route.get("/settings/account", account::edit);
         route.delete("/settings/account", account::destroy);
         route.get("/settings/export", data_exports::show);
+        route.get("/terms-acceptances/create", terms_acceptances::create);
+        route.post("/terms-acceptances", terms_acceptances::store);
     });
 }

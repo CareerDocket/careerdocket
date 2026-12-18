@@ -76,6 +76,40 @@ reviews:
               - New user tables, per-product copies of shared models or services, separate databases, internal HTTP
                 calls between products, or new microservices.
 
+        - path: '{src/legal.rs,src/config/legal.rs,src/models/terms_acceptance.rs,src/products/accounts/handlers/{registrations,terms_acceptances,authorizations}.rs,src/products/handoff.rs,src/products/terms_review.rs,src/products/app/handlers/terms_acceptances.rs,src/products/app/routes.rs,src/http/middleware/mod.rs,resources/js/pages/website/{PrivacyPolicy,TermsOfService,Security}.tsx,resources/js/components/{TermsAgreement,TermsReview,LegalLinks}.tsx,resources/js/components/website/LegalDocument.tsx,docs/legal.md,docs/privacy.md}'
+          instructions: |
+              Legal documents and Terms acceptance (docs/legal.md, ADR 0009). Flag:
+              - Privacy, security or retention statements that don't match the code (data collected, cookies, emails,
+                logs, sessions, deletion, export, backups, providers), and code changes that make an existing statement
+                untrue without updating the documents.
+              - Unverified legal or compliance claims: certifications, audits, legal review, compliance with named laws, a
+                governing jurisdiction, fixed retention periods, operational practices the code or the maintainer
+                doesn't support, or an operator identity that the maintainer hasn't provided.
+              - Infrastructure detail (specific vendors, regions, architecture) in the public documents beyond what
+                the law requires; it belongs in docs/deployment/. Gaps written as plain bracketed text instead of
+                `<Placeholder>`, or an approved document that still has a placeholder.
+              - Any description of CareerDocket Foundation Inc. as existing, operating the service, or having nonprofit
+                or tax-exempt status, or of donations as tax-deductible.
+              - Registration or review forms that don't require the unchecked Terms checkbox on the server, accept a
+                version from the client without checking it against `src/legal.rs`, take timestamps from the client,
+                pre-check consent, or bundle optional emails or other optional processing into the agreement.
+              - Acceptance recorded outside `TermsAcceptance::record`, backfilled for existing accounts, updated or
+                deleted (history is append-only, removed only with the account), a Terms version change that isn't
+                intended to ask users to accept again, or a Privacy Policy update made to require accepting the Terms.
+              - The Accounts JSON export or account deletion made to depend on accepting updated Terms.
+              - App routes other than sign-in, sign-out and authenticated Terms review registered outside the
+                `RequireCurrentTerms` middleware, an App hand-off redeemed without checking `TermsAcceptance::is_current`,
+                acceptance recorded for anyone other than the authenticated user, or a rollback procedure that could
+                serve a build without the gate. CareerDocket doesn't support switching between accounts: don't ask for
+                account-mismatch screens, account parameters on review or hand-off URLs, or destinations preserved
+                through Terms review (docs/legal.md).
+              - Collection of personal information the service doesn't need (such as storing IP addresses or user
+                agents with acceptances).
+              - Terms that restrict rights granted by the MIT License, describe paid job seeker features, or present the
+                planned employer marketplace or other reserved products as available.
+              - Changes that undermine free job seeker functionality or let self-hosted installations depend on a
+                central acceptance service.
+
         - path: 'src/analytics.rs'
           instructions: |
               Analytics must use effective dates and the reporting cutoff, never `created_at`, to decide what a period

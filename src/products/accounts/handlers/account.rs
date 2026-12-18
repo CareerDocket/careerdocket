@@ -6,7 +6,7 @@ use laravel::validation::ValidRequest;
 
 use crate::audit;
 use crate::config::domains::Product;
-use crate::models::User;
+use crate::models::{TermsAcceptance, User};
 use crate::products::{self, handoff};
 
 #[laravel::input]
@@ -18,8 +18,21 @@ pub struct DeleteAccount {
     confirmation: String,
 }
 
-pub async fn edit() -> Page {
-    inertia::render("accounts/settings/Account", props! {})
+pub async fn edit(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
+    let acceptance = TermsAcceptance::latest(&user).await?;
+    let current = TermsAcceptance::is_current(&user).await?;
+
+    Ok(inertia::render(
+        "accounts/settings/Account",
+        props! {
+            termsAcceptance => acceptance.map(|acceptance| serde_json::json!({
+                "current": current,
+                "version": acceptance.terms_version,
+                "privacyPolicyVersion": acceptance.privacy_policy_version,
+                "acceptedAt": acceptance.accepted_at,
+            })),
+        },
+    ))
 }
 
 /// Deletes the account and, through cascading foreign keys, every record the user owns...

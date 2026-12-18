@@ -31,6 +31,24 @@ All notable changes to CareerDocket are documented here. The format follows
 
 ### Added
 
+- Legal pages on the Website: the Privacy Policy (`/privacy`) and Terms of Service (`/terms`), approved by the
+  maintainer as version 2026-12-15 and effective 2026-12-15, and a Security page (`/security`) kept up to date without
+  versions. Plain-English text, a table of contents and a testing-environment notice on beta, staging and demo. Links
+  in the website footer, sign-in and registration pages, account settings, the App and the Support page.
+  `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` name an installation's operator; unset, the documents
+  show a placeholder, and a production server won't start with approved documents and no operator.
+- Terms acceptance (ADR 0009): registration requires agreeing to the Terms of Service (an unchecked checkbox, validated
+  on the server against the current version) and acknowledges the Privacy Policy. Acceptances are recorded with
+  server-controlled versions and timestamps in a new append-only `terms_acceptances` table, shown in account settings
+  and included in the JSON export. Existing accounts, which have no acceptance, and accounts that accepted an earlier
+  version of the Terms must accept the current Terms before using the App (a Privacy Policy update doesn't ask again): the App's `RequireCurrentTerms` middleware checks
+  every protected request, including existing and remembered sign-ins, and App hand-offs check on issuance and
+  redemption. Existing App users review and accept in their current session, without another sign-in grant, and
+  continue to the dashboard; users not yet signed in to the App review in Accounts first. A review form left open for
+  a different account is refused. A failed sign-in callback
+  returns to the public Website without restarting sign-in. A matching Admin grant renews Admin authorization without
+  replacing its session. The JSON export and account deletion in Accounts never require accepting; CSV and Excel
+  downloads are offered on the App's Applications page and need the current Terms like the rest of the App.
 - Public website: a redesigned homepage and pages for features, job seekers, employment assistance, about, open
   source, roadmap, community, support and FAQ, all on the Website product with a shared layout, responsive navigation,
   light and dark appearance, and screenshots of the fictional demonstration account. Pages have server-rendered

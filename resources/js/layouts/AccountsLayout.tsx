@@ -2,6 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import { Brand, SkipLink } from '@/components/Brand';
+import { LegalLinks } from '@/components/LegalLinks';
 import { Toast } from '@/components/Toast';
 import { useAppearance } from '@/hooks/useAppearance';
 import type { SharedProps } from '@/types';
@@ -76,6 +77,9 @@ export default function AccountsLayout({ title, children }: { title: string; chi
                     <div className="flex flex-col gap-6">{children}</div>
                 </div>
             </main>
+            <footer className="mx-auto max-w-5xl border-t border-slate-200 px-4 py-6 dark:border-slate-800 print:hidden">
+                <LegalLinks />
+            </footer>
             <Toast />
         </>
     );

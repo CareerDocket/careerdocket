@@ -1,6 +1,6 @@
 # 8. Products on subdomains, with one identity
 
-**Status:** accepted (2026-12-11)
+**Status:** accepted (2026-12-11); sign-in callback behavior is updated by [ADR 0009](0009-terms-acceptance-records.md).
 
 ## Context
 

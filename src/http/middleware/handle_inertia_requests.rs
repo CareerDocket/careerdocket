@@ -4,7 +4,9 @@ use serde_json::json;
 
 use crate::config::deployment::Deployment;
 use crate::config::domains::Product;
+use crate::config::legal::LegalSettings;
 use crate::config::website::WebsiteSettings;
+use crate::legal;
 use crate::models::{User, UserPreference};
 use crate::products::{self, accounts, admin, app, website};
 use crate::support::dates;
@@ -51,6 +53,12 @@ impl inertia::Middleware for HandleInertiaRequests {
             product => product,
             environment => Deployment::current(),
             links => links(product, user.is_some(), administrator)?,
+            legal => json!({
+                "operator": laravel::config().section::<LegalSettings>().operator(),
+                "terms": legal::TERMS,
+                "privacy": legal::PRIVACY,
+                "security": legal::SECURITY,
+            }),
             auth => auth,
             clock => json!({ "now": now, "today": today }),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
@@ -85,13 +93,14 @@ fn links(product: Option<Product>, signed_in: bool, administrator: bool) -> lara
         "openApp": route!(accounts::authorizations::show)?,
         "logout": logout,
         "donate": laravel::config().section::<WebsiteSettings>().donation_link(),
+        "terms": products::url(Product::Website, legal::TERMS.path),
+        "privacy": products::url(Product::Website, legal::PRIVACY.path),
+        "security": products::url(Product::Website, legal::SECURITY.path),
     });
 
     if signed_in {
         links["dashboard"] = json!(route!(app::handlers::dashboard::show)?);
         links["jobSearchPreferences"] = json!(route!(app::handlers::job_search_preferences::edit)?);
-        links["applicationsCsv"] = json!(route!(app::handlers::application_exports::show, format = "csv")?);
-        links["applicationsXlsx"] = json!(route!(app::handlers::application_exports::show, format = "xlsx")?);
         links["verifyEmail"] = json!(route!(accounts::email_verification::show)?);
         links["account"] = json!({
             "profile": route!(accounts::profile::edit)?,

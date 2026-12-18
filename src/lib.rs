@@ -8,6 +8,7 @@ pub mod events;
 pub mod exports;
 pub mod http;
 pub mod jobs;
+pub mod legal;
 pub mod listeners;
 pub mod mail;
 pub mod models;

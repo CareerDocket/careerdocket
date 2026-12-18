@@ -158,26 +158,37 @@ export function SelectField({
     );
 }
 
+/** A checkbox whose hint and validation message are announced with it. It is never pre-checked unless asked. */
 export function Checkbox({
     label,
     hint,
+    error,
     ...props
-}: { label: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
+}: { label: string; hint?: string; error?: string } & InputHTMLAttributes<HTMLInputElement>) {
     const id = useId();
 
     return (
-        <div className="flex items-start gap-2">
-            <input
-                id={id}
-                type="checkbox"
-                value="1"
-                {...props}
-                className="mt-0.5 size-4 rounded border-slate-400 accent-brand-700"
-            />
-            <label htmlFor={id} className="text-sm text-slate-800 dark:text-slate-200">
-                {label}
-                {hint && <span className="block text-xs text-slate-600 dark:text-slate-400">{hint}</span>}
-            </label>
+        <div className="flex flex-col gap-1">
+            <div className="flex items-start gap-2">
+                <input
+                    id={id}
+                    type="checkbox"
+                    value="1"
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? `${id}-error` : undefined}
+                    {...props}
+                    className="mt-0.5 size-4 rounded border-slate-400 accent-brand-700"
+                />
+                <label htmlFor={id} className="text-sm text-slate-800 dark:text-slate-200">
+                    {label}
+                    {hint && <span className="block text-xs text-slate-600 dark:text-slate-400">{hint}</span>}
+                </label>
+            </div>
+            {error && (
+                <p id={`${id}-error`} className="text-sm text-red-700 dark:text-red-400">
+                    {error}
+                </p>
+            )}
         </div>
     );
 }

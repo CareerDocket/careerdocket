@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 
 import { Brand, SkipLink } from '@/components/Brand';
+import { LegalLinks } from '@/components/LegalLinks';
 import { Toast } from '@/components/Toast';
 import { useAppearance } from '@/hooks/useAppearance';
 import type { SharedProps } from '@/types';
@@ -101,6 +102,7 @@ export default function AppLayout({ title, children }: { title: string; children
                                 )}
                             </div>
                         )}
+                        <LegalLinks className={user ? '' : 'mt-auto'} />
                     </div>
                 </aside>
                 <main

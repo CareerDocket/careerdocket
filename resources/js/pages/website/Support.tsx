@@ -75,7 +75,41 @@ export default function Support() {
                 />
             </Section>
 
-            <Section id="support-project" title="Support the project">
+            <Section id="legal" title="Privacy, terms and security">
+                <FeatureGrid
+                    features={[
+                        {
+                            title: 'Privacy Policy',
+                            description: (
+                                <>
+                                    What the hosted service keeps, why, and how to export or delete it.{' '}
+                                    <InlineLink href="/privacy">Read the Privacy Policy</InlineLink>
+                                </>
+                            ),
+                        },
+                        {
+                            title: 'Terms of Service',
+                            description: (
+                                <>
+                                    The rules for the hosted service, separate from the MIT License.{' '}
+                                    <InlineLink href="/terms">Read the Terms</InlineLink>
+                                </>
+                            ),
+                        },
+                        {
+                            title: 'Security',
+                            description: (
+                                <>
+                                    How accounts are protected and how to report a vulnerability.{' '}
+                                    <InlineLink href="/security">Read about security</InlineLink>
+                                </>
+                            ),
+                        },
+                    ]}
+                />
+            </Section>
+
+            <Section id="support-project" tone="muted" title="Support the project">
                 <FeatureGrid
                     features={[
                         {

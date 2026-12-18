@@ -4,8 +4,8 @@ use serde_json::json;
 
 use crate::models::{
     ApplicationActivity, ApplicationStatusChange, AssistanceActivity, AssistanceProvider, BarrierCategory, Campaign,
-    Employer, EmployerContact, EmploymentBarrier, Interview, JobApplication, Opportunity, Referral, Reminder, User,
-    UserPreference,
+    Employer, EmployerContact, EmploymentBarrier, Interview, JobApplication, Opportunity, Referral, Reminder,
+    TermsAcceptance, User, UserPreference,
 };
 
 /// Every record the user owns, as JSON, so they can take their data elsewhere...
@@ -31,6 +31,7 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<R
         "barrier_categories": BarrierCategory::query().filter(BarrierCategory::user_id.eq(id)).order_by(BarrierCategory::id).get().await?,
         "employment_barriers": EmploymentBarrier::query().filter(EmploymentBarrier::user_id.eq(id)).order_by(EmploymentBarrier::id).get().await?,
         "reminders": Reminder::query().filter(Reminder::user_id.eq(id)).order_by(Reminder::id).get().await?,
+        "terms_acceptances": TermsAcceptance::query().filter(TermsAcceptance::user_id.eq(id)).order_by(TermsAcceptance::id).get().await?,
     });
 
     let name = format!("careerdocket-data-{}.json", laravel::time::today());

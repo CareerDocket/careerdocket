@@ -18,7 +18,7 @@ async fn opportunity_for(user: &User) -> laravel::Result<Opportunity> {
 
 #[laravel::test]
 async fn users_can_record_an_application_quickly(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let opportunity = opportunity_for(&user).await?;
     let today = laravel::time::today().to_string();
     let opportunity_id = opportunity.id.to_string();
@@ -68,7 +68,7 @@ async fn users_can_record_an_application_quickly(app: Application) -> laravel::R
 
 #[laravel::test]
 async fn a_submitted_application_needs_a_submission_date(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let opportunity = opportunity_for(&user).await?;
     let opportunity_id = opportunity.id.to_string();
 
@@ -88,7 +88,7 @@ async fn a_submitted_application_needs_a_submission_date(app: Application) -> la
 
 #[laravel::test]
 async fn status_changes_update_the_application_and_its_history_together(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (_, _, application) = support::application(&user, laravel::time::today()).await?;
 
     app.post(format!("/applications/{}/status", application.id))
@@ -113,7 +113,7 @@ async fn status_changes_update_the_application_and_its_history_together(app: App
 
 #[laravel::test]
 async fn closed_applications_can_be_reopened(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (_, _, application) = support::application(&user, laravel::time::today()).await?;
     let url = format!("/applications/{}/status", application.id);
 
@@ -137,7 +137,7 @@ async fn closed_applications_can_be_reopened(app: Application) -> laravel::Resul
 
 #[laravel::test]
 async fn status_changes_cannot_be_dated_in_the_future(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (_, _, application) = support::application(&user, laravel::time::today()).await?;
 
     app.post(format!("/applications/{}/status", application.id))
@@ -152,7 +152,7 @@ async fn status_changes_cannot_be_dated_in_the_future(app: Application) -> larav
 
 #[laravel::test]
 async fn activities_get_a_default_communication_type(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (_, _, application) = support::application(&user, support::date("2026-11-02")).await?;
 
     app.post(format!("/applications/{}/activities", application.id))
@@ -175,7 +175,7 @@ async fn activities_get_a_default_communication_type(app: Application) -> larave
 
 #[laravel::test]
 async fn uncertain_communication_can_stay_unclassified(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (_, _, application) = support::application(&user, support::date("2026-11-02")).await?;
 
     app.post(format!("/applications/{}/activities", application.id))
@@ -198,7 +198,7 @@ async fn uncertain_communication_can_stay_unclassified(app: Application) -> lara
 
 #[laravel::test]
 async fn a_human_response_completes_the_follow_up_reminder(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let opportunity = opportunity_for(&user).await?;
     let opportunity_id = opportunity.id.to_string();
 
@@ -234,7 +234,7 @@ async fn a_human_response_completes_the_follow_up_reminder(app: Application) -> 
 
 #[laravel::test]
 async fn activities_cannot_be_recorded_in_the_future(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (_, _, application) = support::application(&user, laravel::time::today()).await?;
 
     app.post(format!("/applications/{}/activities", application.id))
@@ -249,7 +249,7 @@ async fn activities_cannot_be_recorded_in_the_future(app: Application) -> larave
 
 #[laravel::test]
 async fn the_application_page_shows_its_timeline(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (_, _, application) = support::application(&user, laravel::time::today()).await?;
 
     app.get(format!("/applications/{}", application.id))
@@ -267,7 +267,7 @@ async fn the_application_page_shows_its_timeline(app: Application) -> laravel::R
 
 #[laravel::test]
 async fn opportunities_not_pursued_need_a_reason(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let employer = Employer::factory().for_(Employer::user, &user).create().await?;
     let employer_id = employer.id.to_string();
 
@@ -326,8 +326,8 @@ fn opportunity_form<'a>(employer_id: &'a str, pursuit: &'a str, reason: &'a str)
 
 #[laravel::test]
 async fn duplicate_employers_are_detected_within_an_account(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
-    let other = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
+    let other = User::factory().accepted_terms().create().await?;
 
     app.post("/employers")
         .acting_as(&other)

@@ -20,7 +20,7 @@ fn local() -> Application {
 }
 
 async fn administrator() -> laravel::Result<User> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     user.grant_administrator().await?;
 
     Ok(user)
@@ -28,7 +28,7 @@ async fn administrator() -> laravel::Result<User> {
 
 #[laravel::test(app = beta)]
 async fn every_product_identifies_beta_and_asks_not_to_be_indexed(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let administrator = administrator().await?;
 
     app.get(website("/"))

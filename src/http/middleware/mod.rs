@@ -10,7 +10,7 @@ pub use handle_inertia_requests::HandleInertiaRequests;
 use crate::config::deployment::Deployment;
 use crate::config::domains::{DomainSettings, Product, normalize_host};
 use crate::models::{TermsAcceptance, User};
-use crate::products::{self, handoff};
+use crate::products::{self, handoff, terms_review};
 
 /// Signs out an account an administrator suspended, on its next request...
 #[middleware]
@@ -77,7 +77,8 @@ pub async fn require_sign_in(auth: Auth<User>, request: Request, next: Next) -> 
 
 /// Keeps protected App routes behind the Terms in effect now, so sessions that already exist
 /// and remembered sign-ins are covered too, not only new hand-offs from Accounts. The review uses the existing
-/// App session and is outside this middleware, as are account settings, export, deletion and sign-out.
+/// App session and is outside this middleware, as are account settings, export, deletion and sign-out. The request
+/// isn't kept: after accepting, the user continues to the dashboard.
 #[middleware]
 pub async fn require_current_terms(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
     let Some(user) = auth.user().await? else {
@@ -87,19 +88,7 @@ pub async fn require_current_terms(auth: Auth<User>, request: Request, next: Nex
         return Ok(next.run(request).await);
     }
 
-    let path = request
-        .uri()
-        .path_and_query()
-        .map_or("/", |path| path.as_str())
-        .to_owned();
-    let destination = if request.method().as_str() == "GET" {
-        products::url(Product::App, &path)
-    } else {
-        products::url(Product::App, "/")
-    };
-    let review = crate::products::terms_review::review_url(Product::App, &destination, &user)?;
-
-    Ok(inertia::location(review)?.into_response())
+    Ok(inertia::location(terms_review::url(Product::App)?)?.into_response())
 }
 
 /// Administration needs the administrator role on every request, and a sign-in to

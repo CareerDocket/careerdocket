@@ -117,11 +117,8 @@ pub async fn complete(
             session.put(AUTHORIZED_AT, laravel::now().timestamp().as_second());
         }
 
-        let destination = crate::products::url(product, &grant.path);
-        if product == Product::App && !TermsAcceptance::is_current(&existing).await? {
-            return inertia::location(terms_review::review_url(Product::App, &destination, &existing)?);
-        }
-        return inertia::location(destination);
+        // The App's own middleware asks this session to review the Terms if it needs to.
+        return inertia::location(crate::products::url(product, &grant.path));
     }
 
     if is_revoked(&grant.family).await? {
@@ -134,11 +131,10 @@ pub async fn complete(
     if user.is_suspended() {
         laravel::abort!(403, "This account has been suspended.");
     }
-    // A grant issued before new documents took effect must not start an App session without them. The grant is
-    // already spent; Accounts issues a fresh one after the user accepts.
+    // A grant issued before new Terms took effect must not start an App session. The grant is already spent;
+    // Accounts issues a fresh one, to the dashboard, after the user accepts.
     if product == Product::App && !TermsAcceptance::is_current(&user).await? {
-        let destination = crate::products::url(product, &grant.path);
-        return inertia::location(terms_review::review_url(Product::Accounts, &destination, &user)?);
+        return inertia::location(terms_review::url(Product::Accounts)?);
     }
 
     auth.login(&user).remember(grant.remember).await?;

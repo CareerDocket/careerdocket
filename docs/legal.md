@@ -110,31 +110,32 @@ path uses) at three points:
 2. **Grant redemption** (`handoff::complete`): a grant issued before new Terms took effect doesn't start an App session.
 3. **Accounts' hand-off** (`/authorize`), before a grant is issued.
 
-An already signed-in App user reviews at `/terms-acceptances/create` on the App, using that same session.
-Accepting records a `review` row and redirects directly to the requested App page (the App root after a blocked form
-submission, which is never replayed). A user who has not yet signed in to the App reviews in Accounts before the
-ordinary sign-in grant is issued. Both routes use the same form and acceptance logic. Nothing is accepted on
-anyone's behalf.
+An already signed-in App user reviews at `/terms-acceptances/create` on the App, using that same session, and
+accepting takes them to the App dashboard. A user who has not yet signed in to the App reviews at the same path on
+Accounts, and accepting continues through the ordinary `/authorize` hand-off to the dashboard. Both routes use the
+same form and acceptance logic (`products::terms_review`), and acceptance is recorded against the authenticated user.
+Nothing is accepted on anyone's behalf.
 
-**The account that reviews.** Every review is bound to the account shown on the form. The server requires that
-account's identifier on submission and compares it to the authenticated user. If the account changed, nothing is
-recorded; the page explains the mismatch. Accounts also binds its continuation to that user before granting App
-access. App review never starts or replaces a session. An expired review session requires a fresh sign-in rather
-than resuming the stale review.
+Review is a prerequisite, not a way back to a page. The page that was requested isn't carried through the review, a
+blocked request (a form submission or a download) is never replayed, and accepting never starts a download. After
+accepting, users can reopen the page they wanted.
+
+The form carries the signed-in account's identifier, and the server refuses it with a validation error if it doesn't
+match the authenticated user. That only stops a form left open in another tab across a sign-out and sign-in from
+accepting for the new account; CareerDocket doesn't support switching between accounts.
 
 A sign-in callback does not replace an authenticated product session. A grant for the same account and sign-in
-family can continue to its destination without logging in again; a valid matching Admin grant also renews Admin
-authorization. A refused callback returns to the public Website, regardless of session state, so retrying requires
-a deliberate sign-in action. The destination is kept only for the life of a valid grant; no expired or spent grant
-recovers it. A fresh sign-in may also require email verification, after
-which users can reopen their intended page. Losing the destination after a failed sign-in is deliberate; it avoids
-creating a separate session-recovery mechanism.
+family can continue to its destination without logging in again (the App then asks for review if it needs one); a
+valid matching Admin grant also renews Admin authorization. A refused callback returns to the public Website,
+regardless of session state, so retrying requires a deliberate sign-in action. The destination is kept only for the
+life of a valid grant; no expired or spent grant recovers it.
 
 The review pages, account settings, the JSON export, account deletion, sign-out, sign-in, registration, password reset,
 email verification and the documents themselves are outside the App's Terms-gated routes, so someone who declines is
 never sent round in a loop and keeps all of them. CSV and Excel downloads are offered only on the App's Applications
-page; the JSON export in Accounts contains everything. The review form links to Accounts settings, where the signed-in
-Accounts user is identified before export or deletion. Suspension is checked first. Administration is not gated by the Terms.
+page; the JSON export in Accounts contains everything. The review page links to Accounts settings for export or
+deletion rather than starting a download. Every export is scoped to the authenticated user. Suspension is checked
+first. Administration is not gated by the Terms.
 
 ## Deploying and rolling back
 

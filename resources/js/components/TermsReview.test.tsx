@@ -9,7 +9,7 @@ import TermsReview from './TermsReview';
 vi.mock('@inertiajs/react', () => ({
     usePage: () => ({
         props: {
-            auth: { user: { email: 'accounts-user@example.test' }, preferences: { timezone: 'UTC' } },
+            auth: { user: null, preferences: { timezone: 'UTC' } },
             links: {
                 account: {
                     data: 'https://accounts.example.test/settings/account',
@@ -37,33 +37,26 @@ vi.mock('@/layouts/AccountsLayout', () => ({
 }));
 
 describe('data rights from Terms review', () => {
-    it('opens account settings for confirmation instead of downloading from a different product session', () => {
+    it('links to account settings instead of starting a download', () => {
         const html = renderToStaticMarkup(
-            <TermsReview
-                returnTo={null}
-                continueTo="/dashboard"
-                current={false}
-                previousVersion={null}
-                account="app-user@example.test"
-                boundTo="app-user"
-                anotherAccount={false}
-            />,
+            <TermsReview continueTo="/dashboard" current={false} previousVersion={null} account="app-user" />,
         );
 
         expect(html).toContain('href="https://accounts.example.test/settings/account"');
-        expect(html).toContain('Accounts has its own sign-in');
+        expect(html).not.toContain('/settings/export');
+        expect(html).not.toContain('/applications/export');
+    });
+
+    it('offers only a link to continue once the current Terms are accepted', () => {
+        const html = renderToStaticMarkup(
+            <TermsReview continueTo="/dashboard" current previousVersion="2026-12-15" account="app-user" />,
+        );
+
+        expect(html).toContain('href="/dashboard"');
         expect(html).not.toContain('/settings/export');
     });
 
-    it('identifies the signed-in Accounts user before offering a data export', () => {
-        const html = renderToStaticMarkup(<Account termsAcceptance={null} />);
-
-        expect(html).toContain('accounts-user@example.test');
-        expect(html).toContain('href="/settings/export"');
-        expect(html.indexOf('accounts-user@example.test')).toBeLessThan(html.indexOf('href="/settings/export"'));
-    });
-
-    it('does not initiate spreadsheet downloads from Accounts', () => {
+    it('offers the JSON export in Accounts but no spreadsheet downloads', () => {
         const html = renderToStaticMarkup(<Account termsAcceptance={null} />);
 
         expect(html).toContain('href="/settings/export"');

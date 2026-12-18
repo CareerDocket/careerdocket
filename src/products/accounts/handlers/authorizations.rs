@@ -2,7 +2,7 @@ use laravel::auth::MustVerifyEmail;
 use laravel::inertia::{self, HttpResponse};
 use laravel::prelude::*;
 
-use super::{email_verification, password_confirmations, terms_acceptances};
+use super::{email_verification, password_confirmations};
 use crate::config::domains::Product;
 use crate::models::{TermsAcceptance, User};
 use crate::products::{Destination, handoff, terms_review};
@@ -17,9 +17,6 @@ const ADMIN_CONFIRMATION_SECONDS: i64 = 15 * 60;
 pub struct Authorization {
     #[serde(rename = "return")]
     return_to: Option<String>,
-    /// The account a Terms review was completed for. If another account has signed in to Accounts since, no grant is
-    /// issued: the review page explains the mismatch instead.
-    account: Option<String>,
 }
 
 /// Sends a signed-in user on to a product they may use, by way of a single-use grant.
@@ -37,14 +34,6 @@ pub async fn show(
         .as_deref()
         .and_then(Destination::parse)
         .unwrap_or_else(Destination::dashboard);
-    if terms_review::for_another_account(query.account.as_deref(), &user) {
-        let account = query.account.unwrap_or_default();
-        return inertia::location(route!(
-            terms_acceptances::create,
-            "return" = destination.url(),
-            "account" = account
-        )?);
-    }
     let session = request.session()?;
 
     match destination.product {
@@ -54,7 +43,7 @@ pub async fn show(
                 return inertia::location(route!(email_verification::show)?);
             }
             if !TermsAcceptance::is_current(&user).await? {
-                return inertia::location(terms_review::review_url(Product::Accounts, &destination.url(), &user)?);
+                return inertia::location(terms_review::url(Product::Accounts)?);
             }
         }
         Product::Admin => {

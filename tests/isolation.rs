@@ -285,7 +285,7 @@ async fn terms_acceptances_belong_to_one_account(app: Application) -> laravel::R
             ("account", &other.id.to_string()),
         ])
         .await
-        .assert_redirect_to(support::accounts(&format!("/authorize?account={}", other.id)));
+        .assert_redirect_to(support::accounts("/authorize"));
 
     let count = |user: &User| {
         TermsAcceptance::query()

@@ -271,27 +271,16 @@ async fn accounts_without_current_terms_review_them_before_the_app(app: Applicat
         .get(accounts(&format!("/authorize?return={destination}")))
         .acting_as(&user)
         .await;
-    let location = response.header("location").expect("a redirect").to_owned();
-    assert!(
-        location.starts_with(&accounts("/terms-acceptances/create?return=")),
-        "{location}"
-    );
+    response.assert_redirect_to(accounts("/terms-acceptances/create"));
 
-    app.get(&location)
+    app.get(accounts("/terms-acceptances/create"))
         .acting_as(&user)
         .await
         .assert_ok()
         .assert_inertia()
         .component("accounts/TermsReview")
-        .equals("returnTo", destination.as_str())
-        .equals(
-            "continueTo",
-            accounts(&format!(
-                "/authorize?return={}&account={}",
-                support::urlencode(&destination),
-                user.id
-            )),
-        )
+        .missing("returnTo")
+        .equals("continueTo", accounts("/authorize"))
         .equals("current", false)
         .equals("previousVersion", serde_json::Value::Null);
 
@@ -306,8 +295,8 @@ async fn the_review_page_ignores_destinations_outside_our_products(app: Applicat
         .acting_as(&user)
         .await
         .assert_inertia()
-        .equals("returnTo", serde_json::Value::Null)
-        .equals("continueTo", accounts(&format!("/authorize?account={}", user.id)));
+        .missing("returnTo")
+        .equals("continueTo", accounts("/authorize"));
 
     Ok(())
 }
@@ -329,8 +318,7 @@ async fn accepting_on_review_records_it_and_continues(app: Application) -> larav
             ("return", destination.as_str()),
         ])
         .await
-        .assert_redirect_contains(&accounts("/authorize?return="))
-        .assert_redirect_contains("applications");
+        .assert_redirect_to(accounts("/authorize"));
 
     let recorded = acceptances(&user).await?;
     assert_eq!(recorded.len(), 1);
@@ -368,7 +356,7 @@ async fn a_new_version_asks_again_and_keeps_the_earlier_acceptance(app: Applicat
             ("account", user.id.to_string().as_str()),
         ])
         .await
-        .assert_redirect_to(accounts(&format!("/authorize?account={}", user.id)));
+        .assert_redirect_to(accounts("/authorize"));
 
     let recorded = acceptances(&user).await?;
     assert_eq!(recorded.len(), 2);
@@ -412,7 +400,7 @@ async fn accepting_again_does_not_duplicate_a_current_acceptance(app: Applicatio
             ("account", user.id.to_string().as_str()),
         ])
         .await
-        .assert_redirect_to(accounts(&format!("/authorize?account={}", user.id)));
+        .assert_redirect_to(accounts("/authorize"));
 
     assert_eq!(acceptances(&user).await?.len(), 1);
 

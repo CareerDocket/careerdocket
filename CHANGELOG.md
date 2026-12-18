@@ -43,8 +43,9 @@ All notable changes to CareerDocket are documented here. The format follows
   and included in the JSON export. Existing accounts, which have no acceptance, and accounts that accepted an earlier
   version of the Terms must accept the current Terms before using the App (a Privacy Policy update doesn't ask again): the App's `RequireCurrentTerms` middleware checks
   every protected request, including existing and remembered sign-ins, and App hand-offs check on issuance and
-  redemption. Existing App users review and accept in their current session, without another sign-in grant. Both
-  review forms are bound to the account shown; Accounts also checks the continuation. A failed sign-in callback
+  redemption. Existing App users review and accept in their current session, without another sign-in grant, and
+  continue to the dashboard; users not yet signed in to the App review in Accounts first. A review form left open for
+  a different account is refused. A failed sign-in callback
   returns to the public Website without restarting sign-in. A matching Admin grant renews Admin authorization without
   replacing its session. The JSON export and account deletion in Accounts never require accepting; CSV and Excel
   downloads are offered on the App's Applications page and need the current Terms like the rest of the App.

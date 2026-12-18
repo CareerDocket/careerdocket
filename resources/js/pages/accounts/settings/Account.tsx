@@ -15,15 +15,11 @@ interface Props {
 }
 
 export default function Account({ termsAcceptance }: Props) {
-    const { links, auth } = usePage<SharedProps>().props;
+    const { links } = usePage<SharedProps>().props;
     const timezone = useTimezone();
 
     return (
         <AccountsLayout title="Your data and account">
-            <p className="text-sm text-slate-700 dark:text-slate-300">
-                You're signed in to Accounts as <strong>{auth.user?.email}</strong>. The data export and account
-                deletion below apply to this account.
-            </p>
             <Card title="Terms and privacy">
                 <div className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
                     {termsAcceptance ? (
@@ -56,8 +52,8 @@ export default function Account({ termsAcceptance }: Props) {
             </Card>
             <Card title="Export your data">
                 <p className="mb-4 text-sm text-slate-700 dark:text-slate-300">
-                    Download every record for the account shown above as JSON. CSV and Excel exports are available on
-                    the App’s Applications page for the account signed in there.
+                    Download every record in your account as JSON. CSV and Excel exports of your applications are on the
+                    App’s Applications page.
                 </p>
                 <div className="flex flex-wrap gap-2">
                     <a

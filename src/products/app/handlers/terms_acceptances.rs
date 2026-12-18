@@ -4,10 +4,10 @@ use laravel::validation::ValidRequest;
 
 use crate::config::domains::Product;
 use crate::models::User;
-use crate::products::terms_review::{self, AcceptTerms, Review};
+use crate::products::terms_review::{self, AcceptTerms};
 
-pub async fn create(Authenticated(user): Authenticated<User>, Query(query): Query<Review>) -> laravel::Result<Page> {
-    terms_review::render(Product::App, user, query).await
+pub async fn create(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
+    terms_review::render(Product::App, user).await
 }
 
 pub async fn store(

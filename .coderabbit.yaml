@@ -99,9 +99,10 @@ reviews:
               - The Accounts JSON export or account deletion made to depend on accepting updated Terms.
               - App routes other than sign-in, sign-out and authenticated Terms review registered outside the
                 `RequireCurrentTerms` middleware, an App hand-off redeemed without checking `TermsAcceptance::is_current`,
-                a redirect to review that doesn't name the account it was started
-                for, a review that records acceptance while a different account is signed in on that product, or a rollback
-                procedure that could serve a build without the gate.
+                acceptance recorded for anyone other than the authenticated user, or a rollback procedure that could
+                serve a build without the gate. CareerDocket doesn't support switching between accounts: don't ask for
+                account-mismatch screens, account parameters on review or hand-off URLs, or destinations preserved
+                through Terms review (docs/legal.md).
               - Collection of personal information the service doesn't need (such as storing IP addresses or user
                 agents with acceptances).
               - Terms that restrict rights granted by the MIT License, describe paid job seeker features, or present the

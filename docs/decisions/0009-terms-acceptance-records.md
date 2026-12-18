@@ -43,20 +43,24 @@ documents the maintainer can approve, not an enterprise legal programme.
   `/authorize`, before a grant is issued. Account settings, the JSON export, deletion, sign-out, sign-in and recovery
   stay available without accepting, so declining can't cause a redirect loop. Suspension is checked first.
   Administration is not gated.
-- **Review does not sign the user in again.** A signed-in App user reviews and accepts on the App host, then returns
-  directly to the App destination. Accounts reviews before a new App sign-in. Both use the same acceptance logic
-  and bind the form to the displayed account; no acceptance is recorded if a different account submits it. Accounts
-  also binds the continuation to the reviewed account. Review routes are authenticated but not Terms-gated. An expired
-  App review session requires a fresh sign-in, not a continuation of the old review.
+- **Review is a prerequisite, not a destination.** A signed-in App user reviews and accepts on the App host, in the
+  same session, and continues to the App dashboard. Accounts reviews before a new App sign-in and continues through
+  the ordinary `/authorize` hand-off to the dashboard. Both use the same acceptance logic, recorded against the
+  authenticated user. The requested page isn't carried through the review, blocked requests aren't replayed and
+  accepting never starts a download; users reopen the page they wanted. The form carries the signed-in account's
+  identifier and is refused with a validation error if it doesn't match, so a form left open across a sign-out and
+  sign-in can't accept for the new account. CareerDocket doesn't support switching between accounts, so there is no
+  mismatch screen and no account parameter on review or hand-off URLs. Review routes are authenticated but not
+  Terms-gated.
 - **Sign-in callbacks preserve existing product sessions.** This updates the hand-off in
   [ADR 0008](0008-products-and-subdomain-routing.md). Grants are single-use, expire after 60 seconds along with their
   destinations, and cannot be used by revoked families or suspended accounts. If a product already has a session, a
   grant for the same account and family can continue to its destination without logging in again. A valid matching
   Admin grant also renews the Admin authorization timestamp. Wrong-account, wrong-family, expired or spent grants
   return to the public Website without initiating another sign-in.
-- **Data rights remain available.** The review form links to Accounts settings instead of downloading data directly.
-  The settings page identifies the signed-in Accounts user before offering JSON export or deletion. CSV and Excel
-  downloads stay on the App's Applications page and use its own signed-in account.
+- **Data rights remain available.** The review page links to Accounts settings, where the JSON export and account
+  deletion never require accepting, instead of downloading data directly. CSV and Excel downloads stay on the App's
+  Applications page. Every export is scoped to the authenticated user.
 - **Rollback preserves the gate, and the version ships with the build.** Roll back only to releases that include the
   gate and never across a version change (roll forward with a revert instead); otherwise stop serving the App and
   Accounts hosts. Any change to a document version (Terms or Privacy Policy) is deployed as a cutover with no overlap

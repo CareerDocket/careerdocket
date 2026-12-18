@@ -8,20 +8,21 @@ use laravel::testing::prelude::*;
 
 use support::{accounts, app as app_url, location, urlencode, website};
 
-fn review(destination: &str, account: &User) -> String {
-    app_url(&format!(
-        "/terms-acceptances/create?return={}&account={}",
-        urlencode(destination),
-        account.id
-    ))
+fn review() -> String {
+    app_url("/terms-acceptances/create")
 }
 
-fn accounts_review(destination: &str, account: &User) -> String {
-    accounts(&format!(
-        "/terms-acceptances/create?return={}&account={}",
-        urlencode(destination),
-        account.id
-    ))
+fn accounts_review() -> String {
+    accounts("/terms-acceptances/create")
+}
+
+fn acceptance_form(account: &User) -> Vec<(&'static str, String)> {
+    vec![
+        ("terms", "1".to_owned()),
+        ("terms_version", app::legal::TERMS.version.to_owned()),
+        ("privacy_policy_version", app::legal::PRIVACY.version.to_owned()),
+        ("account", account.id.to_string()),
+    ]
 }
 
 /// What a deployment that makes new documents active looks like to an account that accepted the previous ones: its
@@ -84,7 +85,7 @@ async fn existing_sessions_without_acceptance_are_sent_to_review(app: Applicatio
     app.get(app_url("/applications?status=applied"))
         .acting_as(&user)
         .await
-        .assert_redirect_to(review(&app_url("/applications?status=applied"), &user));
+        .assert_redirect_to(review());
 
     Ok(())
 }
@@ -104,7 +105,7 @@ async fn outdated_acceptances_do_not_satisfy_the_requirement(app: Application) -
     app.get(app_url("/dashboard"))
         .acting_as(&user)
         .await
-        .assert_redirect_to(review(&app_url("/dashboard"), &user));
+        .assert_redirect_to(review());
 
     Ok(())
 }
@@ -119,7 +120,7 @@ async fn new_documents_apply_to_a_session_that_is_already_open(app: Application)
     app.get(app_url("/dashboard"))
         .acting_as(&user)
         .await
-        .assert_redirect_to(review(&app_url("/dashboard"), &user));
+        .assert_redirect_to(review());
     assert_eq!(
         TermsAcceptance::query()
             .filter(TermsAcceptance::user_id.eq(user.id))
@@ -145,19 +146,17 @@ async fn every_protected_app_route_requires_acceptance(app: Application) -> lara
         "/reports",
         "/preferences",
     ] {
-        let response = app.get(app_url(path)).acting_as(&user).await;
-        assert!(
-            location(&response).starts_with(&app_url("/terms-acceptances/create?return=")),
-            "{path} -> {}",
-            location(&response)
-        );
+        app.get(app_url(path))
+            .acting_as(&user)
+            .await
+            .assert_redirect_to(review());
     }
 
     app.post(app_url("/campaigns"))
         .acting_as(&user)
         .form([("name", "Spring search"), ("starts_on", "2027-01-04")])
         .await
-        .assert_redirect_to(review(&app_url("/"), &user));
+        .assert_redirect_to(review());
     assert_eq!(app::models::Campaign::query().count().await?, 0);
 
     Ok(())
@@ -173,7 +172,7 @@ async fn grants_issued_before_new_documents_do_not_start_a_session(app: Applicat
 
     app.get(&callback)
         .await
-        .assert_redirect_to(accounts_review(&app_url("/applications"), &user))
+        .assert_redirect_to(accounts_review())
         .assert_guest();
     // The grant was spent; replaying it starts nothing either.
     app.get(&callback).await.assert_guest();
@@ -201,13 +200,13 @@ async fn remembered_sign_ins_require_the_current_documents(app: Application) -> 
     app.get(app_url("/dashboard"))
         .with_cookies_from(&signed_in)
         .await
-        .assert_redirect_to(review(&app_url("/dashboard"), &user));
+        .assert_redirect_to(review());
 
     Ok(())
 }
 
 #[laravel::test]
-async fn the_review_page_does_not_loop_back_to_the_app(app: Application) -> laravel::Result<()> {
+async fn accepting_in_the_app_continues_to_the_dashboard_in_the_same_session(app: Application) -> laravel::Result<()> {
     let user = User::factory().accepted_terms().create().await?;
     let destination = app_url("/applications?status=applied");
     app.freeze_second();
@@ -217,35 +216,75 @@ async fn the_review_page_does_not_loop_back_to_the_app(app: Application) -> lara
     activate_new_documents_for(&user).await?;
 
     let review_url = location(&app.get(&destination).with_cookies_from(&signed_in).await);
-    let page = app.get(&review_url).with_cookies_from(&signed_in).await;
-    page.assert_ok()
+    assert_eq!(
+        review_url,
+        review(),
+        "the requested page isn't carried through the review"
+    );
+    app.get(&review_url)
+        .with_cookies_from(&signed_in)
+        .await
+        .assert_ok()
         .assert_inertia()
         .component("app/TermsReview")
-        .equals("boundTo", user.id.to_string())
-        .equals("continueTo", destination.as_str());
+        .equals("account", user.id.to_string())
+        .equals("continueTo", app_url("/dashboard"));
 
-    let accepted = app
-        .post(app_url("/terms-acceptances"))
+    app.post(app_url("/terms-acceptances"))
         .with_cookies_from(&signed_in)
-        .form([
-            ("terms", "1"),
-            ("terms_version", app::legal::TERMS.version),
-            ("privacy_policy_version", app::legal::PRIVACY.version),
-            ("return", destination.as_str()),
-            ("account", user.id.to_string().as_str()),
-        ])
-        .await;
-    accepted
-        .assert_redirect_to(&destination)
+        .form(acceptance_form(&user))
+        .await
+        .assert_redirect_to(app_url("/dashboard"))
         .assert_authenticated_as(&user)
         .assert_session_has("auth.family", "existing-app-family")
         .assert_session_has("auth.authorized_at", authorized_at);
     assert!(TermsAcceptance::is_current(&user).await?);
 
+    // The user can reopen the page they wanted.
     app.get(&destination)
         .with_cookies_from(&signed_in)
         .await
         .assert_ok()
+        .assert_authenticated_as(&user);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn accepting_never_starts_a_download(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    // An export requested before accepting isn't remembered.
+    app.get(app_url("/applications/export?format=csv"))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to(review());
+
+    for (post, continuation) in [
+        (app_url("/terms-acceptances"), app_url("/dashboard")),
+        (accounts("/terms-acceptances"), accounts("/authorize")),
+    ] {
+        for download in [accounts("/settings/export"), app_url("/applications/export?format=csv")] {
+            let mut form = acceptance_form(&user);
+            form.push(("return", download));
+            app.post(&post)
+                .acting_as(&user)
+                .form(form)
+                .await
+                .assert_redirect_to(&continuation);
+        }
+    }
+
+    let response = app
+        .get(accounts("/authorize"))
+        .acting_as(&user)
+        .with_session(serde_json::json!({ "auth.family": "family-for-tests" }))
+        .await;
+    let callback = location(&response);
+    assert!(callback.starts_with(&app_url("/auth/callback?code=")), "{callback}");
+    app.get(&callback)
+        .await
+        .assert_redirect_to(app_url("/dashboard"))
         .assert_authenticated_as(&user);
 
     Ok(())
@@ -327,166 +366,122 @@ async fn one_accounts_acceptance_never_admits_another(app: Application) -> larav
     app.get(app_url("/dashboard"))
         .acting_as(&other)
         .await
-        .assert_redirect_to(review(&app_url("/dashboard"), &other));
+        .assert_redirect_to(review());
 
     Ok(())
 }
 
 #[laravel::test]
-async fn a_review_started_in_the_app_is_bound_to_that_account(app: Application) -> laravel::Result<()> {
+async fn a_stale_app_review_form_cannot_accept_for_another_account(app: Application) -> laravel::Result<()> {
     let original = User::factory().accepted_terms().create().await?;
     let successor = User::factory().accepted_terms().create().await?;
-    let destination = app_url("/dashboard");
-    let review_page = review(&destination, &original);
-    let original_id = original.id.to_string();
     let old_session = signed_in(&app, &original, "original-family").await;
     let new_session = signed_in(&app, &successor, "successor-family").await;
     activate_new_documents_for(&original).await?;
     activate_new_documents_for(&successor).await?;
 
-    app.get(&destination)
-        .with_cookies_from(&old_session)
-        .await
-        .assert_redirect_to(&review_page);
-
-    app.get(&review_page)
-        .with_cookies_from(&new_session)
-        .await
-        .assert_ok()
-        .assert_inertia()
-        .component("app/TermsReview")
-        .equals("account", successor.email.as_str())
-        .equals("anotherAccount", true)
-        .equals("boundTo", serde_json::Value::Null);
-
+    // A form rendered for the original account, submitted after the successor signed in to the App.
     app.post(app_url("/terms-acceptances"))
         .with_cookies_from(&new_session)
-        .form([
-            ("terms", "1"),
-            ("terms_version", app::legal::TERMS.version),
-            ("privacy_policy_version", app::legal::PRIVACY.version),
-            ("return", destination.as_str()),
-            ("account", original_id.as_str()),
-        ])
+        .from(&review())
+        .form(acceptance_form(&original))
         .await
-        .assert_redirect_to(&review_page)
+        .assert_redirect_back_with_errors(&["account"])
         .assert_authenticated_as(&successor);
-    assert_eq!(TermsAcceptance::query().count().await?, 2);
     assert!(!TermsAcceptance::is_current(&original).await?);
     assert!(!TermsAcceptance::is_current(&successor).await?);
 
-    // The original App account can review without ever visiting Accounts.
-    app.get(&review_page)
-        .with_cookies_from(&old_session)
+    // Reloaded, the page is for the account signed in now.
+    app.get(review())
+        .with_cookies_from(&new_session)
         .await
-        .assert_ok()
         .assert_inertia()
-        .equals("account", original.email.as_str())
-        .equals("anotherAccount", false)
-        .equals("boundTo", original_id.as_str());
+        .equals("account", successor.id.to_string());
+    app.post(app_url("/terms-acceptances"))
+        .with_cookies_from(&new_session)
+        .form(acceptance_form(&successor))
+        .await
+        .assert_redirect_to(app_url("/dashboard"));
+    assert!(TermsAcceptance::is_current(&successor).await?);
+    assert!(!TermsAcceptance::is_current(&original).await?);
+
     app.post(app_url("/terms-acceptances"))
         .with_cookies_from(&old_session)
-        .form([
-            ("terms", "1"),
-            ("terms_version", app::legal::TERMS.version),
-            ("privacy_policy_version", app::legal::PRIVACY.version),
-            ("return", destination.as_str()),
-            ("account", original_id.as_str()),
-        ])
+        .form(acceptance_form(&original))
         .await
-        .assert_redirect_to(&destination)
+        .assert_redirect_to(app_url("/dashboard"))
         .assert_authenticated_as(&original);
     assert!(TermsAcceptance::is_current(&original).await?);
-    assert!(!TermsAcceptance::is_current(&successor).await?);
 
     Ok(())
 }
 
 #[laravel::test]
-async fn continuing_after_review_needs_the_same_account(app: Application) -> laravel::Result<()> {
-    let reviewed = User::factory().accepted_terms().create().await?;
-    let signed_in_since = User::factory().accepted_terms().create().await?;
-    let destination = app_url("/dashboard");
-    let continuation = accounts(&format!(
-        "/authorize?return={}&account={}",
-        urlencode(&destination),
-        reviewed.id
-    ));
+async fn accepting_in_accounts_continues_through_an_ordinary_hand_off(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
 
-    let review_page = accounts_review(&destination, &reviewed);
-    app.get(&review_page)
-        .acting_as(&reviewed)
+    app.get(accounts_review())
+        .acting_as(&user)
         .await
         .assert_inertia()
-        .equals("continueTo", &continuation);
+        .component("accounts/TermsReview")
+        .equals("account", user.id.to_string())
+        .equals("continueTo", accounts("/authorize"));
 
     let accepted = app
         .post(accounts("/terms-acceptances"))
-        .acting_as(&reviewed)
-        .form([
-            ("terms", "1"),
-            ("terms_version", app::legal::TERMS.version),
-            ("privacy_policy_version", app::legal::PRIVACY.version),
-            ("return", destination.as_str()),
-            ("account", reviewed.id.to_string().as_str()),
-        ])
+        .acting_as(&user)
+        .form(acceptance_form(&user))
         .await;
-    accepted.assert_redirect_to(&continuation);
-    let continuation = location(&accepted);
-
-    // Another account signed in to Accounts between the review and the hand-off: no grant.
-    app.get(&continuation)
-        .acting_as(&signed_in_since)
-        .with_session(serde_json::json!({ "auth.family": "family-for-tests" }))
-        .await
-        .assert_redirect_to(&review_page);
-
-    app.get(&review_page)
-        .acting_as(&signed_in_since)
-        .await
-        .assert_inertia()
-        .equals("anotherAccount", true)
-        .equals("boundTo", serde_json::Value::Null);
+    accepted.assert_redirect_to(accounts("/authorize"));
 
     let response = app
-        .get(&continuation)
-        .acting_as(&reviewed)
+        .get(location(&accepted))
+        .acting_as(&user)
         .with_session(serde_json::json!({ "auth.family": "family-for-tests" }))
         .await;
-    assert!(
-        location(&response).starts_with(&app_url("/auth/callback")),
-        "{}",
-        location(&response)
-    );
+    let callback = location(&response);
+    assert!(callback.starts_with(&app_url("/auth/callback?code=")), "{callback}");
+    app.get(&callback)
+        .await
+        .assert_redirect_to(app_url("/dashboard"))
+        .assert_authenticated_as(&user);
 
     Ok(())
 }
 
 #[laravel::test]
-async fn a_review_opened_in_accounts_is_bound_to_the_account_shown(app: Application) -> laravel::Result<()> {
+async fn a_stale_accounts_review_form_cannot_accept_for_another_account(app: Application) -> laravel::Result<()> {
     let shown = User::factory().create().await?;
     let signed_in_since = User::factory().create().await?;
-    let shown_id = shown.id.to_string();
-
-    app.get(accounts("/terms-acceptances/create"))
-        .acting_as(&shown)
-        .await
-        .assert_ok()
-        .assert_inertia()
-        .equals("anotherAccount", false)
-        .equals("boundTo", shown_id.as_str());
 
     app.post(accounts("/terms-acceptances"))
         .acting_as(&signed_in_since)
-        .form([
-            ("terms", "1"),
-            ("terms_version", app::legal::TERMS.version),
-            ("privacy_policy_version", app::legal::PRIVACY.version),
-            ("account", shown_id.as_str()),
-        ])
+        .from(&accounts_review())
+        .form(acceptance_form(&shown))
         .await
-        .assert_redirect_to(accounts(&format!("/terms-acceptances/create?account={shown_id}")));
+        .assert_redirect_back_with_errors(&["account"]);
     assert_eq!(TermsAcceptance::query().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_existing_app_session_reviews_after_a_matching_grant(app: Application) -> laravel::Result<()> {
+    let user = User::factory().accepted_terms().create().await?;
+    let session = signed_in(&app, &user, "family-for-tests").await;
+    let destination = app_url("/applications");
+    let callback = issue_grant(&app, &user, &destination, false).await;
+    activate_new_documents_for(&user).await?;
+
+    let continued = app.get(&callback).with_cookies_from(&session).await;
+    continued
+        .assert_redirect_to(&destination)
+        .assert_authenticated_as(&user);
+    app.get(&destination)
+        .with_cookies_from(&continued)
+        .await
+        .assert_redirect_to(review());
 
     Ok(())
 }
@@ -614,7 +609,7 @@ async fn a_review_requires_the_account_shown_on_the_form(app: Application) -> la
 }
 
 #[laravel::test]
-async fn an_app_review_requires_sign_in_and_cannot_return_to_another_host(app: Application) -> laravel::Result<()> {
+async fn an_app_review_requires_sign_in_and_ignores_destinations(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     app.get(app_url("/terms-acceptances/create"))
         .await
@@ -630,7 +625,7 @@ async fn an_app_review_requires_sign_in_and_cannot_return_to_another_host(app: A
         .acting_as(&user)
         .await
         .assert_inertia()
-        .equals("returnTo", serde_json::Value::Null)
+        .missing("returnTo")
         .equals("continueTo", app_url("/dashboard"));
 
     assert!(!TermsAcceptance::is_current(&user).await?);

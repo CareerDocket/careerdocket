@@ -476,7 +476,11 @@ async fn export_and_deletion_stay_available_without_accepting(app: Application) 
 
     app.delete(accounts("/settings/account"))
         .acting_as(&user)
-        .form([("password", "password"), ("confirmation", "DELETE")])
+        .form([
+            ("password", "password"),
+            ("confirmation", "DELETE"),
+            ("account", user.id.to_string().as_str()),
+        ])
         .await
         .assert_redirect_to(website("/"));
 

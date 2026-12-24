@@ -55,13 +55,14 @@ export default function TermsReview({ continueTo, current, previousVersion, acco
             <div className="mt-6 border-t border-slate-200 pt-4 text-sm dark:border-slate-700">
                 <h2 className="font-semibold">Not ready to accept?</h2>
                 <p className="mt-1 text-slate-700 dark:text-slate-300">
-                    You can download your data or delete your account in Accounts without accepting.
+                    In Accounts settings, under “Your data and account”, you can download your data or delete your
+                    account without accepting.
                 </p>
                 <ul className="mt-2 flex flex-col gap-1">
                     {links.account && (
                         <li>
-                            <a href={links.account.data} className="underline underline-offset-2">
-                                Manage your data in Accounts
+                            <a href={links.account.profile} className="underline underline-offset-2">
+                                Open Accounts settings
                             </a>
                         </li>
                     )}

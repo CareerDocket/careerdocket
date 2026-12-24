@@ -60,7 +60,9 @@ documents the maintainer can approve, not an enterprise legal programme.
   return to the public Website without initiating another sign-in.
 - **Data rights remain available.** The review page links to Accounts settings, where the JSON export and account
   deletion never require accepting, instead of downloading data directly. CSV and Excel downloads stay on the App's
-  Applications page. Every export is scoped to the authenticated user.
+  Applications page. Every export is scoped to the authenticated user. Deletion names the signed-in account and
+  refuses a form rendered for a different one, with an ordinary validation error rather than an account-binding
+  mechanism.
 - **Rollback preserves the gate, and the version ships with the build.** Roll back only to releases that include the
   gate and never across a version change (roll forward with a revert instead); otherwise stop serving the App and
   Accounts hosts. Any change to a document version (Terms or Privacy Policy) is deployed as a cutover with no overlap

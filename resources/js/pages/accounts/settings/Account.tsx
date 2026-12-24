@@ -6,6 +6,8 @@ import { formatDateTime, useTimezone } from '@/lib/format';
 import type { SharedProps } from '@/types';
 
 interface Props {
+    /** The signed-in Accounts user, whose account this page deletes. */
+    account: { id: string; email: string };
     termsAcceptance: {
         current: boolean;
         version: string;
@@ -14,7 +16,7 @@ interface Props {
     } | null;
 }
 
-export default function Account({ termsAcceptance }: Props) {
+export default function Account({ account, termsAcceptance }: Props) {
     const { links } = usePage<SharedProps>().props;
     const timezone = useTimezone();
 
@@ -65,6 +67,9 @@ export default function Account({ termsAcceptance }: Props) {
                 </div>
             </Card>
             <Card title="Delete your account">
+                <p className="mb-2 text-sm text-slate-700 dark:text-slate-300">
+                    This deletes the account <strong className="font-semibold">{account.email}</strong>.
+                </p>
                 <p className="mb-4 text-sm text-slate-700 dark:text-slate-300">
                     Deleting your account immediately and permanently deletes your campaigns, employers, contacts,
                     opportunities, applications, activity history, interviews, assistance records, referrals, barriers
@@ -74,6 +79,12 @@ export default function Account({ termsAcceptance }: Props) {
                 <Form action="/settings/account" method="delete" className="flex max-w-md flex-col gap-4">
                     {({ errors, processing }) => (
                         <>
+                            <input type="hidden" name="account" value={account.id} />
+                            {errors.account && (
+                                <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+                                    {errors.account}
+                                </p>
+                            )}
                             <TextField
                                 label="Current password"
                                 name="password"
@@ -91,7 +102,7 @@ export default function Account({ termsAcceptance }: Props) {
                             />
                             <div>
                                 <Button variant="danger" disabled={processing}>
-                                    Permanently delete my account
+                                    Permanently delete {account.email}
                                 </Button>
                             </div>
                         </>

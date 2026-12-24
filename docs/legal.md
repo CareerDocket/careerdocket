@@ -134,8 +134,9 @@ The review pages, account settings, the JSON export, account deletion, sign-out,
 email verification and the documents themselves are outside the App's Terms-gated routes, so someone who declines is
 never sent round in a loop and keeps all of them. CSV and Excel downloads are offered only on the App's Applications
 page; the JSON export in Accounts contains everything. The review page links to Accounts settings for export or
-deletion rather than starting a download. Every export is scoped to the authenticated user. Suspension is checked
-first. Administration is not gated by the Terms.
+deletion rather than starting a download. Every export is scoped to the authenticated user. Deletion names the
+signed-in account's email, needs its password and `DELETE`, and refuses a form rendered for a different account.
+Suspension is checked first. Administration is not gated by the Terms.
 
 ## Deploying and rolling back
 

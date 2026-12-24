@@ -167,7 +167,11 @@ async fn deleting_a_user_removes_their_role_assignments(app: Application) -> lar
 
     app.delete(support::accounts("/settings/account"))
         .acting_as(&user)
-        .form([("password", "password"), ("confirmation", "DELETE")])
+        .form([
+            ("password", "password"),
+            ("confirmation", "DELETE"),
+            ("account", user.id.to_string().as_str()),
+        ])
         .await
         .assert_redirect_to(support::website("/"));
 

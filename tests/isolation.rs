@@ -232,7 +232,11 @@ async fn deleting_an_account_deletes_its_records(app: Application) -> laravel::R
 
     app.delete(support::accounts("/settings/account"))
         .acting_as(&user)
-        .form([("password", "password"), ("confirmation", "DELETE")])
+        .form([
+            ("password", "password"),
+            ("confirmation", "DELETE"),
+            ("account", user.id.to_string().as_str()),
+        ])
         .await
         .assert_redirect_to(support::website("/"));
 
@@ -251,11 +255,54 @@ async fn deleting_an_account_requires_the_password(app: Application) -> laravel:
     app.delete(support::accounts("/settings/account"))
         .acting_as(&user)
         .from(&support::accounts("/settings/account"))
-        .form([("password", "wrong"), ("confirmation", "DELETE")])
+        .form([
+            ("password", "wrong"),
+            ("confirmation", "DELETE"),
+            ("account", user.id.to_string().as_str()),
+        ])
         .await
         .assert_redirect_back_with_errors(&["password"]);
 
     app.assert_model_exists(&user).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_deletion_page_names_the_signed_in_account(app: Application) -> laravel::Result<()> {
+    let user = User::factory().accepted_terms().create().await?;
+
+    app.get(support::accounts("/settings/account"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("account.id", user.id.to_string().as_str())
+        .equals("account.email", user.email.as_str());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_stale_deletion_form_cannot_delete_another_account(app: Application) -> laravel::Result<()> {
+    let opened_for = User::factory().accepted_terms().create().await?;
+    let signed_in = User::factory().accepted_terms().create().await?;
+
+    // Both accounts use the factory's password, so only the account field stops the deletion.
+    for account in [opened_for.id.to_string(), String::new()] {
+        app.delete(support::accounts("/settings/account"))
+            .acting_as(&signed_in)
+            .from(&support::accounts("/settings/account"))
+            .form([
+                ("password", "password"),
+                ("confirmation", "DELETE"),
+                ("account", account.as_str()),
+            ])
+            .await
+            .assert_redirect_back_with_errors(&["account"]);
+    }
+
+    app.assert_model_exists(&signed_in).await;
+    app.assert_model_exists(&opened_for).await;
 
     Ok(())
 }

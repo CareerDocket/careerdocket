@@ -12,6 +12,7 @@ vi.mock('@inertiajs/react', () => ({
             auth: { user: null, preferences: { timezone: 'UTC' } },
             links: {
                 account: {
+                    profile: 'https://accounts.example.test/settings/profile',
                     data: 'https://accounts.example.test/settings/account',
                     export: 'https://accounts.example.test/settings/export',
                 },
@@ -36,13 +37,16 @@ vi.mock('@/layouts/AccountsLayout', () => ({
     default: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
+const signedIn = { id: 'accounts-user', email: 'alex@example.test' };
+
 describe('data rights from Terms review', () => {
-    it('links to account settings instead of starting a download', () => {
+    it('links to Accounts settings instead of starting a download or opening deletion', () => {
         const html = renderToStaticMarkup(
             <TermsReview continueTo="/dashboard" current={false} previousVersion={null} account="app-user" />,
         );
 
-        expect(html).toContain('href="https://accounts.example.test/settings/account"');
+        expect(html).toContain('href="https://accounts.example.test/settings/profile"');
+        expect(html).not.toContain('/settings/account');
         expect(html).not.toContain('/settings/export');
         expect(html).not.toContain('/applications/export');
     });
@@ -57,9 +61,15 @@ describe('data rights from Terms review', () => {
     });
 
     it('offers the JSON export in Accounts but no spreadsheet downloads', () => {
-        const html = renderToStaticMarkup(<Account termsAcceptance={null} />);
+        const html = renderToStaticMarkup(<Account account={signedIn} termsAcceptance={null} />);
 
         expect(html).toContain('href="/settings/export"');
         expect(html).not.toContain('/applications/export');
+    });
+
+    it('names the signed-in account it deletes', () => {
+        const html = renderToStaticMarkup(<Account account={signedIn} termsAcceptance={null} />);
+
+        expect(html).toContain('This deletes the account <strong class="font-semibold">alex@example.test</strong>.');
     });
 });

@@ -314,7 +314,11 @@ async fn declining_keeps_sign_out_export_deletion_and_the_documents(app: Applica
         .assert_guest();
     app.delete(accounts("/settings/account"))
         .acting_as(&user)
-        .form([("password", "password"), ("confirmation", "DELETE")])
+        .form([
+            ("password", "password"),
+            ("confirmation", "DELETE"),
+            ("account", user.id.to_string().as_str()),
+        ])
         .await
         .assert_redirect_to(website("/"));
     app.assert_model_missing(&user).await;

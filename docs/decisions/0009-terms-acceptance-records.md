@@ -52,12 +52,9 @@ documents the maintainer can approve, not an enterprise legal programme.
   sign-in can't accept for the new account. CareerDocket doesn't support switching between accounts, so there is no
   mismatch screen and no account parameter on review or hand-off URLs. Review routes are authenticated but not
   Terms-gated.
-- **Sign-in callbacks preserve existing product sessions.** This updates the hand-off in
-  [ADR 0008](0008-products-and-subdomain-routing.md). Grants are single-use, expire after 60 seconds along with their
-  destinations, and cannot be used by revoked families or suspended accounts. If a product already has a session, a
-  grant for the same account and family can continue to its destination without logging in again. A valid matching
-  Admin grant also renews the Admin authorization timestamp. Wrong-account, wrong-family, expired or spent grants
-  return to the public Website without initiating another sign-in.
+- **Sign-in callbacks** keep a grant's destination only for its lifetime and never replace an existing product
+  session; see [ADR 0010](0010-sign-in-callback-retention-and-existing-sessions.md). An existing App session that
+  redeems a matching grant is still asked to review by `RequireCurrentTerms`.
 - **Data rights remain available.** The review page links to Accounts settings, where the JSON export and account
   deletion never require accepting, instead of downloading data directly. CSV and Excel downloads stay on the App's
   Applications page. Every export is scoped to the authenticated user. Deletion names the signed-in account and

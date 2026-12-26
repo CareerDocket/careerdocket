@@ -46,7 +46,7 @@ repository must route any security finding to a human maintainer rather than dis
 - Passwords are hashed with bcrypt; login, registration, password reset and verification are rate limited.
 - Each product runs on its own host with host-only session cookies; products receive users from Accounts through a
   single-use, 60-second, product-bound hand-off code, and signing out ends every session from that sign-in
-  (ADR 0008). Administration requires the administrator role and a recent password confirmation.
+  (ADRs 0008 and 0010). Administration requires the administrator role and a recent password confirmation.
 - Sessions use HttpOnly, SameSite=Lax cookies, secure when `APP_URL` is HTTPS; changing a password signs out other
   sessions. Inertia history encryption prevents restoring pages after logout.
 - CSRF protection, a strict Content Security Policy in production, and `X-Frame-Options`, `Referrer-Policy` and

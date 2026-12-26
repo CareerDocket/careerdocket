@@ -57,7 +57,8 @@ reviews:
 
         - path: 'src/{products,routes,config}/**'
           instructions: |
-              Product boundaries (docs/decisions/0008-products-and-subdomain-routing.md). Flag:
+              Product boundaries (docs/decisions/0008-products-and-subdomain-routing.md; sign-in callbacks in
+              docs/decisions/0010-sign-in-callback-retention-and-existing-sessions.md). Flag:
               - Routes registered outside their product's `routes.rs`, or outside its domain group in
                 src/products/mod.rs, and handlers placed in the wrong product (sign-in and account-wide settings
                 belong in Accounts; employment features in App; platform administration in Admin).

@@ -3,15 +3,15 @@ mod support;
 
 use app::models::{
     ActivityKind, ApplicationActivity, AssistanceProvider, BarrierCategory, Campaign, EmployerContact,
-    EmploymentBarrier, Interview, JobApplication, Referral, Reminder, User,
+    EmploymentBarrier, Interview, JobApplication, Referral, Reminder, TermsAcceptance, User,
 };
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn other_users_records_are_not_found(app: Application) -> laravel::Result<()> {
-    let owner = User::factory().create().await?;
-    let intruder = User::factory().create().await?;
+    let owner = User::factory().accepted_terms().create().await?;
+    let intruder = User::factory().accepted_terms().create().await?;
     let (employer, opportunity, application) = support::application(&owner, laravel::time::today()).await?;
     let campaign = Campaign::factory().for_(Campaign::user, &owner).create().await?;
     let provider = AssistanceProvider::factory()
@@ -121,8 +121,8 @@ async fn other_users_records_are_not_found(app: Application) -> laravel::Result<
 
 #[laravel::test]
 async fn forms_reject_other_users_ids(app: Application) -> laravel::Result<()> {
-    let owner = User::factory().create().await?;
-    let intruder = User::factory().create().await?;
+    let owner = User::factory().accepted_terms().create().await?;
+    let intruder = User::factory().accepted_terms().create().await?;
     let (employer, opportunity, application) = support::application(&owner, laravel::time::today()).await?;
     let employer_id = employer.id.to_string();
     let opportunity_id = opportunity.id.to_string();
@@ -197,8 +197,8 @@ async fn forms_reject_other_users_ids(app: Application) -> laravel::Result<()> {
 
 #[laravel::test]
 async fn lists_and_exports_contain_only_the_users_records(app: Application) -> laravel::Result<()> {
-    let owner = User::factory().create().await?;
-    let other = User::factory().create().await?;
+    let owner = User::factory().accepted_terms().create().await?;
+    let other = User::factory().accepted_terms().create().await?;
     let (employer, _, _) = support::application(&owner, laravel::time::today()).await?;
     let (other_employer, _, _) = support::application(&other, laravel::time::today()).await?;
 
@@ -227,12 +227,16 @@ async fn lists_and_exports_contain_only_the_users_records(app: Application) -> l
 
 #[laravel::test]
 async fn deleting_an_account_deletes_its_records(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (employer, opportunity, application) = support::application(&user, laravel::time::today()).await?;
 
     app.delete(support::accounts("/settings/account"))
         .acting_as(&user)
-        .form([("password", "password"), ("confirmation", "DELETE")])
+        .form([
+            ("password", "password"),
+            ("confirmation", "DELETE"),
+            ("account", user.id.to_string().as_str()),
+        ])
         .await
         .assert_redirect_to(support::website("/"));
 
@@ -246,16 +250,97 @@ async fn deleting_an_account_deletes_its_records(app: Application) -> laravel::R
 
 #[laravel::test]
 async fn deleting_an_account_requires_the_password(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
 
     app.delete(support::accounts("/settings/account"))
         .acting_as(&user)
         .from(&support::accounts("/settings/account"))
-        .form([("password", "wrong"), ("confirmation", "DELETE")])
+        .form([
+            ("password", "wrong"),
+            ("confirmation", "DELETE"),
+            ("account", user.id.to_string().as_str()),
+        ])
         .await
         .assert_redirect_back_with_errors(&["password"]);
 
     app.assert_model_exists(&user).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_deletion_page_names_the_signed_in_account(app: Application) -> laravel::Result<()> {
+    let user = User::factory().accepted_terms().create().await?;
+
+    app.get(support::accounts("/settings/account"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("account.id", user.id.to_string().as_str())
+        .equals("account.email", user.email.as_str());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_stale_deletion_form_cannot_delete_another_account(app: Application) -> laravel::Result<()> {
+    let opened_for = User::factory().accepted_terms().create().await?;
+    let signed_in = User::factory().accepted_terms().create().await?;
+
+    // Both accounts use the factory's password, so only the account field stops the deletion.
+    for account in [opened_for.id.to_string(), String::new()] {
+        app.delete(support::accounts("/settings/account"))
+            .acting_as(&signed_in)
+            .from(&support::accounts("/settings/account"))
+            .form([
+                ("password", "password"),
+                ("confirmation", "DELETE"),
+                ("account", account.as_str()),
+            ])
+            .await
+            .assert_redirect_back_with_errors(&["account"]);
+    }
+
+    app.assert_model_exists(&signed_in).await;
+    app.assert_model_exists(&opened_for).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn terms_acceptances_belong_to_one_account(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().accepted_terms().create().await?;
+    let other = User::factory().create().await?;
+
+    app.get(support::accounts("/settings/account"))
+        .acting_as(&other)
+        .await
+        .assert_inertia()
+        .equals("termsAcceptance", serde_json::Value::Null);
+    let export = app.get(support::accounts("/settings/export")).acting_as(&other).await;
+    let body: serde_json::Value = serde_json::from_str(&export.text())?;
+    assert_eq!(body["terms_acceptances"], serde_json::json!([]));
+    assert!(!TermsAcceptance::is_current(&other).await?);
+
+    app.post(support::accounts("/terms-acceptances"))
+        .acting_as(&other)
+        .form([
+            ("terms", "1"),
+            ("terms_version", app::legal::TERMS.version),
+            ("privacy_policy_version", app::legal::PRIVACY.version),
+            ("user_id", &owner.id.to_string()),
+            ("account", &other.id.to_string()),
+        ])
+        .await
+        .assert_redirect_to(support::accounts("/authorize"));
+
+    let count = |user: &User| {
+        TermsAcceptance::query()
+            .filter(TermsAcceptance::user_id.eq(user.id))
+            .count()
+    };
+    assert_eq!(count(&owner).await?, 1);
+    assert_eq!(count(&other).await?, 1);
 
     Ok(())
 }

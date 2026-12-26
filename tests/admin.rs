@@ -4,7 +4,7 @@ use app::models::User;
 use laravel::testing::prelude::*;
 
 async fn administrator() -> laravel::Result<User> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     user.grant_administrator().await?;
 
     Ok(user)
@@ -30,7 +30,7 @@ async fn administrators_see_aggregate_statistics(app: Application) -> laravel::R
 #[laravel::test]
 async fn administrators_cannot_open_other_users_records(app: Application) -> laravel::Result<()> {
     let admin = administrator().await?;
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let employer = app::models::Employer::factory()
         .for_(app::models::Employer::user, &user)
         .create()
@@ -47,7 +47,7 @@ async fn administrators_cannot_open_other_users_records(app: Application) -> lar
 #[laravel::test]
 async fn administrators_can_suspend_and_reinstate_accounts(app: Application) -> laravel::Result<()> {
     let admin = administrator().await?;
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
 
     app.post(support::admin(&format!("/users/{}/suspension", user.id)))
         .acting_as(&admin)
@@ -68,8 +68,8 @@ async fn administrators_can_suspend_and_reinstate_accounts(app: Application) -> 
 
 #[laravel::test]
 async fn regular_users_cannot_suspend_accounts(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
-    let target = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
+    let target = User::factory().accepted_terms().create().await?;
 
     app.post(support::admin(&format!("/users/{}/suspension", target.id)))
         .acting_as(&user)
@@ -83,7 +83,7 @@ async fn regular_users_cannot_suspend_accounts(app: Application) -> laravel::Res
 
 #[laravel::test]
 async fn the_console_grants_and_revokes_administration(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
 
     app.command_args(["admins:grant", user.email.as_str()])
         .await

@@ -3,8 +3,8 @@
 //! Session cookies are host-only, so a session on Accounts doesn't authenticate App or Admin.
 //! After signing in, Accounts issues a *grant*: a random, single-use code that expires in a
 //! minute and is bound to one product. The browser carries only the code to that product's
-//! callback, which redeems it and starts its own session. The destination path stays on the
-//! server, in the grant.
+//! callback. The destination is retained only for the lifetime of the grant. A callback never
+//! replaces an existing product session.
 //!
 //! Every session that descends from one sign-in shares a *family*. Signing out anywhere revokes
 //! the family, and each product ends its session on its next request (`ensure_family_is_active`)...
@@ -19,7 +19,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::config::domains::Product;
-use crate::models::User;
+use crate::models::{TermsAcceptance, User};
+use crate::products::terms_review;
 
 pub const FAMILY: &str = "auth.family";
 pub const AUTHORIZED_AT: &str = "auth.authorized_at";
@@ -56,12 +57,8 @@ pub async fn issue(user: &User, product: Product, path: &str, family: &str, reme
         issued_at: laravel::now().timestamp(),
     };
 
-    cache::put(
-        &grant_key(&code),
-        serde_json::to_string(&grant)?,
-        GRANT_LIFETIME_SECONDS.seconds(),
-    )
-    .await?;
+    let key = grant_key(&code);
+    cache::put(&key, serde_json::to_string(&grant)?, GRANT_LIFETIME_SECONDS.seconds()).await?;
 
     let callback = match product {
         Product::App => route!(crate::products::app::handlers::sessions::create, code = &code)?,
@@ -94,7 +91,7 @@ pub async fn redeem(code: &str, product: Product) -> laravel::Result<Option<Gran
     Ok((grant.product == product && (0..=GRANT_LIFETIME_SECONDS).contains(&age)).then_some(grant))
 }
 
-/// Completes sign-in on a product from a grant, or sends the browser back to Accounts.
+/// Completes sign-in on a product from a grant, or returns to a public landing page on refusal.
 pub async fn complete(
     product: Product,
     auth: Auth<User>,
@@ -106,13 +103,38 @@ pub async fn complete(
     }
 
     let Some(grant) = redeem(code, product).await? else {
-        return inertia::location(crate::products::url(Product::Accounts, "/authorize"));
+        return inertia::location(crate::products::url(Product::Website, "/"));
     };
+
+    if let Some(existing) = auth.user().await? {
+        let session = request.session()?;
+        if existing.id != grant.user_id || session.get::<String>(FAMILY).as_deref() != Some(grant.family.as_str()) {
+            return inertia::location(crate::products::url(Product::Website, "/"));
+        }
+
+        // A fresh matching Admin grant renews authorization without replacing the session.
+        if product == Product::Admin {
+            session.put(AUTHORIZED_AT, laravel::now().timestamp().as_second());
+        }
+
+        // The App's own middleware asks this session to review the Terms if it needs to.
+        return inertia::location(crate::products::url(product, &grant.path));
+    }
+
+    if is_revoked(&grant.family).await? {
+        return inertia::location(crate::products::url(Product::Website, "/"));
+    }
+
     let Some(user) = User::find(grant.user_id).await? else {
         return inertia::location(crate::products::url(Product::Website, "/"));
     };
     if user.is_suspended() {
         laravel::abort!(403, "This account has been suspended.");
+    }
+    // A grant issued before new Terms took effect must not start an App session. The grant is already spent;
+    // Accounts issues a fresh one, to the dashboard, after the user accepts.
+    if product == Product::App && !TermsAcceptance::is_current(&user).await? {
+        return inertia::location(terms_review::url(Product::Accounts)?);
     }
 
     auth.login(&user).remember(grant.remember).await?;

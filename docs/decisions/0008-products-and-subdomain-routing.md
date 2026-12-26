@@ -1,6 +1,8 @@
 # 8. Products on subdomains, with one identity
 
-**Status:** accepted (2026-12-11)
+**Status:** accepted (2026-12-11). Step 6 of the sign-in hand-off is superseded in part by
+[ADR 0010](0010-sign-in-callback-retention-and-existing-sessions.md): what a callback does when its grant can't be
+redeemed or the product already has a session.
 
 ## Context
 

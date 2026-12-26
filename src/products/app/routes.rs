@@ -1,21 +1,31 @@
-use laravel::auth::RequireVerifiedEmail;
+use laravel::auth::{Authenticate, RequireVerifiedEmail};
 use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use super::handlers::{
     application_exports, applications, assistance_providers, barrier_categories, barriers, campaigns,
     completed_reminders, dashboard, employers, interview_calendars, interviews, job_search_preferences, opportunities,
-    referrals, reminders, reports, sessions,
+    referrals, reminders, reports, sessions, terms_acceptances,
 };
-use crate::http::middleware::RequireSignIn;
+use crate::http::middleware::{RequireCurrentTerms, RequireSignIn};
 
 pub fn routes(route: &mut Router) {
     route.get("/auth/callback", sessions::create);
     route.post("/logout", sessions::destroy);
 
+    // A review belongs to this session. Guests sign in afresh rather than forwarding a stale review URL.
+    route
+        .middleware(Authenticate)
+        .middleware(RequireVerifiedEmail)
+        .group(|route| {
+            route.get("/terms-acceptances/create", terms_acceptances::create);
+            route.post("/terms-acceptances", terms_acceptances::store);
+        });
+
     route
         .middleware(RequireSignIn)
         .middleware(RequireVerifiedEmail)
+        .middleware(RequireCurrentTerms)
         .group(|route| {
             route.redirect("/", "/dashboard");
             route.get("/dashboard", dashboard::show);

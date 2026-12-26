@@ -4,8 +4,8 @@ use laravel::prelude::*;
 
 use super::{email_verification, password_confirmations};
 use crate::config::domains::Product;
-use crate::models::User;
-use crate::products::{Destination, handoff};
+use crate::models::{TermsAcceptance, User};
+use crate::products::{Destination, handoff, terms_review};
 
 pub const REMEMBER: &str = "auth.remember";
 pub const PASSWORD_CONFIRMED_AT: &str = "auth.password_confirmed_at";
@@ -41,6 +41,9 @@ pub async fn show(
         Product::App => {
             if !user.has_verified_email() {
                 return inertia::location(route!(email_verification::show)?);
+            }
+            if !TermsAcceptance::is_current(&user).await? {
+                return inertia::location(terms_review::url(Product::Accounts)?);
             }
         }
         Product::Admin => {

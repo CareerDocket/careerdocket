@@ -43,7 +43,8 @@ These steps apply to both environments. Values that differ are in the next two s
    careerdocket migrate --force
    ```
 5. Environment variables: `APP_NAME=CareerDocket`, `APP_ENV=production` (on beta too), `APP_DEBUG=false`, `APP_URL`,
-   `CAREERDOCKET_ENVIRONMENT`, `CAREERDOCKET_BASE_DOMAIN`, `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `CACHE_STORE=database` (shared across instances), mail settings.
+   `CAREERDOCKET_ENVIRONMENT`, `CAREERDOCKET_BASE_DOMAIN`, `CAREERDOCKET_OPERATOR_NAME` and
+   `CAREERDOCKET_LEGAL_CONTACT` once the operator is decided ([legal.md](../legal.md)), `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `CACHE_STORE=database` (shared across instances), mail settings.
    Cloud sets `APP_KEY` and the listen address, and gives each environment its own key. Leave `SESSION_DOMAIN` unset.
 6. Queues: either run a worker with `QUEUE_CONNECTION=database`, or enable the `sqs` feature (already enabled in
    `Cargo.toml`) and set `QUEUE_CONNECTION=cloud` for managed queues.
@@ -62,10 +63,17 @@ Object storage is not needed until document uploads ship.
 - Branch `main`; `CAREERDOCKET_ENVIRONMENT=production`, `CAREERDOCKET_BASE_DOMAIN=careerdocket.org`,
   `APP_URL=https://careerdocket.org`. Production shows no environment banner and sends no robots restrictions.
 - Never run the demo seeder (`db:seed`) here.
+- The Privacy Policy and Terms of Service are approved. Set `CAREERDOCKET_OPERATOR_NAME` and
+  `CAREERDOCKET_LEGAL_CONTACT` here before the release that first deploys them: a production server won't start with
+  approved documents and no operator. See [legal.md](../legal.md#essential-before-launch).
 - Deploys happen when a release or hotfix pull request is merged into `main`, and each release is tagged. Merging a
   Dependabot security update into `main` also deploys to production, so it gets the same review as a hotfix.
 - Rollback: redeploy the previous release tag. Migrations are forward-only, so schema changes must remain backward
-  compatible for one release.
+  compatible for one release. Never roll back to a release from before the App's Terms acceptance gate, and never across
+  a change to a legal document's version: roll forward with a revert instead. If no acceptable release can be deployed,
+  remove the App and Accounts domains from the environment until one can. A release that changes a legal document's
+  version is deployed as a cutover, with no overlap between releases. See
+  [legal.md](../legal.md#deploying-and-rolling-back).
 - Back up the production database and decide how long backups are kept; see
   [self-hosting](self-hosting.md#backups) for what that means for deleted accounts.
 

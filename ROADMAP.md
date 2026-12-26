@@ -35,6 +35,11 @@ Status as of December 2026. "Done" means implemented and covered by tests; "part
 - Tags (`spatie-laravel-tags`) and saved filters.
 - Honeypot on registration (`spatie-laravel-honeypot`), suspicious login notices, health endpoints
   (`spatie-laravel-health`), backups (`spatie-laravel-backup`), schedule monitoring.
+- Security improvement, with the email delivery work: redact password reset tokens from technical logs. A reset link's
+  path carries its single-use token, which request logging records when debug logging is on.
+- Before the first production release: set `CAREERDOCKET_OPERATOR_NAME` and `CAREERDOCKET_LEGAL_CONTACT` in production
+  (it won't start without them now that the Privacy Policy and Terms are approved), and confirm production's hosting,
+  database and email providers match the Privacy Policy (`docs/legal.md`).
 - Rendered-page accessibility checks (axe) and a documented manual keyboard review; static `jsx-a11y` lint runs in CI.
 - Browser end-to-end tests for critical workflows.
 

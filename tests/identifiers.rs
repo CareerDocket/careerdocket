@@ -3,7 +3,7 @@ mod support;
 
 use std::collections::HashSet;
 
-use app::models::{Employer, Role, User};
+use app::models::{AcceptanceContext, Employer, Role, TermsAcceptance, User};
 use laravel::auth::VerificationEmail;
 use laravel::mail;
 use laravel::model::create;
@@ -24,12 +24,16 @@ async fn new_records_get_uuid_v7_keys(_app: Application) -> laravel::Result<()> 
     assert_eq!(application.opportunity_id, opportunity.id);
     assert_eq!(application.employer_id, employer.id);
 
+    let acceptance = TermsAcceptance::record(&user, AcceptanceContext::Registration).await?;
+    assert_eq!(acceptance.id.get_version_num(), 7, "terms acceptances use UUIDv7 keys");
+    assert_eq!(acceptance.user_id, user.id);
+
     Ok(())
 }
 
 #[laravel::test]
 async fn generated_keys_are_unique(_app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let employers = Employer::factory()
         .for_(Employer::user, &user)
         .count(50)
@@ -44,7 +48,7 @@ async fn generated_keys_are_unique(_app: Application) -> laravel::Result<()> {
 
 #[laravel::test]
 async fn malformed_identifiers_in_urls_are_not_found(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
 
     for url in [
         "/employers/42",
@@ -63,7 +67,7 @@ async fn malformed_identifiers_in_urls_are_not_found(app: Application) -> larave
 
 #[laravel::test]
 async fn malformed_identifiers_in_forms_are_validation_errors(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
 
     app.post("/applications")
         .acting_as(&user)
@@ -82,7 +86,7 @@ async fn malformed_identifiers_in_forms_are_validation_errors(app: Application) 
 
 #[laravel::test]
 async fn malformed_identifiers_in_query_strings_are_ignored(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     support::application(&user, laravel::time::today()).await?;
 
     app.get("/applications?employer_id=1&campaign_id=nope")
@@ -97,7 +101,7 @@ async fn malformed_identifiers_in_query_strings_are_ignored(app: Application) ->
 
 #[laravel::test]
 async fn inertia_props_carry_identifiers_as_strings(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let (employer, _, application) = support::application(&user, laravel::time::today()).await?;
 
     app.get(format!("/applications/{}", application.id))
@@ -114,7 +118,7 @@ async fn inertia_props_carry_identifiers_as_strings(app: Application) -> laravel
 #[laravel::test]
 async fn email_verification_links_work_with_uuid_users(app: Application) -> laravel::Result<()> {
     let mail = mail::fake();
-    let user = User::factory().unverified().create().await?;
+    let user = User::factory().accepted_terms().unverified().create().await?;
 
     app.post(support::accounts("/verify-email"))
         .acting_as(&user)
@@ -156,14 +160,18 @@ async fn security_events_record_uuid_actors(app: Application) -> laravel::Result
 
 #[laravel::test]
 async fn deleting_a_user_removes_their_role_assignments(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     user.grant_administrator().await?;
     app.assert_database_has("model_has_roles", json!({ "model_id": user.id.to_string() }))
         .await;
 
     app.delete(support::accounts("/settings/account"))
         .acting_as(&user)
-        .form([("password", "password"), ("confirmation", "DELETE")])
+        .form([
+            ("password", "password"),
+            ("confirmation", "DELETE"),
+            ("account", user.id.to_string().as_str()),
+        ])
         .await
         .assert_redirect_to(support::website("/"));
 
@@ -201,7 +209,7 @@ async fn database_sessions_store_uuid_user_ids(app: Application) -> laravel::Res
 
 #[laravel::test]
 async fn roles_and_permissions_use_uuid_v7_keys(app: Application) -> laravel::Result<()> {
-    let user = User::factory().create().await?;
+    let user = User::factory().accepted_terms().create().await?;
     let registrar = laravel::resolve::<Registrar<Role>>().await?;
 
     let role = registrar.find_or_create_role(User::ADMINISTRATOR, "web", None).await?;

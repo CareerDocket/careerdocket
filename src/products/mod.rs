@@ -5,6 +5,7 @@ pub mod accounts;
 pub mod admin;
 pub mod app;
 pub mod handoff;
+pub mod terms_review;
 pub mod website;
 
 use laravel::prelude::*;

@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 
+import { TermsAgreement } from '@/components/TermsAgreement';
 import { Button, TextField } from '@/components/ui';
 import AuthLayout from '@/layouts/AuthLayout';
 
@@ -42,6 +43,7 @@ export default function Register() {
                             autoComplete="new-password"
                             required
                         />
+                        <TermsAgreement errors={errors} action="Create account" />
                         <Button disabled={processing}>Create account</Button>
                         <p className="text-sm">
                             Already registered?{' '}

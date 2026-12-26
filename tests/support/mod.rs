@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-use app::models::{Employer, JobApplication, Opportunity, User};
+use app::models::{AcceptanceContext, Employer, JobApplication, Opportunity, TermsAcceptance, User};
 use laravel::model::create;
 use laravel::time::civil::Date;
 
@@ -60,4 +60,31 @@ pub fn admin(path: &str) -> String {
 /// The session a completed hand-off to Administration leaves behind.
 pub fn admin_session() -> serde_json::Value {
     serde_json::json!({ "auth.authorized_at": laravel::now().timestamp().as_second() })
+}
+
+/// Records that `user` accepted the current Terms, as registration does. Factory users haven't, like accounts that
+/// existed before the Terms did, so tests that enter the App through Accounts need this.
+pub async fn accept_terms(user: &User) -> laravel::Result<()> {
+    TermsAcceptance::record(user, AcceptanceContext::Registration).await?;
+
+    Ok(())
+}
+
+/// Percent-encodes a URL for a query string, such as `/authorize?return=`.
+pub fn urlencode(value: &str) -> String {
+    value
+        .bytes()
+        .map(|b| {
+            if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
+                (b as char).to_string()
+            } else {
+                format!("%{b:02X}")
+            }
+        })
+        .collect()
+}
+
+/// The `Location` a redirect points to.
+pub fn location(response: &laravel::testing::TestResponse) -> String {
+    response.header("location").expect("a redirect").to_owned()
 }

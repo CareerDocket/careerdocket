@@ -2,6 +2,7 @@ use laravel::head::{Head, OgImage, OgType, TwitterCard};
 use laravel::prelude::*;
 
 use super::handlers::{home, robots, sitemap};
+use crate::legal;
 
 /// A public marketing page. This list drives the routes, their head metadata and the sitemap, so a page can't be
 /// published without appearing in the sitemap, or listed there without existing.
@@ -15,7 +16,7 @@ pub struct Page {
 pub const HOME_DESCRIPTION: &str = "CareerDocket is a free, open-source and privacy-first job search tracker. Record \
      applications and employer responses, document barriers and referrals, and produce clear employment search reports.";
 
-pub const PAGES: [Page; 9] = [
+pub const PAGES: [Page; 12] = [
     Page {
         path: "/features",
         component: "website/Features",
@@ -75,6 +76,27 @@ pub const PAGES: [Page; 9] = [
         title: "Frequently asked questions",
         description: "Answers about cost, privacy, data ownership, reports, self-hosting and what CareerDocket does \
              and doesn't do.",
+    },
+    Page {
+        path: legal::PRIVACY.path,
+        component: "website/PrivacyPolicy",
+        title: legal::PRIVACY.title,
+        description: "What information CareerDocket's hosted service keeps, why, who processes it, and how to export \
+             or delete it.",
+    },
+    Page {
+        path: legal::TERMS.path,
+        component: "website/TermsOfService",
+        title: legal::TERMS.title,
+        description: "The terms for using CareerDocket's hosted service, which are separate from the MIT License that \
+             covers its source code.",
+    },
+    Page {
+        path: legal::SECURITY.path,
+        component: "website/Security",
+        title: legal::SECURITY.title,
+        description: "How CareerDocket protects accounts and records, and how to report a security vulnerability \
+             privately.",
     },
 ];
 

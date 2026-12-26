@@ -1,5 +1,6 @@
 mod support;
 
+use app::legal;
 use app::models::{User, UserPreference};
 use laravel::auth::{ResetPasswordEmail, VerificationEmail};
 use laravel::mail;
@@ -19,6 +20,9 @@ async fn people_register_through_accounts(app: Application) -> laravel::Result<(
             ("password", "correct horse 42"),
             ("password_confirmation", "correct horse 42"),
             ("timezone", "America/Chicago"),
+            ("terms", "1"),
+            ("terms_version", legal::TERMS.version),
+            ("privacy_policy_version", legal::PRIVACY.version),
         ])
         .await
         .assert_redirect_to(accounts("/verify-email"))

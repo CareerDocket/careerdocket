@@ -4,10 +4,15 @@ import { days, formatDate, percent, toLocalInput } from './format';
 
 describe('formatDate', () => {
     it('keeps a calendar date on the same day in every timezone', () => {
+        // Expected values use the runtime's own locale, so the test passes under any locale and calendar (a Thai
+        // locale writes 2027 as 2570); what it checks is that the day never shifts to a neighbouring one.
+        const day = (date: number) =>
+            new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
         const formatted = formatDate('2027-01-05');
 
-        expect(formatted).toMatch(/5/);
-        expect(formatted).toMatch(/2027/);
+        expect(formatted).toBe(day(Date.UTC(2027, 0, 5)));
+        expect(formatted).not.toBe(day(Date.UTC(2027, 0, 4)));
+        expect(formatted).not.toBe(day(Date.UTC(2027, 0, 6)));
     });
 
     it('shows a dash for a missing date', () => {

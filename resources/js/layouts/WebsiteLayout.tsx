@@ -40,9 +40,16 @@ const footer: { heading: string; links: { href: string; label: string; external?
             { href: REPOSITORY, label: 'Source code on GitHub', external: true },
             { href: repositoryFile('CONTRIBUTING.md'), label: 'Contributing', external: true },
             { href: repositoryFile('GOVERNANCE.md'), label: 'Governance', external: true },
-            { href: repositoryFile('docs/privacy.md'), label: 'Privacy practices', external: true },
             { href: repositoryFile('SECURITY.md'), label: 'Security policy', external: true },
             { href: ISSUES, label: 'Issues', external: true },
+        ],
+    },
+    {
+        heading: 'Legal',
+        links: [
+            { href: '/privacy', label: 'Privacy Policy' },
+            { href: '/terms', label: 'Terms of Service' },
+            { href: '/security', label: 'Security' },
         ],
     },
 ];
@@ -157,7 +164,7 @@ export default function WebsiteLayout({ children }: { children: ReactNode }) {
             </main>
 
             <footer className="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-                <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
+                <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3 lg:grid-cols-5">
                     <div className="space-y-3">
                         <Brand href="/" sameProduct />
                         <p className="text-sm text-slate-600 dark:text-slate-400">

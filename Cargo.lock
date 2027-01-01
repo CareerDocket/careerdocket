@@ -4068,9 +4068,9 @@ dependencies = [
 
 [[package]]
 name = "spatie-laravel-activitylog"
-version = "0.2.5"
+version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f9443ea4b0613b2416648a38773acd6f47bed7ff9f1af8eed9e74c791c94fc11"
+checksum = "342222912a9a9b2e0dc0689e3c02a8d7f8349805e92e3353cd72ae9cf9ca816a"
 dependencies = [
  "laravel-rust",
  "regex",
@@ -4083,9 +4083,9 @@ dependencies = [
 
 [[package]]
 name = "spatie-laravel-package-tools"
-version = "0.1.8"
+version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "118dc169512ba22bb80f6fe2b9147dc96f3fb7a3db2d061831350b4c115ee7e3"
+checksum = "0d93ee5ad7c30c2935a59f4682b023ac73eb139308e87fbe9a4a52c1729115d9"
 dependencies = [
  "laravel-rust",
  "laravel-rust-database-macros",
